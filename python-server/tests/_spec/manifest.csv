@@ -1,0 +1,132 @@
+file,area,fate,kind,needs,config_overrides,cases,passed,skipped,port_order,status,server_internals_imported,reason
+server/test/config.test.ts,Smoke and plumbing,rewritten,whitebox,none,no,40,40,0,A,green,config,"two-factor and SETUP_TOKEN settings removed; QAUTH_URL, QAUTH_CLIENT_ID, SECRETS_KEY now required"
+server/test/env-file.test.ts,Smoke and plumbing,kept,whitebox,none,no,3,3,0,A,green,lib/env-file,
+server/test/error-handler.test.ts,Smoke and plumbing,rewritten,whitebox,pg,no,2,2,0,A,green,app;config;db/client,config built with the QAuth settings
+server/test/error-log.test.ts,Smoke and plumbing,rewritten,whitebox,pg,no,4,4,0,A,green,app;config;db/client;lib/safe-error,config built with the QAuth settings
+server/test/health.test.ts,Smoke and plumbing,rewritten,whitebox,pg,no,3,3,0,A,green,app;config;db/client,config built with the QAuth settings
+server/test/list-caps.test.ts,Smoke and plumbing,kept,whitebox,pg,no,2,2,0,A,green,lib/limits,
+server/test/lists.test.ts,Smoke and plumbing,kept,blackbox,pg,no,26,26,0,A,green,,
+server/test/log-redaction.test.ts,Smoke and plumbing,kept,whitebox,none,no,3,3,0,A,green,app,
+server/test/paging.test.ts,Smoke and plumbing,kept,whitebox,none,no,11,11,0,A,green,lib/paging,
+server/test/slug.test.ts,Smoke and plumbing,kept,whitebox,none,no,8,8,0,A,green,projects/slug,
+server/test/auth-hardening.test.ts,Sessions and QAuth sign-in,kept,blackbox,pg,yes,5,5,0,B,green,,unchanged cases; the wrong-password audit now also holds on the QAuth path
+server/test/auth.test.ts,Sessions and QAuth sign-in,rewritten,blackbox,pg,yes,21,21,0,B,green,,"signs in through QAuth; local sign-up, password hashing and the local lockout cases are dropped"
+server/test/body-auth.test.ts,Sessions and QAuth sign-in,kept,blackbox,pg,yes,4,4,0,B,green,,
+server/test/fake-qauth.test.ts,Sessions and QAuth sign-in,kept,whitebox,none,no,6,6,0,B,green,auth/qauth,"new: the standalone fake QAuth, driven through QBase's own client"
+server/test/qauth-mode.test.ts,Sessions and QAuth sign-in,kept,whitebox,pg,no,11,11,0,B,green,auth/qauth;config,AUTH_PROVIDER is gone; the in-process FakeQauth is kept for white-box cases
+server/test/rate-key.test.ts,Sessions and QAuth sign-in,kept,whitebox,none,no,4,4,0,B,green,auth/sessions;lib/rate-key,
+server/test/rate-limit-store-unit.test.ts,Sessions and QAuth sign-in,kept,whitebox,none,no,9,9,0,B,green,lib/counters;lib/pg-errors;lib/rate-limit-store,
+server/test/session-end.test.ts,Sessions and QAuth sign-in,kept,whitebox,pg,no,2,2,0,B,green,auth/sessions;share/tokens,
+server/test/sign-in-tracking.test.ts,Sessions and QAuth sign-in,rewritten,whitebox,pg,no,15,15,0,B,green,auth/sessions,"accounts that never signed in are made as plain rows, signed in through the fake"
+server/test/single-session.test.ts,Sessions and QAuth sign-in,kept,blackbox,pg,no,7,7,0,B,green,,
+server/test/user-rate-limit.test.ts,Sessions and QAuth sign-in,kept,whitebox,pg,yes,4,4,0,B,green,app,
+server/test/user-status.test.ts,Sessions and QAuth sign-in,rewritten,blackbox,pg,no,17,17,0,B,green,,"the spare admin is a person who signed in, then promoted"
+server/test/login-timing.test.ts,Auth (local sign-in),removed,-,-,-,~1,0,0,C,-,,counted Argon2 checks for a known and an unknown email; there is no local password check
+server/test/mfa-admin.test.ts,Auth (local sign-in),removed,-,-,-,~9,0,0,C,-,,admin reset of local two-factor
+server/test/mfa-challenge.test.ts,Auth (local sign-in),removed,-,-,-,~3,0,0,C,-,,local second-step ticket
+server/test/mfa-key-reuse.test.ts,Auth (local sign-in),removed,-,-,-,~1,0,0,C,-,,local two-factor secret sealing
+server/test/mfa-reauth-paths.test.ts,Auth (local sign-in),removed,-,-,-,~8,0,0,C,-,,password/code re-auth of local two-factor
+server/test/mfa-recovery-hash.test.ts,Auth (local sign-in),removed,-,-,-,~5,0,0,C,-,,local recovery-code hashing
+server/test/mfa.test.ts,Auth (local sign-in),removed,-,-,-,~44,0,0,C,-,,"local two-factor (setup, enable, disable, recovery codes); two-step is QAuth's"
+server/test/must-change-password.test.ts,Auth (local sign-in),removed,-,-,-,~13,0,0,C,-,,forced password change
+server/test/password-rules.test.ts,Auth (local sign-in),removed,-,-,-,~22,0,0,C,-,,local password rules
+server/test/setup-token.test.ts,Auth (local sign-in),removed,-,-,-,~5,0,0,C,-,,first-run SETUP_TOKEN
+server/test/signup-closed.test.ts,Auth (local sign-in),removed,-,-,-,~1,0,0,C,-,,"local sign-up (now a fixed 403 signup_disabled, covered in auth)"
+server/test/temporary-password-paths.test.ts,Auth (local sign-in),removed,-,-,-,~3,0,0,C,-,,temporary-password route allow-list
+server/test/totp.test.ts,Auth (local sign-in),removed,-,-,-,~15,0,0,C,-,,local TOTP algorithm
+server/test/cors.test.ts,"Headers, CORS, web, hardening",kept,blackbox,pg,yes,7,7,0,D,green,,
+server/test/request-hardening.test.ts,"Headers, CORS, web, hardening",kept,blackbox,pg,yes,21,21,0,D,green,,
+server/test/request-timeout.test.ts,"Headers, CORS, web, hardening",kept,whitebox,pg,no,1,1,0,D,green,app,
+server/test/security-headers.test.ts,"Headers, CORS, web, hardening",kept,blackbox,pg,yes,6,6,0,D,green,,
+server/test/security-low-fixes.test.ts,"Headers, CORS, web, hardening",kept,whitebox,none,no,20,20,0,D,green,auth/sessions;introspect/crypto-box;introspect/net-guard;introspect/readonly-guard;lib/rate-key,
+server/test/server-low-fixes.test.ts,"Headers, CORS, web, hardening",kept,blackbox,pg,no,3,3,0,D,green,,
+server/test/web.test.ts,"Headers, CORS, web, hardening",rewritten,whitebox,none,no,19,19,0,D,green,app;config;db/client;web,config built with the QAuth settings
+server/test/client-contract.test.ts,Projects and members,rewritten,blackbox,pg,no,4,4,0,E,green,,the POST /admin/users shape check is dropped
+server/test/comments-removed.test.ts,Projects and members,kept,whitebox,pg,no,3,3,0,E,green,audit/audit,
+server/test/members.test.ts,Projects and members,kept,blackbox,pg,no,4,4,0,E,green,,
+server/test/project-isolation.test.ts,Projects and members,kept,blackbox,pg,yes,34,34,0,E,green,,
+server/test/content-depth.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,no,4,4,0,F,green,lib/depth,
+server/test/content-hash.test.ts,"Diagrams, versions, locks",kept,blackbox,pg,no,9,9,0,F,green,,
+server/test/diagram-summary.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,no,9,9,0,F,green,diagrams/summary,
+server/test/diagrams.test.ts,"Diagrams, versions, locks",kept,blackbox,pg,yes,28,28,0,F,green,,
+server/test/gzip-save.test.ts,"Diagrams, versions, locks",kept,blackbox,pg,yes,7,7,0,F,green,,
+server/test/hash-async.test.ts,"Diagrams, versions, locks",kept,whitebox,none,no,4,4,0,F,green,lib/hash,3 cases are plain hash agreement (portable); the event-loop-yield case is Node-only and needs an observable equivalent
+server/test/hash.test.ts,"Diagrams, versions, locks",kept,whitebox,none,no,7,7,0,F,green,lib/hash,
+server/test/lock-poke.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,yes,32,32,0,F,green,diagrams/poke;maintenance,
+server/test/locks.test.ts,"Diagrams, versions, locks",kept,blackbox,pg,no,21,21,0,F,green,,
+server/test/model-indexes.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,no,14,14,0,F,green,,
+server/test/publish-limit.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,no,2,2,0,F,green,diagrams/routes,
+server/test/shared-counters.test.ts,"Diagrams, versions, locks",rewritten,whitebox,pg,yes,14,14,0,F,green,db/client;drift/service;lib/counters;lib/failure-throttle;maintenance,the account-lockout-across-processes case is dropped; the address limit case stays
+server/test/snapshots.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,yes,20,20,0,F,green,maintenance,
+server/test/stored-stats.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,no,13,13,0,F,green,diagrams/summary;lib/hash;lint/routes;maintenance,
+server/test/audit-atomic.test.ts,Audit,kept,blackbox,pg,no,3,3,0,G,green,,
+server/test/audit-best-effort.test.ts,Audit,kept,whitebox,pg,no,3,3,0,G,green,audit/audit,
+server/test/audit-export-filters.test.ts,Audit,kept,whitebox,none,no,3,3,0,G,green,audit/activity;audit/export,
+server/test/audit-meta.test.ts,Audit,rewritten,whitebox,pg,no,18,18,0,G,green,audit/audit,"the user.create and password-change cases are dropped; promote, disable, delete remain"
+server/test/audit-save-throttle.test.ts,Audit,kept,whitebox,pg,no,2,2,0,G,green,audit/audit,
+server/test/link-event-before-audit.test.ts,Audit,kept,whitebox,pg,no,4,4,0,G,green,events,
+server/test/admin-access-matrix.test.ts,Admin,rewritten,blackbox,pg,no,8,8,0,H,green,,the route list loses POST /admin/users/:id/mfa/reset
+server/test/admin-audit-export.test.ts,Admin,kept,whitebox,pg,no,16,16,0,H,green,audit/export,
+server/test/admin-audit.test.ts,Admin,rewritten,whitebox,pg,no,23,23,0,H,green,audit/activity;audit/audit,user.create no longer exists; the target-name case uses user.delete; the created-as-admin case is dropped
+server/test/admin-diagrams.test.ts,Admin,kept,whitebox,pg,no,28,28,0,H,green,events,
+server/test/admin-grant-step-up.test.ts,Admin,rewritten,blackbox,pg,no,6,6,0,H,green,,create-user answers 409 managed_by_qauth; promotion step-up is unchanged
+server/test/admin-last-admin.test.ts,Admin,kept,whitebox,pg,no,6,6,0,H,green,admin/routes,
+server/test/admin-projects.test.ts,Admin,rewritten,whitebox,pg,no,40,40,0,H,green,events,create-user and admin password reset answer 409 managed_by_qauth; the race case is two first sign-ins of one person
+server/test/admin-stats.test.ts,Admin,kept,whitebox,pg,no,15,15,0,H,green,admin/stats;audit/audit,
+server/test/admin-step-up.test.ts,Admin,rewritten,blackbox,pg,yes,7,7,0,H,green,,"rewritten around promotion (password reset and two-factor reset are gone); the second step is QAuth's, set through the fake"
+server/test/admin-user-management.test.ts,Admin,kept,whitebox,pg,no,38,38,0,H,green,admin/routes;auth/sessions,
+server/test/events-bridge.test.ts,Share and live events,kept,whitebox,pg,no,5,5,0,I,green,events,
+server/test/events-keepalive.test.ts,Share and live events,kept,whitebox,none,no,2,2,0,I,green,events,
+server/test/events-receive.test.ts,Share and live events,kept,whitebox,none,no,3,3,0,I,green,,
+server/test/live-viewers.test.ts,Share and live events,kept,whitebox,pg,yes,8,8,0,I,green,share/viewers,
+server/test/share-active.test.ts,Share and live events,kept,whitebox,pg,no,8,8,0,I,green,share/access;share/active,
+server/test/share-live.test.ts,Share and live events,kept,blackbox,pg,yes,14,14,0,I,green,,
+server/test/share-token-copy.test.ts,Share and live events,kept,blackbox,pg,yes,3,3,0,I,green,,
+server/test/share-unit.test.ts,Share and live events,kept,whitebox,none,no,7,7,0,I,green,share/access;share/tokens,
+server/test/share.test.ts,Share and live events,kept,whitebox,pg,yes,34,34,0,I,green,share/routes,
+server/test/snapshot-cache.test.ts,Share and live events,kept,whitebox,none,no,9,9,0,I,green,db/client;diagrams/service;events;share/snapshot-cache,
+server/test/sse-write.test.ts,Share and live events,kept,whitebox,none,no,3,3,0,I,green,lib/sse-write,
+server/test/drift-reseal.test.ts,Lint and drift,kept,whitebox,pg,no,3,3,0,J,green,drift/reseal;drift/webhook;introspect/crypto-box,
+server/test/drift.test.ts,Lint and drift,rewritten,whitebox,pg,yes,66,66,0,J,green,config;drift/service;introspect/types,config built with the QAuth settings
+server/test/lint-cli-shape.test.ts,Lint and drift,kept,whitebox,none,no,5,5,0,J,green,cli/lint,
+server/test/lint.test.ts,Lint and drift,kept,whitebox,pg,yes,37,37,0,J,green,cli/lint;lint/routes,
+server/test/reseal.test.ts,Lint and drift,rewritten,whitebox,pg,yes,4,4,0,J,green,introspect/crypto-box;reseal,"the old two-factor secret is read back directly, not through the removed mfa module"
+server/test/webhook-deadline.test.ts,Lint and drift,kept,whitebox,none,no,6,6,0,J,green,drift/webhook,
+server/test/crypto-box-cache.test.ts,Introspection,kept,whitebox,none,no,9,9,0,K,green,,
+server/test/introspect-byte-budget.test.ts,Introspection,kept,whitebox,none,no,5,5,0,K,green,introspect/byte-budget;introspect/postgres,
+server/test/introspect-connection-lost.test.ts,Introspection,kept,whitebox,none,no,5,5,0,K,green,introspect/connection-watch;introspect/postgres;introspect/sqlserver,
+server/test/introspect-extras.test.ts,Introspection,kept,whitebox,pg,yes,14,14,0,K,green,introspect/filter;introspect/postgres;introspect/readonly-guard;introspect/types,
+server/test/introspect-failure-modes.test.ts,Introspection,rewritten,whitebox,pg,yes,13,13,0,K,green,introspect/readonly-guard;introspect/sqlserver;introspect/types,the no-key case now clears only the connection key
+server/test/introspect-guards.test.ts,Introspection,kept,whitebox,none,no,79,79,0,K,green,introspect/crypto-box;introspect/net-guard;introspect/readonly-guard,
+server/test/introspect-mssql-required.test.ts,Introspection,kept,whitebox,mssql,no,5,5,0,K,green,,
+server/test/introspect-postgres.test.ts,Introspection,kept,whitebox,pg,no,25,25,0,K,green,introspect/filter;introspect/postgres;introspect/readonly-guard;introspect/types;introspect/typmod,
+server/test/introspect-routes.test.ts,Introspection,kept,whitebox,pg,yes,45,45,0,K,green,auth/sessions;introspect/crypto-box;introspect/types,
+server/test/introspect-sqlserver-redirect.test.ts,Introspection,kept,whitebox,mssql,no,2,2,0,K,green,introspect/sqlserver;introspect/types,
+server/test/introspect-sqlserver-unit.test.ts,Introspection,kept,whitebox,mssql,no,37,37,0,K,green,introspect/readonly-guard;introspect/sqlserver,
+server/test/introspect-sqlserver.test.ts,Introspection,kept,whitebox,mssql,no,17,0,17,K,green,introspect/readonly-guard;introspect/sqlserver;introspect/types,
+server/test/postgres-ssl.test.ts,Introspection,kept,whitebox,none,no,4,4,0,K,green,introspect/postgres,
+server/test/db-scale.test.ts,Maintenance and CLI,kept,whitebox,pg,yes,13,13,0,L,green,db/client;maintenance,
+server/test/maintenance-batches.test.ts,Maintenance and CLI,kept,whitebox,pg,no,2,2,0,L,green,maintenance,
+server/test/maintenance.test.ts,Maintenance and CLI,kept,whitebox,pg,no,13,13,0,L,green,maintenance,
+server/test/migration-audit-meta.test.ts,Migrations,kept,migration,pg,no,9,9,0,M,green,,
+server/test/migration-diagram-stats.test.ts,Migrations,kept,migration,pg,no,3,3,0,M,green,,
+server/test/migration-drop-comments.test.ts,Migrations,kept,migration,pg,no,4,4,0,M,green,,
+server/test/migration-lock.test.ts,Migrations,kept,migration,pg,no,1,1,0,M,green,db/client,
+server/test/migration-model-review.test.ts,Migrations,kept,migration,pg,no,8,8,0,M,green,,
+server/test/migration-must-change-password.test.ts,Migrations,kept,migration,pg,no,4,4,0,M,green,,
+server/test/migration-recovery-code-prefix.test.ts,Migrations,kept,migration,pg,no,2,2,0,M,green,,
+server/test/migration-two-factor.test.ts,Migrations,kept,migration,pg,no,4,4,0,M,green,,
+server/test/close-in-flight.test.ts,Leftovers,node-specific,blackbox,pg,no,2,2,0,N,green,,"Fastify close semantics (finish a request being received, end a live stream); a uvicorn graceful-shutdown test may replace it: owner decides"
+server/test/db-client.test.ts,Leftovers,node-specific,whitebox,pg,no,3,3,0,N,green,db/client,a statement timeout of the Node `pg` pool; the observable behaviour (a statement past the limit is cancelled) can be tested on psycopg: owner decides
+server/test/nul-text-unit.test.ts,Leftovers,kept,whitebox,none,no,6,6,0,N,green,lib/depth;lib/pg-errors,
+server/test/p8-dat-server-limits.test.ts,Leftovers,rewritten,whitebox,none,no,5,5,0,N,green,config;diagrams/routes,config built with the QAuth settings
+server/test/server-wiring.test.ts,Leftovers,node-specific,whitebox,none,no,6,6,0,N,green,,mocks server.ts's start-up order; the Python entry point needs its own wiring test: owner decides
+server/test/shutdown.test.ts,Leftovers,node-specific,whitebox,none,no,6,6,0,N,green,shutdown,createShutdown's order and forced exit; replaced by a lifespan shutdown test: owner decides
+server/test/startup.test.ts,Leftovers,rewritten,whitebox,pg,no,5,5,0,N,green,config;startup,the setup-token cases become the first-administrator note; the no-secrets-key case is dropped (the key is required)
+server/test/typmod.test.ts,Leftovers,kept,whitebox,none,no,6,6,0,N,green,introspect/typmod,
+shared/__tests__/drift.test.ts,Shared logic,kept,whitebox,none,no,13,13,0,S,green,,config built with the QAuth settings
+shared/__tests__/lint.test.ts,Shared logic,kept,whitebox,none,no,57,57,0,S,green,,
+shared/__tests__/password.test.ts,Shared logic,removed,whitebox,none,no,26,26,0,S,green,,"shared/password.ts is the editor's password checklist; passwords are QAuth's, so the Python server has no counterpart (the editor keeps the file and its test)"
+shared/__tests__/reconcile-rename-pairing.test.ts,Shared logic,kept,whitebox,none,no,2,2,0,S,green,,
+shared/__tests__/reconcile.test.ts,Shared logic,kept,whitebox,none,no,46,46,0,S,green,,
+shared/__tests__/schema-desc.test.ts,Shared logic,kept,whitebox,none,no,3,3,0,S,green,,
