@@ -129,4 +129,4 @@ shared/__tests__/lint.test.ts,Shared logic,kept,whitebox,none,no,57,57,0,S,green
 shared/__tests__/password.test.ts,Shared logic,removed,whitebox,none,no,26,26,0,S,green,,"shared/password.ts is the editor's password checklist; passwords are QAuth's, so the Python server has no counterpart (the editor keeps the file and its test)",,not-ported
 shared/__tests__/reconcile-rename-pairing.test.ts,Shared logic,kept,whitebox,none,no,2,2,0,S,green,,,,pending
 shared/__tests__/reconcile.test.ts,Shared logic,kept,whitebox,none,no,46,46,0,S,green,,,,pending
-shared/__tests__/schema-desc.test.ts,Shared logic,kept,whitebox,none,no,3,3,0,S,green,,,,pending
+shared/__tests__/schema-desc.test.ts,Shared logic,kept,whitebox,none,no,3,3,0,S,green,,"white-box, qbase_shared.schema_desc not built yet; the random-input case uses the same LCG and seed, but Python integers are exact where JS doubles lose bits, so the sequence differs from Node (still 500 random inputs checked against the regex)",tests/unit/test_schema_desc.py,xfail-until-module
