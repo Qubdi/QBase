@@ -13,3 +13,5 @@ tests/unit/test_audit_best_effort.py            2.2
 tests/unit/test_audit_export_filters.py         2.2
 tests/unit/test_audit_save_throttle.py          2.2
 tests/unit/test_clean_meta.py                   2.2
+tests/unit/test_admin_audit_export_unit.py 2.2
+tests/unit/test_admin_audit_units.py     2.2
