@@ -174,6 +174,7 @@ def start_target(
     """`with start_target(**env) as target:` starts (or reuses, for the same settings) the server."""
     external = os.environ.get("QBASE_URL")
     started: dict[tuple[tuple[str, str], ...], Target] = {}
+    launched = [0]  # every launch gets its own log file, extra servers included
     logs = tmp_path_factory.mktemp("target-logs")
 
     def _launch(env_over: dict[str, str]) -> Target:
@@ -191,7 +192,8 @@ def start_target(
             **env_over,
         }
         cwd = os.environ.get("QBASE_START_CWD") or str(REPO / "server")
-        log = logs / f"target-{len(started)}.log"
+        launched[0] += 1
+        log = logs / f"target-{launched[0]}.log"
         with log.open("wb") as out:
             proc = subprocess.Popen(_start_cmd(), shell=True, cwd=cwd, env=env, stdout=out, stderr=subprocess.STDOUT)
         base_url = f"http://127.0.0.1:{port}"
