@@ -108,22 +108,22 @@ server/test/postgres-ssl.test.ts,Introspection,kept,whitebox,none,no,4,4,0,K,gre
 server/test/db-scale.test.ts,Maintenance and CLI,kept,whitebox,pg,yes,13,13,0,L,green,db/client;maintenance,"split: black-box (test_db_scale, test_db_scale_saving) and white-box (qbase_server.db.client/maintenance, not built yet)",tests/blackbox/test_db_scale.py;tests/blackbox/test_db_scale_saving.py;tests/unit/test_db_scale_unit.py,partly-green-on-node
 server/test/maintenance-batches.test.ts,Maintenance and CLI,kept,whitebox,pg,no,2,2,0,L,green,maintenance,black-box over the database,tests/blackbox/test_maintenance_batches.py,green-on-node
 server/test/maintenance.test.ts,Maintenance and CLI,kept,whitebox,pg,no,13,13,0,L,green,maintenance,"split black-box over HTTP/DB and white-box (qbase_server.maintenance, module not built yet)",tests/blackbox/test_maintenance.py;tests/unit/test_maintenance_unit.py,partly-green-on-node
-server/test/migration-audit-meta.test.ts,Migrations,kept,migration,pg,no,9,9,0,M,green,,,,pending
-server/test/migration-diagram-stats.test.ts,Migrations,kept,migration,pg,no,3,3,0,M,green,,,,pending
-server/test/migration-drop-comments.test.ts,Migrations,kept,migration,pg,no,4,4,0,M,green,,,,pending
-server/test/migration-lock.test.ts,Migrations,kept,migration,pg,no,1,1,0,M,green,db/client,,,pending
-server/test/migration-model-review.test.ts,Migrations,kept,migration,pg,no,8,8,0,M,green,,,,pending
-server/test/migration-must-change-password.test.ts,Migrations,kept,migration,pg,no,4,4,0,M,green,,,,pending
-server/test/migration-recovery-code-prefix.test.ts,Migrations,kept,migration,pg,no,2,2,0,M,green,,,,pending
-server/test/migration-two-factor.test.ts,Migrations,kept,migration,pg,no,4,4,0,M,green,,,,pending
-server/test/close-in-flight.test.ts,Leftovers,node-specific,blackbox,pg,no,2,2,0,N,green,,"Fastify close semantics (finish a request being received, end a live stream); a uvicorn graceful-shutdown test may replace it: owner decides",,pending
-server/test/db-client.test.ts,Leftovers,node-specific,whitebox,pg,no,3,3,0,N,green,db/client,a statement timeout of the Node `pg` pool; the observable behaviour (a statement past the limit is cancelled) can be tested on psycopg: owner decides,,pending
-server/test/nul-text-unit.test.ts,Leftovers,kept,whitebox,none,no,6,6,0,N,green,lib/depth;lib/pg-errors,,,pending
-server/test/p8-dat-server-limits.test.ts,Leftovers,rewritten,whitebox,none,no,5,5,0,N,green,config;diagrams/routes,config built with the QAuth settings,,pending
-server/test/server-wiring.test.ts,Leftovers,node-specific,whitebox,none,no,6,6,0,N,green,,mocks server.ts's start-up order; the Python entry point needs its own wiring test: owner decides,,pending
+server/test/migration-audit-meta.test.ts,Migrations,kept,migration,pg,no,9,9,0,M,green,,black-box against a real database; runs the migrations through tests/migrations/migration_runner.py,tests/migrations/test_migration_audit_meta.py,green-on-node
+server/test/migration-diagram-stats.test.ts,Migrations,kept,migration,pg,no,3,3,0,M,green,,black-box against a real database; runs the migrations through tests/migrations/migration_runner.py,tests/migrations/test_migration_diagram_stats.py,green-on-node
+server/test/migration-drop-comments.test.ts,Migrations,kept,migration,pg,no,4,4,0,M,green,,black-box against a real database; runs the migrations through tests/migrations/migration_runner.py,tests/migrations/test_migration_drop_comments.py,green-on-node
+server/test/migration-lock.test.ts,Migrations,kept,migration,pg,no,1,1,0,M,green,db/client,black-box against a real database; runs the migrations through tests/migrations/migration_runner.py,tests/migrations/test_migration_lock.py,green-on-node
+server/test/migration-model-review.test.ts,Migrations,kept,migration,pg,no,8,8,0,M,green,,black-box against a real database; runs the migrations through tests/migrations/migration_runner.py,tests/migrations/test_migration_model_review.py,green-on-node
+server/test/migration-must-change-password.test.ts,Migrations,kept,migration,pg,no,4,4,0,M,green,,black-box against a real database; runs the migrations through tests/migrations/migration_runner.py,tests/migrations/test_migration_must_change_password.py,green-on-node
+server/test/migration-recovery-code-prefix.test.ts,Migrations,kept,migration,pg,no,2,2,0,M,green,,black-box against a real database; runs the migrations through tests/migrations/migration_runner.py,tests/migrations/test_migration_recovery_code_prefix.py,green-on-node
+server/test/migration-two-factor.test.ts,Migrations,kept,migration,pg,no,4,4,0,M,green,,black-box against a real database; runs the migrations through tests/migrations/migration_runner.py,tests/migrations/test_migration_two_factor.py,green-on-node
+server/test/close-in-flight.test.ts,Leftovers,node-specific,blackbox,pg,no,2,2,0,N,green,,"ported black-box (Node close semantics: finish a request being received, end a live stream); owner decides whether it stays",tests/blackbox/test_close_in_flight.py,green-on-node
+server/test/db-client.test.ts,Leftovers,node-specific,whitebox,pg,no,3,3,0,N,green,db/client,"white-box (statement timeout of the DB pool, qbase_server.db.client not built yet); owner decides whether it stays",tests/unit/test_db_client.py,xfail-until-module
+server/test/nul-text-unit.test.ts,Leftovers,kept,whitebox,none,no,6,6,0,N,green,lib/depth;lib/pg-errors,"white-box, module not built yet",tests/unit/test_nul_text_unit.py,xfail-until-module
+server/test/p8-dat-server-limits.test.ts,Leftovers,rewritten,whitebox,none,no,5,5,0,N,green,config;diagrams/routes,"white-box, config module not built yet",tests/unit/test_p8_dat_server_limits.py,xfail-until-module
+server/test/server-wiring.test.ts,Leftovers,node-specific,whitebox,none,no,6,6,0,N,green,,"split: 5 black-box (real process, signals, start-up order seen from the database), 1 white-box (unhandled rejection) until the entry point exists; owner decides whether it stays",tests/blackbox/test_server_wiring.py;tests/unit/test_server_wiring_unit.py,partly-green-on-node
 server/test/shutdown.test.ts,Leftovers,node-specific,whitebox,none,no,6,6,0,N,green,shutdown,createShutdown's order and forced exit; replaced by a lifespan shutdown test: owner decides,,pending
-server/test/startup.test.ts,Leftovers,rewritten,whitebox,pg,no,5,5,0,N,green,config;startup,the setup-token cases become the first-administrator note; the no-secrets-key case is dropped (the key is required),,pending
-server/test/typmod.test.ts,Leftovers,kept,whitebox,none,no,6,6,0,N,green,introspect/typmod,,,pending
+server/test/startup.test.ts,Leftovers,rewritten,whitebox,pg,no,5,5,0,N,green,config;startup,"black-box over the start-up log; setup-token cases became the first-administrator note, the no-secrets-key case is dropped (the key is required)",tests/blackbox/test_startup.py,green-on-node
+server/test/typmod.test.ts,Leftovers,kept,whitebox,none,no,6,6,0,N,green,introspect/typmod,"white-box, introspect/typmod not built yet",tests/unit/test_typmod.py,xfail-until-module
 shared/__tests__/drift.test.ts,Shared logic,kept,whitebox,none,no,13,13,0,S,green,,config built with the QAuth settings,,pending
 shared/__tests__/lint.test.ts,Shared logic,kept,whitebox,none,no,57,57,0,S,green,,,,pending
 shared/__tests__/password.test.ts,Shared logic,removed,whitebox,none,no,26,26,0,S,green,,"shared/password.ts is the editor's password checklist; passwords are QAuth's, so the Python server has no counterpart (the editor keeps the file and its test)",,not-ported

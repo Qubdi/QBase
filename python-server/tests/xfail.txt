@@ -41,3 +41,8 @@ tests/unit/test_introspect_sqlserver_redirect.py 2.2
 tests/unit/test_introspect_sqlserver.py 2.2
 tests/unit/test_maintenance_unit.py           2.2
 tests/unit/test_db_scale_unit.py              2.2
+tests/unit/test_db_client.py                  2.2
+tests/unit/test_nul_text_unit.py              2.2
+tests/unit/test_p8_dat_server_limits.py       2.2
+tests/unit/test_server_wiring_unit.py         2.2
+tests/unit/test_typmod.py                     3.4
