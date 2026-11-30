@@ -210,7 +210,8 @@ def start_target(
             yield Target(external.rstrip("/"), None, None)
             return
         key = tuple(sorted(env_over.items()))
-        if key not in started:
+        dead = key in started and started[key].proc is not None and started[key].proc.poll() is not None
+        if key not in started or dead:
             # one server at a time: a settings group replaces the previous one
             for old in started.values():
                 old.stop()
