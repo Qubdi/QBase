@@ -339,30 +339,15 @@ describe('GET /admin/audit', () => {
         });
 
         it('names the person an admin acted on, and keeps the row when they are deleted', async () => {
-            const created = await call('POST', '/admin/users', {
-                email: 'target@example.com',
-                password: 'Password-123!',
-            });
-            const targetId = created.json().id;
-
-            const row = (await page('?action=user.create&limit=1')).items[0];
-            expect(row.targetUserId).toBe(targetId);
-            expect(row.targetUserEmail).toBe('target@example.com');
-            expect(row.userEmail).toBe('admin@example.com');
-
+            const target = await registerUser(ctx.app, 'target@example.com');
+            const targetId = target.id;
             await call('DELETE', `/admin/users/${targetId}`);
-            const after = (await page('?action=user.create&limit=1')).items[0];
-            expect(after.targetUserId).toBe(targetId);
-            expect(after.targetUserEmail).toBe(null);
-        });
 
-        it('records whether an account was created as an admin', async () => {
-            const plain = await call('POST', '/admin/users', { email: 'plain@example.com', password: 'Password-123!' });
-            const boss = await call('POST', '/admin/users', { email: 'boss@example.com', password: 'Password-123!', isAdmin: true, adminPassword: 'Password-123!' });
-            const rows = (await page('?action=user.create&limit=10')).items;
-            const adminFlag = (id: string) => rows.find((r) => r.targetUserId === id)?.meta?.isAdmin;
-            expect(adminFlag(plain.json().id)).toBe(false);
-            expect(adminFlag(boss.json().id)).toBe(true);
+            const row = (await page('?action=user.delete&limit=1')).items[0];
+            expect(row.targetUserId).toBe(targetId);
+            // the account is gone, so its address is too; the row stays
+            expect(row.targetUserEmail).toBe(null);
+            expect(row.userEmail).toBe('admin@example.com');
         });
 
         it('has no email for an actor whose account is gone', async () => {

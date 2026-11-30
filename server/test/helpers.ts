@@ -1,12 +1,27 @@
 import type { FastifyInstance } from 'fastify';
 import { buildApp, type AppDeps } from '../src/app.js';
 import { loadConfig, type Config } from '../src/config.js';
-import pg from 'pg';
 import { createDb } from '../src/db/client.js';
 import { createIntrospectorFactory } from '../src/introspect/routes.js';
 import type { QauthClient } from '../src/auth/qauth.js';
 
 export const TEST_DB = 'qbase_test';
+// the standalone fake QAuth (tools/fake-qauth) global-setup starts; every test app signs people in through it
+export const qauthUrl = () => {
+    const url = process.env.QAUTH_FAKE_URL;
+    if (!url) throw new Error('QAUTH_FAKE_URL is not set: global-setup starts the fake QAuth');
+    return url;
+};
+/** a control call to the fake QAuth (see tools/fake-qauth/server.mjs) */
+export async function fakeQauth(path: string, body: object = {}): Promise<Record<string, unknown>> {
+    const res = await fetch(`${qauthUrl()}/__test/${path}`, {
+        method: path === 'seen' ? 'GET' : 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: path === 'seen' ? undefined : JSON.stringify(body),
+    });
+    return (await res.json()) as Record<string, unknown>;
+}
+export const TEST_QAUTH_PASSWORD = 'Password-123!';
 // TEST_PG_PORT points the suite at a throwaway Postgres instead of the one on 5433
 const PG_PORT = process.env.TEST_PG_PORT ?? '5433';
 // TEST_PG_USER and TEST_PG_PASSWORD replace the default login of that Postgres
@@ -49,6 +64,10 @@ export async function createTestApp(
             // count them; the throttles have tests of their own
             // the first sign-up needs no setup token here; setup-token.test.ts covers the strict default
             ALLOW_OPEN_BOOTSTRAP: 'true',
+            AUTH_PROVIDER: 'qauth',
+            QAUTH_URL: qauthUrl(),
+            QAUTH_CLIENT_ID: 'c_qbase_test',
+            SECRETS_KEY: 'k'.repeat(32),
             AUDIT_SAVE_MINUTES: '0',
             AUTO_PUBLISH_COALESCE_SECONDS: '0',
         }),
@@ -60,6 +79,7 @@ export async function createTestApp(
         adminCookie = null;
         adminEmail = null;
         testProjectId = null;
+        await fakeQauth('reset');
         await pool.query(
             'truncate table audit_log, sessions, project_members, projects, diagrams, saved_connections, drift_settings, drift_reports, users restart identity cascade'
         );
@@ -87,68 +107,29 @@ export interface TestUser {
 }
 
 /**
- * Marks an account's password as its own. It uses a connection of its own, so
- * it works whichever of several test apps is still open.
+ * A person QAuth knows and QBase has not met yet: QAuth vouches for them at
+ * their first sign-in and QBase makes the account then. The very first person
+ * to sign in on a fresh database becomes the administrator, who then acts for
+ * the helpers (grant, projectFor).
  */
-async function settlePassword(email: string) {
-    const client = new pg.Client({ connectionString: TEST_URL });
-    await client.connect();
-    try {
-        await client.query(
-            'update users set must_change_password = false where email = $1',
-            [email]
-        );
-    } finally {
-        await client.end();
-    }
-}
-
 export async function registerUser(
     app: FastifyInstance,
     email: string,
-    password = 'Password-123!',
-    /**
-     * An account an admin creates starts on a temporary password and may only
-     * change it. Fixtures normally settle that, so the account can be used at
-     * once; pass `temporary: true` to keep it as the API leaves it.
-     */
-    options: { temporary?: boolean } = {}
+    password = TEST_QAUTH_PASSWORD
 ): Promise<TestUser> {
-    if (adminCookie) {
-        // self sign-up is closed: an admin creates the account, then it signs in
-        const created = await app.inject({
-            method: 'POST',
-            url: '/admin/users',
-            headers: { cookie: adminCookie },
-            payload: { email, password },
-        });
-        if (created.statusCode !== 201) {
-            throw new Error(
-                `create user failed: ${created.statusCode} ${created.body}`
-            );
-        }
-        if (!options.temporary) await settlePassword(email);
-        return loginUser(app, email, password);
+    await fakeQauth('people', { email, password });
+    const user = await loginUser(app, email, password);
+    if (!adminCookie) {
+        adminCookie = user.cookie;
+        adminEmail = email;
     }
-    const res = await app.inject({
-        method: 'POST',
-        url: '/auth/register',
-        payload: { email, password },
-    });
-    if (res.statusCode !== 201) {
-        throw new Error(`register failed: ${res.statusCode} ${res.body}`);
-    }
-    const set = res.cookies.find((c) => c.name === 'qbase_session')!;
-    const cookie = `qbase_session=${set.value}`;
-    adminCookie = cookie;
-    adminEmail = email;
-    return { id: res.json().id, email, cookie };
+    return user;
 }
 
 export async function loginUser(
     app: FastifyInstance,
     email: string,
-    password = 'Password-123!'
+    password = TEST_QAUTH_PASSWORD
 ): Promise<TestUser> {
     const res = await app.inject({
         method: 'POST',

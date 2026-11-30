@@ -113,28 +113,11 @@ describe('audit meta: what an action was done to', () => {
     describe('users', () => {
         let targetId: string;
 
-        it('records the user on create', async () => {
-            const created = await call(admin, 'POST', '/admin/users', {
-                email: 'target@example.com',
-                password: 'Password-123!',
-            });
-            expect(created.statusCode).toBe(201);
-            targetId = created.json().id;
-            expect((await latest('user.create')).meta).toEqual({
-                targetUserId: targetId,
-                isAdmin: false,
-            });
-        });
-
+        // an account appears at the person's first sign-in (QAuth makes people), so there is no
+        // create action and no password change to record; promoting and disabling remain
         it('records what an update changed', async () => {
-            await call(admin, 'PATCH', `/admin/users/${targetId}`, {
-                password: 'Another-password-1!',
-            });
-            expect((await latest('user.update')).meta).toEqual({
-                targetUserId: targetId,
-                changed: ['password'],
-            });
-
+            const target = await registerUser(ctx.app, 'target@example.com');
+            targetId = target.id;
             await call(admin, 'PATCH', `/admin/users/${targetId}`, {
                 isAdmin: true,
                 adminPassword: 'Password-123!',
@@ -153,25 +136,6 @@ describe('audit meta: what an action was done to', () => {
                 targetUserId: targetId,
                 changed: ['isAdmin'],
                 isAdmin: false,
-            });
-
-            // the next test expects the target to be an admin again
-            await call(admin, 'PATCH', `/admin/users/${targetId}`, {
-                isAdmin: true,
-                adminPassword: 'Password-123!',
-            });
-        });
-
-        it('does not list a field that was sent but did not change', async () => {
-            await call(admin, 'PATCH', `/admin/users/${targetId}`, {
-                isAdmin: true,
-                password: 'A-third-password-1!',
-                // the target is an admin by now: resetting its password needs the acting admin's own
-                adminPassword: 'Password-123!',
-            });
-            expect((await latest('user.update')).meta).toEqual({
-                targetUserId: targetId,
-                changed: ['password'],
             });
         });
 

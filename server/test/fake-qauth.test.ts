@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createQauthClient, QauthError, type QauthClient } from '../src/auth/qauth.js';
-// @ts-expect-error a plain .mjs tool without types
 import { createFakeQauth } from '../../tools/fake-qauth/server.mjs';
 
 // The standalone fake QAuth (tools/fake-qauth) answers the way QBase's own QAuth client expects.

@@ -10,6 +10,7 @@ import { sessions, users } from '../src/db/schema.js';
 import {
     as,
     createTestApp,
+    fakeQauth,
     registerUser,
     type TestCtx,
     type TestUser,
@@ -37,16 +38,14 @@ describe('sign-in tracking', () => {
                 .where(eq(sessions.userId, userId))
         )[0];
 
-    /** An account made by the admin that has never signed in. */
+    /**
+     * An account nobody has signed in to: a row QBase already had, which QAuth
+     * (knowing the person, with the address verified) links at their first sign-in.
+     */
     const newAccount = async (email: string) => {
-        const res = await ctx.app.inject({
-            method: 'POST',
-            url: '/admin/users',
-            headers: as(admin),
-            payload: { email, password: 'Password-123!' },
-        });
-        expect(res.statusCode).toBe(201);
-        return res.json().id as string;
+        const [row] = await ctx.db.insert(users).values({ email }).returning({ id: users.id });
+        await fakeQauth('people', { email, password: 'Password-123!' });
+        return row.id;
     };
 
     const signIn = (
@@ -68,7 +67,7 @@ describe('sign-in tracking', () => {
     afterAll(() => ctx.close());
 
     describe('last sign-in', () => {
-        it('is set when the first admin signs up', async () => {
+        it('is set when the first admin signs in', async () => {
             const at = await lastLogin(admin.id);
             expect(at).not.toBeNull();
             expect(Math.abs(Date.now() - at!.getTime())).toBeLessThan(60_000);

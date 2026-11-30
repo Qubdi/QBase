@@ -249,31 +249,4 @@ describe('limits that hold across two server processes', () => {
             await a.close();
         }
     });
-
-    it('locks an account out on both once the failures add up', async () => {
-        const a = await createTestApp({ authMaxFailures: 3 });
-        const b = await createTestApp({ authMaxFailures: 3 }, undefined, false);
-        try {
-            await registerUser(a.app, 'lockme@example.com', 'Right-password-1!');
-            const login = (ctx: TestCtx, password: string) =>
-                ctx.app.inject({
-                    method: 'POST',
-                    url: '/auth/login',
-                    payload: { email: 'lockme@example.com', password },
-                });
-            expect((await login(a, 'Wrong-password-1!')).statusCode).toBe(401);
-            expect((await login(b, 'Wrong-password-1!')).statusCode).toBe(401);
-            expect((await login(a, 'Wrong-password-1!')).statusCode).toBe(401);
-            // three failures between them: both processes now turn the account's address away,
-            // even with the right password
-            const onA = await login(a, 'Right-password-1!');
-            const onB = await login(b, 'Right-password-1!');
-            expect(onA.statusCode).toBe(429);
-            expect(onB.statusCode).toBe(429);
-            expect(Number(onB.headers['retry-after'])).toBeGreaterThan(0);
-        } finally {
-            await b.close();
-            await a.close();
-        }
-    });
 });

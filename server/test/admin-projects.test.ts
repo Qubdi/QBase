@@ -5,7 +5,7 @@ import { onLinkChanged } from '../src/events.js';
 import {
     as,
     createTestApp,
-    loginUser,
+    fakeQauth,
     registerUser,
     sampleContent,
     type TestCtx,
@@ -85,16 +85,16 @@ describe('admin panel and projects', () => {
             }
         });
 
-        it('lets an admin create users and promote them', async () => {
+        it('has no create-user: QAuth makes people; an admin promotes them once they have signed in', async () => {
             const res = await call('POST', '/admin/users', admin, {
                 email: 'New.Person@Example.com',
                 password: 'Password-123!',
             });
-            expect(res.statusCode).toBe(201);
-            expect(res.json().email).toBe('new.person@example.com');
-            expect(res.json().isAdmin).toBe(false);
-            const login = await loginUser(ctx.app, 'new.person@example.com');
-            expect(login.id).toBe(res.json().id);
+            expect(res.statusCode).toBe(409);
+            expect(res.json()).toEqual({ error: 'managed_by_qauth' });
+            // the account appears when the person first signs in
+            const login = await registerUser(ctx.app, 'new.person@example.com');
+            expect((await call('GET', '/auth/me', login)).json().isAdmin).toBe(false);
 
             const promote = await call('PATCH', `/admin/users/${login.id}`, admin, {
                 isAdmin: true,
@@ -113,26 +113,14 @@ describe('admin panel and projects', () => {
             expect(row.projects).toBe(1);
         });
 
-        it('resets a password and signs the user out everywhere', async () => {
+        it('does not reset a password: that is QAuth\'s, and the person stays signed in', async () => {
             const target = await registerUser(ctx.app, 'reset@example.com');
             const reset = await call('PATCH', `/admin/users/${target.id}`, admin, {
                 password: 'Brand-new-password-1!',
             });
-            expect(reset.statusCode).toBe(200);
-            expect((await call('GET', '/auth/me', target)).statusCode).toBe(401);
-            expect(
-                (
-                    await ctx.app.inject({
-                        method: 'POST',
-                        url: '/auth/login',
-                        payload: {
-                            email: 'reset@example.com',
-                            password: 'Password-123!',
-                        },
-                    })
-                ).statusCode
-            ).toBe(401);
-            await loginUser(ctx.app, 'reset@example.com', 'Brand-new-password-1!');
+            expect(reset.statusCode).toBe(409);
+            expect(reset.json()).toEqual({ error: 'managed_by_qauth' });
+            expect((await call('GET', '/auth/me', target)).statusCode).toBe(200);
         });
     });
 
@@ -601,14 +589,16 @@ describe('admin panel and projects', () => {
             .map((r) => r.statusCode)
             .sort();
         expect(statuses).toEqual([201, 409, 409]);
-        const user = () =>
-            call('POST', '/admin/users', admin, {
-                email: 'raced@example.com',
-                password: 'Password-123!',
+        // two first sign-ins of the same new person make one account, not a failure
+        await fakeQauth('people', { email: 'raced@example.com', password: 'Password-123!' });
+        const signIn = () =>
+            ctx.app.inject({
+                method: 'POST',
+                url: '/auth/login',
+                payload: { email: 'raced@example.com', password: 'Password-123!' },
             });
-        const users = (await Promise.all([user(), user()]))
-            .map((r) => r.statusCode)
-            .sort();
-        expect(users).toEqual([201, 409]);
+        const signIns = await Promise.all([signIn(), signIn()]);
+        expect(signIns.map((r) => r.statusCode)).toEqual([200, 200]);
+        expect(signIns[0].json().id).toBe(signIns[1].json().id);
     });
 });

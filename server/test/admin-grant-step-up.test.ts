@@ -32,31 +32,16 @@ describe('making an administrator: the acting admin proves who they are', () => 
     afterAll(() => ctx.close());
 
     describe('creating an account', () => {
-        it('needs no proof for an ordinary account', async () => {
-            expect((await create({ isAdmin: false })).statusCode).toBe(201);
-            expect((await create({})).statusCode).toBe(201);
-        });
-
-        it('refuses an administrator with no proof, and creates nothing', async () => {
+        // people are made at QAuth and appear here at their first sign-in, so there is no
+        // administrator to create here with or without proof; promoting (below) is the way
+        it('is not done here: QAuth makes people, with or without proof, and nothing is created', async () => {
             const before = await userCount();
-            const res = await create({ isAdmin: true });
-            expect(res.statusCode).toBe(403);
-            expect(res.json()).toEqual({ error: 'step_up_required' });
+            for (const extra of [{}, { isAdmin: false }, { isAdmin: true }, { isAdmin: true, adminPassword: PASSWORD }]) {
+                const res = await create(extra);
+                expect(res.statusCode).toBe(409);
+                expect(res.json()).toEqual({ error: 'managed_by_qauth' });
+            }
             expect(await userCount()).toBe(before);
-        });
-
-        it('refuses a wrong password, and creates nothing', async () => {
-            const before = await userCount();
-            const res = await create({ isAdmin: true, adminPassword: 'not-it' });
-            expect(res.statusCode).toBe(403);
-            expect(res.json()).toEqual({ error: 'wrong_password' });
-            expect(await userCount()).toBe(before);
-        });
-
-        it('creates the administrator with the acting admin\'s own password', async () => {
-            const res = await create({ isAdmin: true, adminPassword: PASSWORD });
-            expect(res.statusCode).toBe(201);
-            expect(res.json().isAdmin).toBe(true);
         });
     });
 

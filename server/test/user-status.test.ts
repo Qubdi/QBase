@@ -207,20 +207,10 @@ describe('user status (active / disabled)', () => {
         });
 
         it('lets a disabled admin be demoted, since they could not sign in anyway', async () => {
-            // created with the current admin's own session: the shared helper's
-            // cookie belongs to the first admin, whose sessions were ended above
-            const created = await ctx.app.inject({
-                method: 'POST',
-                url: '/admin/users',
-                headers: as(admin),
-                payload: {
-                    email: 'spare-admin@example.com',
-                    password: 'Password-123!',
-                    isAdmin: true,
-                    adminPassword: 'Password-123!',
-                },
-            });
-            const spareId = created.json().id;
+            const spare = await registerUser(ctx.app, 'spare-admin@example.com');
+            const spareId = spare.id;
+            const promoted = await patch(admin, spareId, { isAdmin: true, adminPassword: 'Password-123!' });
+            expect(promoted.statusCode).toBe(200);
             await patch(admin, spareId, { isActive: false });
             const res = await patch(admin, spareId, { isAdmin: false });
             expect(res.statusCode).toBe(200);

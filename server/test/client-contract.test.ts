@@ -293,14 +293,6 @@ describe('the editor accepts what the server answers', () => {
             'admin users'
         );
         accepts(
-            shape.adminUser,
-            await call(admin, 'POST', '/admin/users', {
-                email: 'new@example.com',
-                password: 'Password-123!',
-            }),
-            'new user'
-        );
-        accepts(
             shape.adminUserChange,
             await call(admin, 'PATCH', `/admin/users/${editor.id}`, {
                 isActive: true,
