@@ -237,17 +237,34 @@ def base_url(target: Target) -> str:
     return target.base_url
 
 
-@pytest.fixture
-def session(target: Target, fake_qauth: FakeQauth, db: psycopg.Connection) -> Iterator[Session]:
+def _fresh_session(target: Target, fake: FakeQauth, database_url: str) -> Iterator[Session]:
     """A clean slate (fake QAuth forgotten, tables truncated) and the helpers of server/test/helpers.ts."""
-    fake_qauth.reset()
-    db.execute(TRUNCATE)
-    db.execute("delete from rate_counters")
-    db.execute("delete from live_viewers")
+    fake.reset()
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        conn.execute(TRUNCATE)
+        conn.execute("delete from rate_counters")
+        conn.execute("delete from live_viewers")
     # the jar would send an old session cookie on its own; tests name the cookie they mean
     client = httpx.Client(base_url=target.base_url, timeout=30, follow_redirects=False)
     client.event_hooks["response"] = [lambda _r: client.cookies.clear()]
     try:
-        yield Session(base_url=target.base_url, fake=fake_qauth, client=client)
+        yield Session(base_url=target.base_url, fake=fake, client=client)
     finally:
         client.close()
+
+
+@pytest.fixture
+def session(target: Target, fake_qauth: FakeQauth, database_url: str) -> Iterator[Session]:
+    """One clean slate per test (Node's `createTestApp` in a `beforeEach`)."""
+    yield from _fresh_session(target, fake_qauth, database_url)
+
+
+@pytest.fixture(scope="module")
+def module_session(
+    request: pytest.FixtureRequest, start_target: Callable[..., Any], fake_qauth: FakeQauth, database_url: str
+) -> Iterator[Session]:
+    """One clean slate per test file (Node's `createTestApp` in a `beforeAll`); the file's `config` marker applies."""
+    marker = request.node.get_closest_marker("config")
+    env = {k: str(v) for k, v in (marker.kwargs if marker else {}).items()}
+    with start_target(**env) as t:
+        yield from _fresh_session(t, fake_qauth, database_url)
