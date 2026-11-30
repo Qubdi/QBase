@@ -1,0 +1,50 @@
+"""`python -m qbase_server`: starts the server (port of server/src/server.ts).
+
+Settings come from the environment (and `server/.env`, real variables winning). A setting the server cannot run on is
+printed and exits 1; weaker-than-expected settings are printed as warnings and do not stop it."""
+
+from __future__ import annotations
+
+import os
+import sys
+
+import uvicorn
+
+from qbase_server.config import ConfigError, load_config, startup_warnings
+from qbase_server.main import CONNECTION_TIMEOUT_MS, create_app
+
+
+class Server(uvicorn.Server):
+    async def startup(self, sockets: list | None = None) -> None:  # type: ignore[type-arg]
+        await super().startup(sockets=sockets)
+        if not self.should_exit:
+            print(f"QBase server listening on :{self.config.port}", flush=True)
+
+
+def main() -> int:
+    try:
+        config = load_config(dict(os.environ))
+    except ConfigError as err:
+        print(err, file=sys.stderr)
+        return 1
+    for warning in startup_warnings(config):
+        print(f"Warning: {warning}", file=sys.stderr)
+    app = create_app(config)
+    server = Server(
+        uvicorn.Config(
+            app,
+            host=config.host,
+            port=config.port,
+            log_config=None,
+            access_log=False,
+            server_header=False,
+            proxy_headers=False,
+            timeout_keep_alive=CONNECTION_TIMEOUT_MS // 1000,
+        )
+    )
+    server.run()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

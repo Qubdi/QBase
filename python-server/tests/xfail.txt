@@ -51,14 +51,11 @@ tests/unit/test_reconcile_rename_pairing.py   2.2
 tests/unit/test_drift_shared.py              2.2
 tests/unit/test_reconcile_shared.py          2.2
 tests/unit/test_lint_shared.py               2.2
-tests/unit/test_error_handler_unit.py 2.2
-tests/unit/test_error_log_unit.py 2.2
-tests/unit/test_log_redaction_unit.py 2.2
 tests/unit/test_security_low_fixes_unit.py 2.2
 tests/unit/test_qauth_mode_unit.py 2.2
 tests/unit/test_rate_key_unit.py 2.2
 tests/unit/test_rate_limit_store_unit.py 2.2
-tests/unit/test_request_timeout_unit.py 2.2
 tests/unit/test_fake_qauth_unit.py 2.2
 tests/unit/test_user_rate_limit_unit.py 2.2
 tests/unit/test_shutdown_unit.py 2.2
+tests/unit/test_error_log_unit.py::TestTheErrorHandler 3.2  # needs the session lookup (auth) to reach the database

@@ -48,6 +48,8 @@ src = ["src", "tests", ".."]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# the formatter wraps code; a long comment or docstring line is left alone
+ignore = ["E501"]
 
 [tool.mypy]
 python_version = "3.14"

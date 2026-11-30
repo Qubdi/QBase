@@ -23,7 +23,7 @@ class TestSlowRequestTimeouts:
                 "DATABASE_URL": database_url, "LOG_LEVEL": "silent", "QAUTH_URL": "https://qauth.example.com",
                 "QAUTH_CLIENT_ID": "c_qbase_test", "SECRETS_KEY": "k" * 32,
             })
-            app = await main.create_app(config)
+            app = main.create_app(config)
             try:
                 assert main.REQUEST_TIMEOUT_MS > 0
                 assert main.CONNECTION_TIMEOUT_MS > 0

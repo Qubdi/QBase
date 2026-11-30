@@ -1,0 +1,107 @@
+"""The database client (port of server/src/db/client.ts): one SQLAlchemy async engine over psycopg 3.
+
+`create_db(url)` is cheap and does not connect: the pool opens connections when the first query runs. The query
+helpers take SQL with named `:binds` and return plain dicts; a failed statement raises `QueryError`, whose message
+carries the statement and the values (so nothing may log it as it is: see lib/safe_error.py)."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator, Mapping, Sequence
+from contextlib import asynccontextmanager
+from typing import Any
+from urllib.parse import urlsplit, urlunsplit
+
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
+
+
+class QueryError(Exception):
+    """A statement the database refused. The driver's error is `cause` (and `__cause__`)."""
+
+    def __init__(self, query: str, params: Any, cause: BaseException | None = None) -> None:
+        super().__init__(f"Failed query: {query}\nparams: {params}")
+        self.query = query
+        self.params = params
+        self.cause = cause
+        self.__cause__ = cause
+
+
+def sqlalchemy_url(url: str) -> str:
+    """postgres://, postgresql:// and postgres+anything:// all become the psycopg 3 dialect."""
+    parts = urlsplit(url)
+    scheme = parts.scheme.split("+", 1)[0]
+    if scheme not in ("postgres", "postgresql"):
+        raise ValueError(f"DATABASE_URL must be a PostgreSQL URL (got scheme {parts.scheme!r})")
+    return urlunsplit(parts._replace(scheme="postgresql+psycopg"))
+
+
+class Db:
+    def __init__(self, engine: AsyncEngine) -> None:
+        self.engine = engine
+
+    @asynccontextmanager
+    async def connection(self) -> AsyncIterator[AsyncConnection]:
+        """A connection in a transaction that commits when the block ends and rolls back when it raises."""
+        async with self.engine.begin() as conn:
+            yield conn
+
+    async def _run(self, conn: AsyncConnection, query: str, params: Mapping[str, Any] | None) -> Any:
+        try:
+            return await conn.execute(text(query), dict(params or {}))
+        except DBAPIError as err:
+            raise QueryError(query, dict(params or {}), err.orig) from err.orig
+
+    async def execute(self, query: str, params: Mapping[str, Any] | None = None) -> int:
+        """Runs one statement in its own transaction; returns the number of rows it changed."""
+        async with self.connection() as conn:
+            result = await self._run(conn, query, params)
+            return int(result.rowcount)
+
+    async def fetch(self, query: str, params: Mapping[str, Any] | None = None) -> list[dict[str, Any]]:
+        async with self.connection() as conn:
+            result = await self._run(conn, query, params)
+            return [dict(row) for row in result.mappings().all()]
+
+    async def fetchrow(self, query: str, params: Mapping[str, Any] | None = None) -> dict[str, Any] | None:
+        rows = await self.fetch(query, params)
+        return rows[0] if rows else None
+
+    async def fetchval(self, query: str, params: Mapping[str, Any] | None = None) -> Any:
+        row = await self.fetchrow(query, params)
+        return next(iter(row.values())) if row else None
+
+    select = fetch
+
+    async def close(self) -> None:
+        await self.engine.dispose()
+
+
+def create_db(
+    url: str,
+    *,
+    pool_max: int = 10,
+    statement_timeout_seconds: int = 0,
+    lock_timeout_ms: int = 0,
+    application_name: str = "qbase",
+) -> Db:
+    options: list[str] = []
+    if statement_timeout_seconds > 0:
+        options.append(f"-c statement_timeout={statement_timeout_seconds * 1000}")
+    if lock_timeout_ms > 0:
+        options.append(f"-c lock_timeout={lock_timeout_ms}")
+    connect_args: dict[str, Any] = {"application_name": application_name}
+    if options:
+        connect_args["options"] = " ".join(options)
+    engine = create_async_engine(
+        sqlalchemy_url(url),
+        pool_size=pool_max,
+        max_overflow=0,
+        pool_pre_ping=True,
+        connect_args=connect_args,
+    )
+    return Db(engine)
+
+
+def row_values(rows: Sequence[Mapping[str, Any]], key: str) -> list[Any]:
+    return [r[key] for r in rows]
