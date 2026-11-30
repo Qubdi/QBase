@@ -3,7 +3,7 @@
 #
 #   bash python-server/run-tests.sh [pytest args]      e.g.  tests/blackbox -k health
 #
-# Python 3.13 comes from a Docker image (the host's Python has no venv or pip, and 3.13 is what ships); Node, which
+# Python 3.14 comes from a Docker image (the host has no venv or pip, and 3.14 is what ships); Node, which
 # is the target until the Python server exists, is mounted from the host. A throwaway PostgreSQL is started unless
 # TEST_PG_PORT names one. Set QBASE_URL to test a server that is already running instead of starting the Node one.
 set -uo pipefail
@@ -14,7 +14,7 @@ NODE_HOME="${NODE_HOME:-$(dirname "$(dirname "$(command -v node || echo "$HOME/.
 [[ -x "$NODE_HOME/bin/node" ]] || { echo "node not found (set NODE_HOME)" >&2; exit 1; }
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/qbase-pytest"
 mkdir -p "$CACHE"
-IMAGE=qbase-pytest:3.13
+IMAGE=qbase-pytest:3.14
 PG_IMAGE=postgres:18-alpine
 
 docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -q -t "$IMAGE" -f Dockerfile.test . >/dev/null || exit 1
