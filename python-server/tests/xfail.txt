@@ -70,3 +70,6 @@ tests/unit/test_qauth_mode_unit.py 2.2
 tests/unit/test_rate_key_unit.py 2.2
 tests/unit/test_rate_limit_store_unit.py 2.2
 tests/unit/test_request_timeout_unit.py 2.2
+tests/unit/test_fake_qauth_unit.py 2.2
+tests/unit/test_user_rate_limit_unit.py 2.2
+tests/unit/test_shutdown_unit.py 2.2
