@@ -9,18 +9,18 @@ server/test/lists.test.ts,Smoke and plumbing,kept,blackbox,pg,no,26,26,0,A,green
 server/test/log-redaction.test.ts,Smoke and plumbing,kept,whitebox,none,no,3,3,0,A,green,app,,,pending
 server/test/paging.test.ts,Smoke and plumbing,kept,whitebox,none,no,11,11,0,A,green,lib/paging,,tests/unit/test_paging.py,xfail-until-module
 server/test/slug.test.ts,Smoke and plumbing,kept,whitebox,none,no,8,8,0,A,green,projects/slug,,tests/unit/test_slug.py,xfail-until-module
-server/test/auth-hardening.test.ts,Sessions and QAuth sign-in,kept,blackbox,pg,yes,5,5,0,B,green,,unchanged cases; the wrong-password audit now also holds on the QAuth path,,pending
-server/test/auth.test.ts,Sessions and QAuth sign-in,rewritten,blackbox,pg,yes,21,21,0,B,green,,"signs in through QAuth; local sign-up, password hashing and the local lockout cases are dropped",,pending
-server/test/body-auth.test.ts,Sessions and QAuth sign-in,kept,blackbox,pg,yes,4,4,0,B,green,,,,pending
+server/test/auth-hardening.test.ts,Sessions and QAuth sign-in,kept,blackbox,pg,yes,5,5,0,B,green,,unchanged cases; the wrong-password audit now also holds on the QAuth path,tests/blackbox/test_auth_hardening.py,green-on-node
+server/test/auth.test.ts,Sessions and QAuth sign-in,rewritten,blackbox,pg,yes,21,21,0,B,green,,"signs in through QAuth; local sign-up, password hashing and the local lockout cases are dropped",tests/blackbox/test_auth.py,green-on-node
+server/test/body-auth.test.ts,Sessions and QAuth sign-in,kept,blackbox,pg,yes,4,4,0,B,green,,"diagram body limit: env minimum is 1 MB, so the over-limit body is 2 MB against 1 MB (Node: 200 KB against 64 KB); same behaviour checked",tests/blackbox/test_body_auth.py,green-on-node
 server/test/fake-qauth.test.ts,Sessions and QAuth sign-in,kept,whitebox,none,no,6,6,0,B,green,auth/qauth,"new: the standalone fake QAuth, driven through QBase's own client",,pending
 server/test/qauth-mode.test.ts,Sessions and QAuth sign-in,kept,whitebox,pg,no,11,11,0,B,green,auth/qauth;config,AUTH_PROVIDER is gone; the in-process FakeQauth is kept for white-box cases,,pending
 server/test/rate-key.test.ts,Sessions and QAuth sign-in,kept,whitebox,none,no,4,4,0,B,green,auth/sessions;lib/rate-key,,,pending
 server/test/rate-limit-store-unit.test.ts,Sessions and QAuth sign-in,kept,whitebox,none,no,9,9,0,B,green,lib/counters;lib/pg-errors;lib/rate-limit-store,,,pending
 server/test/session-end.test.ts,Sessions and QAuth sign-in,kept,whitebox,pg,no,2,2,0,B,green,auth/sessions;share/tokens,,,pending
 server/test/sign-in-tracking.test.ts,Sessions and QAuth sign-in,rewritten,whitebox,pg,no,15,15,0,B,green,auth/sessions,"accounts that never signed in are made as plain rows, signed in through the fake",,pending
-server/test/single-session.test.ts,Sessions and QAuth sign-in,kept,blackbox,pg,no,7,7,0,B,green,,,,pending
+server/test/single-session.test.ts,Sessions and QAuth sign-in,kept,blackbox,pg,no,7,7,0,B,green,,,tests/blackbox/test_single_session.py,green-on-node
 server/test/user-rate-limit.test.ts,Sessions and QAuth sign-in,kept,whitebox,pg,yes,4,4,0,B,green,app,,,pending
-server/test/user-status.test.ts,Sessions and QAuth sign-in,rewritten,blackbox,pg,no,17,17,0,B,green,,"the spare admin is a person who signed in, then promoted",,pending
+server/test/user-status.test.ts,Sessions and QAuth sign-in,rewritten,blackbox,pg,no,17,17,0,B,green,,"the spare admin is a person who signed in, then promoted",tests/blackbox/test_user_status.py,green-on-node
 server/test/login-timing.test.ts,Auth (local sign-in),removed,-,-,-,~1,0,0,C,-,,counted Argon2 checks for a known and an unknown email; there is no local password check,,not-ported
 server/test/mfa-admin.test.ts,Auth (local sign-in),removed,-,-,-,~9,0,0,C,-,,admin reset of local two-factor,,not-ported
 server/test/mfa-challenge.test.ts,Auth (local sign-in),removed,-,-,-,~3,0,0,C,-,,local second-step ticket,,not-ported
