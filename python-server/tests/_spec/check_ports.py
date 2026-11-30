@@ -14,7 +14,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
-def _rows(fn: ast.FunctionDef) -> int:
+def _module_lists(tree: ast.Module) -> dict[str, int]:
+    """Module-level `NAME = [..]` / `NAME = (..)` literals, so a parametrize over NAME can be counted."""
+    out: dict[str, int] = {}
+    for n in tree.body:
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.List | ast.Tuple):
+            for t in n.targets:
+                if isinstance(t, ast.Name):
+                    out[t.id] = len(n.value.elts)
+    return out
+
+
+def _rows(fn: ast.FunctionDef, lists: dict[str, int] | None = None) -> int:
     """1 for a plain test; the product of the rows of its literal @pytest.mark.parametrize lists otherwise."""
     n = 1
     for d in fn.decorator_list:
@@ -22,6 +33,8 @@ def _rows(fn: ast.FunctionDef) -> int:
             rows = d.args[1]
             if isinstance(rows, ast.List | ast.Tuple):
                 n *= len(rows.elts)
+            elif isinstance(rows, ast.Name) and lists and rows.id in lists:
+                n *= lists[rows.id]
     return n
 
 
@@ -34,8 +47,9 @@ for row in csv.DictReader((HERE / "manifest.csv").open()):
     count = 0
     for name in row["python_file"].split(";"):  # a Node file split over a black-box and a unit file lists both
         tree = ast.parse((ROOT / name).read_text())
+        lists = _module_lists(tree)
         count += sum(
-            _rows(n) for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")
+            _rows(n, lists) for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")
         )
     done += 1
     if count != int(row["cases"]):
