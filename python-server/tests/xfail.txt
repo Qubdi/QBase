@@ -9,3 +9,7 @@ tests/unit/test_env_file.py              2.2
 tests/unit/test_hash.py                  2.2
 tests/unit/test_hash_async.py            2.2
 tests/unit/test_shared_counters.py       2.2
+tests/unit/test_audit_best_effort.py            2.2
+tests/unit/test_audit_export_filters.py         2.2
+tests/unit/test_audit_save_throttle.py          2.2
+tests/unit/test_clean_meta.py                   2.2

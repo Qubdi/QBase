@@ -60,7 +60,7 @@ server/test/shared-counters.test.ts,"Diagrams, versions, locks",rewritten,whiteb
 server/test/snapshots.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,yes,20,20,0,F,green,maintenance,,,pending
 server/test/stored-stats.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,no,13,13,0,F,green,diagrams/summary;lib/hash;lint/routes;maintenance,,,pending
 server/test/audit-atomic.test.ts,Audit,kept,blackbox,pg,no,3,3,0,G,green,,audit insert failure as in Node: audit_log renamed for one request,tests/blackbox/test_audit_atomic.py,green-on-node
-server/test/audit-best-effort.test.ts,Audit,kept,whitebox,pg,no,3,3,0,G,green,audit/audit,,,pending
+server/test/audit-best-effort.test.ts,Audit,kept,whitebox,pg,no,3,3,0,G,green,audit/audit,split: the plain-db action case is black-box (console.error spy replaced by reading the server's output file for 'Audit row lost (diagram.create)' and '[request '); the two direct audit() calls are white-box (module contract in the file head),tests/blackbox/test_audit_lost_row.py;tests/unit/test_audit_best_effort.py,partly-green-on-node
 server/test/audit-export-filters.test.ts,Audit,kept,whitebox,none,no,3,3,0,G,green,audit/activity;audit/export,,,pending
 server/test/audit-meta.test.ts,Audit,rewritten,whitebox,pg,no,18,18,0,G,green,audit/audit,"the user.create and password-change cases are dropped; promote, disable, delete remain",,pending
 server/test/audit-save-throttle.test.ts,Audit,kept,whitebox,pg,no,2,2,0,G,green,audit/audit,,,pending
