@@ -23,3 +23,8 @@ tests/unit/test_share_active_status.py 2.2
 tests/unit/test_share_unit.py 2.2
 tests/unit/test_snapshot_cache.py 2.2
 tests/unit/test_sse_write.py 2.2
+tests/unit/test_drift_unit.py 2.2
+tests/unit/test_lint_cli_shape.py 2.2
+tests/unit/test_lint_cli.py 2.2
+tests/unit/test_reseal_unit.py 2.2
+tests/unit/test_webhook_deadline.py 2.2
