@@ -60,3 +60,25 @@ Facts checked on 2026-11-30: Docker 29.9.3 is available; the host has Python 3.1
 - The four `node-specific` candidates: `db-client`, `close-in-flight`, `server-wiring`, `shutdown`. Each needs a Python equivalent or an approved exclusion.
 - The `hash-async` event-loop case.
 - The 17 SQL Server cases count as spec only after they have run green against the container.
+
+## Step 2 decisions (autonomous, 2026-12-01, owner asleep)
+
+Made without asking; change any of them by editing this list and the code it names.
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Python version | 3.14 (owner) | `requires-python = ">=3.14,<3.15"`, image `qbase-pytest:3.14` |
+| Project tooling | `uv`, `package = false`; ruff (E501 off, the formatter wraps code), mypy strict | the code runs from `src/`, nothing is installed |
+| Database driver and layer | psycopg 3 under SQLAlchemy 2.x async (`db/client.py`); the SQL Server driver is still open (introspection phase) | one engine for the app, a sync one for migrations |
+| Config | hand-written parsing in `config.py`, not pydantic-settings | the Node error messages (and the 40 config cases) stay exact |
+| Config object | frozen dataclass that also reads like a mapping (`{**config}`), snake_case fields | tests build changed copies |
+| App construction | `create_app(config, db=None, *, log_stream, qauth, user_rate_limit)` is synchronous and returns a FastAPI app with `await app.close()` | the white-box tests' earlier "async create_app" guess was dropped (`request-timeout` test adjusted) |
+| Middleware | one pure-ASGI `ApiShell` (request id, logs, CORS, Origin check, security headers, error answers) | streams (SSE) are never buffered; errors still get the headers |
+| Logs | JSON lines with pino's field names (level number, time, pid, hostname, reqId, req, res, responseTime, msg) | operators' log pipelines keep working |
+| Unknown routes | Fastify's 404 body (`{message, error: "Not Found", statusCode}`), also for a wrong method | the editor and tests expect it |
+| Alembic | one revision per Node migration (revision id = the 4-digit number, because `alembic_version` holds 32 characters), the same SQL files, forward only | a database the Node server migrated is adopted (stamped by the count in `drizzle.__drizzle_migrations`) |
+| Migration run | at start, advisory lock 7155001, `lock_timeout` 10 s with retry, as the Node server did | replicas take turns |
+| Models | `db/models.py`: 17 tables with the database's own constraint and index names | checked by `test_schema_equality.py` against the migrated database |
+
+Not done yet (next): 2.4 Dockerfile; the diagram body limit per route (the global limit is not enforced yet); the session lookup in the request path
+(phase 3.2); first-administrator note and `server/.env` loading (`lib/env_file`) at start.
