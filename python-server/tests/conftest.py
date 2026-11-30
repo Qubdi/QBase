@@ -219,6 +219,18 @@ def start_target(
             started[key] = _launch(env_over)
         yield started[key]
 
+    @contextmanager
+    def extra(**env_over: str) -> Iterator[Target]:
+        """A second server process next to the current one, on the same database (stopped when the block ends)."""
+        if external:
+            pytest.skip("this test starts a second server; QBASE_URL points at a running one")
+        t = _launch(env_over)
+        try:
+            yield t
+        finally:
+            t.stop()
+
+    start.extra = extra  # type: ignore[attr-defined]
     yield start
     for t in started.values():
         t.stop()

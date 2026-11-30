@@ -31,10 +31,12 @@ for row in csv.DictReader((HERE / "manifest.csv").open()):
     if not row["python_file"]:
         pending += row["port_state"] == "pending"
         continue
-    tree = ast.parse((ROOT / row["python_file"]).read_text())
-    count = sum(
-        _rows(n) for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")
-    )
+    count = 0
+    for name in row["python_file"].split(";"):  # a Node file split over a black-box and a unit file lists both
+        tree = ast.parse((ROOT / name).read_text())
+        count += sum(
+            _rows(n) for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")
+        )
     done += 1
     if count != int(row["cases"]):
         bad += 1

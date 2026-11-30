@@ -8,3 +8,4 @@ tests/unit/test_slug.py                  3.4
 tests/unit/test_env_file.py              2.2
 tests/unit/test_hash.py                  2.2
 tests/unit/test_hash_async.py            2.2
+tests/unit/test_shared_counters.py       2.2

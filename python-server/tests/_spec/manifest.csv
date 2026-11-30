@@ -56,7 +56,7 @@ server/test/lock-poke.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,yes,3
 server/test/locks.test.ts,"Diagrams, versions, locks",kept,blackbox,pg,no,21,21,0,F,green,,,,pending
 server/test/model-indexes.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,no,14,14,0,F,green,,,,pending
 server/test/publish-limit.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,no,2,2,0,F,green,diagrams/routes,,,pending
-server/test/shared-counters.test.ts,"Diagrams, versions, locks",rewritten,whitebox,pg,yes,14,14,0,F,green,db/client;drift/service;lib/counters;lib/failure-throttle;maintenance,the account-lockout-across-processes case is dropped; the address limit case stays,,pending
+server/test/shared-counters.test.ts,"Diagrams, versions, locks",rewritten,whitebox,pg,yes,14,14,0,F,green,db/client;drift/service;lib/counters;lib/failure-throttle;maintenance,"split: the two cross-process limit cases are black-box over two server processes (the per-user case uses the real 600 a minute allowance, since the test-only allowance of 4 is not an environment setting; first 429 must be call 601); the 12 others call counters, throttle, drift lock and purge directly (module contract in the file head); the account-lockout-across-processes case is dropped; tests/conftest.py gained start_target.extra() for a second process",tests/blackbox/test_shared_limits.py;tests/unit/test_shared_counters.py,partly-green-on-node
 server/test/snapshots.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,yes,20,20,0,F,green,maintenance,,,pending
 server/test/stored-stats.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,no,13,13,0,F,green,diagrams/summary;lib/hash;lint/routes;maintenance,,,pending
 server/test/audit-atomic.test.ts,Audit,kept,blackbox,pg,no,3,3,0,G,green,,,,pending
