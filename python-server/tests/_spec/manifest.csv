@@ -2,11 +2,11 @@ file,area,fate,kind,needs,config_overrides,cases,passed,skipped,port_order,statu
 server/test/config.test.ts,Smoke and plumbing,rewritten,whitebox,none,no,40,40,0,A,green,config,"white-box, qbase_server.config not built yet (38 xfail by class; the 2 TestTheExampleSettingsFile cases read server/.env.example only and pass now); contract in the file head (load_config(env), ConfigError, snake_case attributes); toThrow(regex) is pytest.raises(ConfigError, match), custom failure messages dropped; the .env.example files are read per test",tests/unit/test_config_unit.py,xfail-until-module
 server/test/env-file.test.ts,Smoke and plumbing,kept,whitebox,none,no,3,3,0,A,green,lib/env-file,,tests/unit/test_env_file.py,xfail-until-module
 server/test/error-handler.test.ts,Smoke and plumbing,rewritten,whitebox,pg,no,2,2,0,A,green,app;config;db/client,"white-box, qbase_server.main not built yet; contract in the file head",tests/unit/test_error_handler_unit.py,xfail-until-module
-server/test/error-log.test.ts,Smoke and plumbing,rewritten,whitebox,pg,no,4,4,0,A,green,app;config;db/client;lib/safe-error,config built with the QAuth settings,,pending
+server/test/error-log.test.ts,Smoke and plumbing,rewritten,whitebox,pg,no,4,4,0,A,green,app;config;db/client;lib/safe-error,"white-box, qbase_server.main and lib.safe_error not built yet; contract in the file head",tests/unit/test_error_log_unit.py,xfail-until-module
 server/test/health.test.ts,Smoke and plumbing,rewritten,whitebox,pg,no,3,3,0,A,green,app;config;db/client,config built with the QAuth settings,tests/blackbox/test_health.py,xfail-until-module
 server/test/list-caps.test.ts,Smoke and plumbing,kept,whitebox,pg,no,2,2,0,A,green,lib/limits,,tests/blackbox/test_list_caps.py,xfail-until-module
 server/test/lists.test.ts,Smoke and plumbing,kept,blackbox,pg,no,26,26,0,A,green,,,tests/blackbox/test_lists.py,green-on-node
-server/test/log-redaction.test.ts,Smoke and plumbing,kept,whitebox,none,no,3,3,0,A,green,app,,,pending
+server/test/log-redaction.test.ts,Smoke and plumbing,kept,whitebox,none,no,3,3,0,A,green,app,"white-box, qbase_server.main not built yet; contract in the file head",tests/unit/test_log_redaction_unit.py,xfail-until-module
 server/test/paging.test.ts,Smoke and plumbing,kept,whitebox,none,no,11,11,0,A,green,lib/paging,,tests/unit/test_paging.py,xfail-until-module
 server/test/slug.test.ts,Smoke and plumbing,kept,whitebox,none,no,8,8,0,A,green,projects/slug,,tests/unit/test_slug.py,xfail-until-module
 server/test/auth-hardening.test.ts,Sessions and QAuth sign-in,kept,blackbox,pg,yes,5,5,0,B,green,,unchanged cases; the wrong-password audit now also holds on the QAuth path,tests/blackbox/test_auth_hardening.py,green-on-node
