@@ -65,3 +65,5 @@ tests/unit/test_config_unit.py::TestIntrospectAllowPrivileged 2.2
 tests/unit/test_error_handler_unit.py 2.2
 tests/unit/test_error_log_unit.py 2.2
 tests/unit/test_log_redaction_unit.py 2.2
+tests/unit/test_security_low_fixes_unit.py 2.2
+tests/unit/test_qauth_mode_unit.py 2.2
