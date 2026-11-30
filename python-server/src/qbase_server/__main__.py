@@ -11,6 +11,7 @@ import sys
 import uvicorn
 
 from qbase_server.config import ConfigError, load_config, startup_warnings
+from qbase_server.db.migrate import run_migrations_sync
 from qbase_server.main import CONNECTION_TIMEOUT_MS, create_app
 
 
@@ -29,6 +30,9 @@ def main() -> int:
         return 1
     for warning in startup_warnings(config):
         print(f"Warning: {warning}", file=sys.stderr)
+    # migrations get their own connections with no statement limit: one that rewrites a large table can take longer
+    # than any request should
+    run_migrations_sync(config.database_url)
     app = create_app(config)
     server = Server(
         uvicorn.Config(
