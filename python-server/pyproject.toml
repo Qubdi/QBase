@@ -13,6 +13,7 @@ test = [
     "httpx>=0.28",
     "psycopg[binary]>=3.2",
     "pytest-timeout>=2.3",
+    "jsonschema>=4.23",
 ]
 
 [tool.pytest.ini_options]

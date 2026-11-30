@@ -1,0 +1,2058 @@
+{
+  "activityPage": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "number"
+            },
+            "at": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string"
+            },
+            "userId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "userEmail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "diagramId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "diagramTitle": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "projectId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "projectName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "targetUserId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "targetUserEmail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "meta": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "at",
+            "action",
+            "userId",
+            "userEmail",
+            "diagramId",
+            "diagramTitle",
+            "projectId",
+            "projectName",
+            "targetUserId",
+            "targetUserEmail",
+            "meta"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "nextCursor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "items",
+      "nextCursor"
+    ],
+    "additionalProperties": {}
+  },
+  "adminProject": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "members": {
+        "type": "number"
+      },
+      "diagrams": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "slug",
+      "description",
+      "createdAt",
+      "members",
+      "diagrams"
+    ],
+    "additionalProperties": {}
+  },
+  "adminProjectRow": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "createdAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "slug",
+      "description",
+      "createdAt"
+    ],
+    "additionalProperties": {}
+  },
+  "adminStats": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "users": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "active": {
+            "type": "number"
+          },
+          "admins": {
+            "type": "number"
+          },
+          "signedIn": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "active",
+          "admins",
+          "signedIn"
+        ],
+        "additionalProperties": {}
+      },
+      "projects": {
+        "type": "number"
+      },
+      "diagrams": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "published": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "published"
+        ],
+        "additionalProperties": {}
+      },
+      "activeLinks": {
+        "type": "number"
+      },
+      "editingNow": {
+        "type": "number"
+      },
+      "driftChecks24h": {
+        "type": "number"
+      },
+      "activity": {
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "events": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "day",
+                "events"
+              ],
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "timeZone",
+          "days"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "required": [
+      "users",
+      "projects",
+      "diagrams",
+      "activeLinks",
+      "editingNow",
+      "driftChecks24h",
+      "activity"
+    ],
+    "additionalProperties": {}
+  },
+  "adminUserChange": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "isAdmin": {
+        "type": "boolean"
+      },
+      "isActive": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "isAdmin",
+      "isActive"
+    ],
+    "additionalProperties": {}
+  },
+  "array(adminSession)": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string"
+        },
+        "lastSeenAt": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "string"
+        },
+        "userAgent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "createdAt",
+        "lastSeenAt",
+        "expiresAt",
+        "userAgent"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "array(adminShareLink)": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "access": {
+          "type": "string",
+          "enum": [
+            "anyone",
+            "signed_in",
+            "off"
+          ]
+        },
+        "live": {
+          "type": "boolean"
+        },
+        "expiresAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "revokedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdById": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "createdByEmail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "off",
+            "expired",
+            "revoked"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "access",
+        "live",
+        "expiresAt",
+        "createdAt",
+        "revokedAt",
+        "createdById",
+        "createdByEmail",
+        "status"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "array(projectMember)": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "editor",
+            "viewer"
+          ]
+        }
+      },
+      "required": [
+        "userId",
+        "email",
+        "role"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "array(savedConnection)": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "dialect": {
+          "type": "string",
+          "enum": [
+            "postgresql",
+            "sqlserver"
+          ]
+        },
+        "host": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "database": {
+          "type": "string"
+        },
+        "user": {
+          "type": "string"
+        },
+        "ssl": {
+          "type": "boolean"
+        },
+        "trustServerCertificate": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "dialect",
+        "host",
+        "port",
+        "database",
+        "user",
+        "ssl",
+        "trustServerCertificate",
+        "createdAt"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "array(shareLink)": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "diagramId": {
+          "type": "string"
+        },
+        "access": {
+          "type": "string",
+          "enum": [
+            "anyone",
+            "signed_in",
+            "off"
+          ]
+        },
+        "expiresAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "live": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "revokedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "diagramId",
+        "access",
+        "expiresAt",
+        "live",
+        "createdAt",
+        "revokedAt"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "bulkUsersResult": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "changed": {
+        "type": "number"
+      },
+      "unchanged": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "changed",
+      "unchanged"
+    ],
+    "additionalProperties": {}
+  },
+  "diagramList": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "ownerId": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "editor",
+            "viewer"
+          ]
+        },
+        "ownerEmail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "databaseType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "databaseEdition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tableCount": {
+          "type": "number"
+        },
+        "relationshipCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "updatedAt",
+        "ownerId",
+        "role"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "diagramSummary": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      },
+      "ownerId": {
+        "type": "string"
+      },
+      "projectId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "editor",
+          "viewer"
+        ]
+      },
+      "ownerEmail": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "databaseType": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "databaseEdition": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "tableCount": {
+        "type": "number"
+      },
+      "relationshipCount": {
+        "type": "number"
+      },
+      "createdAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "updatedAt",
+      "ownerId",
+      "role"
+    ],
+    "additionalProperties": {}
+  },
+  "driftDismissResult": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "latest": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "runAt": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "clean",
+                  "drifted",
+                  "error"
+                ]
+              },
+              "trigger": {
+                "type": "string",
+                "enum": [
+                  "manual",
+                  "schedule"
+                ]
+              },
+              "counts": {
+                "type": "object",
+                "properties": {
+                  "breaking": {
+                    "type": "number"
+                  },
+                  "warning": {
+                    "type": "number"
+                  },
+                  "info": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "breaking",
+                  "warning",
+                  "info"
+                ],
+                "additionalProperties": {}
+              },
+              "worst": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "breaking",
+                      "warning",
+                      "info"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dismissedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "webhook": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "runAt",
+              "status",
+              "trigger",
+              "counts",
+              "worst",
+              "error",
+              "dismissedAt",
+              "webhook"
+            ],
+            "additionalProperties": {}
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "badge": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "drifted",
+                  "error"
+                ]
+              },
+              "counts": {
+                "type": "object",
+                "properties": {
+                  "breaking": {
+                    "type": "number"
+                  },
+                  "warning": {
+                    "type": "number"
+                  },
+                  "info": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "breaking",
+                  "warning",
+                  "info"
+                ],
+                "additionalProperties": {}
+              },
+              "reportId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "counts",
+              "reportId"
+            ],
+            "additionalProperties": {}
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "latest",
+      "badge"
+    ],
+    "additionalProperties": {}
+  },
+  "driftOverview": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "settings": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "connectionId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "schemas": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "tables": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sourceKeys": {
+                "type": "object",
+                "properties": {
+                  "tables": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "columns": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "tables",
+                  "columns"
+                ],
+                "additionalProperties": {}
+              },
+              "webhookHost": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "connectionId",
+              "schemas",
+              "tables",
+              "sourceKeys"
+            ],
+            "additionalProperties": {}
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "latest": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "runAt": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "clean",
+                  "drifted",
+                  "error"
+                ]
+              },
+              "trigger": {
+                "type": "string",
+                "enum": [
+                  "manual",
+                  "schedule"
+                ]
+              },
+              "counts": {
+                "type": "object",
+                "properties": {
+                  "breaking": {
+                    "type": "number"
+                  },
+                  "warning": {
+                    "type": "number"
+                  },
+                  "info": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "breaking",
+                  "warning",
+                  "info"
+                ],
+                "additionalProperties": {}
+              },
+              "worst": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "breaking",
+                      "warning",
+                      "info"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dismissedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "webhook": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "runAt",
+              "status",
+              "trigger",
+              "counts",
+              "worst",
+              "error",
+              "dismissedAt",
+              "webhook"
+            ],
+            "additionalProperties": {}
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "badge": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "drifted",
+                  "error"
+                ]
+              },
+              "counts": {
+                "type": "object",
+                "properties": {
+                  "breaking": {
+                    "type": "number"
+                  },
+                  "warning": {
+                    "type": "number"
+                  },
+                  "info": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "breaking",
+                  "warning",
+                  "info"
+                ],
+                "additionalProperties": {}
+              },
+              "reportId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "counts",
+              "reportId"
+            ],
+            "additionalProperties": {}
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "settings",
+      "latest",
+      "badge"
+    ],
+    "additionalProperties": {}
+  },
+  "driftSettings": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "connectionId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "schemas": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "tables": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "sourceKeys": {
+        "type": "object",
+        "properties": {
+          "tables": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "columns": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "tables",
+          "columns"
+        ],
+        "additionalProperties": {}
+      },
+      "webhookHost": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "connectionId",
+      "schemas",
+      "tables",
+      "sourceKeys"
+    ],
+    "additionalProperties": {}
+  },
+  "introspectCapabilities": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "savedConnections": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "savedConnections"
+    ],
+    "additionalProperties": {}
+  },
+  "lintConfig": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "rules": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "error",
+                "warning",
+                "info"
+              ]
+            }
+          },
+          "additionalProperties": {}
+        }
+      },
+      "naming": {
+        "type": "object",
+        "properties": {
+          "style": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "snake_case",
+              "camelCase"
+            ]
+          },
+          "tables": {
+            "type": "string",
+            "enum": [
+              "consistent",
+              "plural",
+              "singular",
+              "any"
+            ]
+          }
+        },
+        "additionalProperties": {}
+      }
+    },
+    "additionalProperties": {}
+  },
+  "lockAnswer": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "held": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "held"
+        ],
+        "additionalProperties": {}
+      },
+      {
+        "type": "object",
+        "properties": {
+          "held": {
+            "type": "boolean",
+            "const": false
+          },
+          "holder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "held",
+          "holder"
+        ],
+        "additionalProperties": {}
+      }
+    ]
+  },
+  "myProject": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "diagramCount": {
+        "type": "number"
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "editor",
+          "viewer"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "slug",
+      "description",
+      "diagramCount",
+      "role"
+    ],
+    "additionalProperties": {}
+  },
+  "page(adminDiagram)": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "projectId": {
+              "type": "string"
+            },
+            "projectName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "projectSlug": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ownerId": {
+              "type": "string"
+            },
+            "ownerEmail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "updatedAt": {
+              "type": "string"
+            },
+            "publishedVersion": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "editingBy": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "userId",
+                    "email"
+                  ],
+                  "additionalProperties": {}
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "activeLinks": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "title",
+            "projectId",
+            "projectName",
+            "projectSlug",
+            "ownerId",
+            "ownerEmail",
+            "updatedAt",
+            "publishedVersion",
+            "editingBy",
+            "activeLinks"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "total": {
+        "type": "number"
+      },
+      "page": {
+        "type": "number"
+      },
+      "limit": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "items",
+      "total",
+      "page",
+      "limit"
+    ],
+    "additionalProperties": {}
+  },
+  "page(adminProject)": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "slug": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "members": {
+              "type": "number"
+            },
+            "diagrams": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "slug",
+            "description",
+            "createdAt",
+            "members",
+            "diagrams"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "total": {
+        "type": "number"
+      },
+      "page": {
+        "type": "number"
+      },
+      "limit": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "items",
+      "total",
+      "page",
+      "limit"
+    ],
+    "additionalProperties": {}
+  },
+  "page(adminUser)": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "isAdmin": {
+              "type": "boolean"
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "createdAt": {
+              "type": "string"
+            },
+            "lastLoginAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lastActiveAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "projects": {
+              "type": "number"
+            },
+            "mfaEnabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "email",
+            "isAdmin",
+            "isActive",
+            "createdAt",
+            "lastLoginAt",
+            "lastActiveAt",
+            "projects"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "total": {
+        "type": "number"
+      },
+      "page": {
+        "type": "number"
+      },
+      "limit": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "items",
+      "total",
+      "page",
+      "limit"
+    ],
+    "additionalProperties": {}
+  },
+  "page(myProject)": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "slug": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "diagramCount": {
+              "type": "number"
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "owner",
+                "editor",
+                "viewer"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "slug",
+            "description",
+            "diagramCount",
+            "role"
+          ],
+          "additionalProperties": {}
+        }
+      },
+      "total": {
+        "type": "number"
+      },
+      "page": {
+        "type": "number"
+      },
+      "limit": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "items",
+      "total",
+      "page",
+      "limit"
+    ],
+    "additionalProperties": {}
+  },
+  "pokeAnswer": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "granted"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": {}
+      },
+      {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "sent"
+          },
+          "pokeId": {
+            "type": "string"
+          },
+          "waitSeconds": {
+            "type": "number"
+          },
+          "holder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "pokeId",
+          "waitSeconds",
+          "holder"
+        ],
+        "additionalProperties": {}
+      }
+    ]
+  },
+  "pokeEvent": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "pokeId": {
+        "type": "string"
+      },
+      "from": {
+        "type": "string"
+      },
+      "waitSeconds": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "pokeId",
+      "from",
+      "waitSeconds"
+    ],
+    "additionalProperties": {}
+  },
+  "pokeResultEvent": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "pokeId": {
+        "type": "string"
+      },
+      "outcome": {
+        "type": "string",
+        "enum": [
+          "accepted",
+          "declined",
+          "left"
+        ]
+      }
+    },
+    "required": [
+      "pokeId",
+      "outcome"
+    ],
+    "additionalProperties": {}
+  },
+  "projectMember": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "userId": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string"
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "editor",
+          "viewer"
+        ]
+      }
+    },
+    "required": [
+      "userId",
+      "email",
+      "role"
+    ],
+    "additionalProperties": {}
+  },
+  "publicShare": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "content": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      },
+      "version": {
+        "type": "number"
+      },
+      "publishedAt": {
+        "type": "string"
+      },
+      "live": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "title",
+      "content",
+      "version",
+      "publishedAt",
+      "live"
+    ],
+    "additionalProperties": {}
+  },
+  "publishResult": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "version": {
+        "type": "number"
+      },
+      "note": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "publishedAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "version",
+      "note",
+      "publishedAt"
+    ],
+    "additionalProperties": {}
+  },
+  "publishStatusOnly": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "publishedVersion": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "publishedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "unpublishedChanges": {
+        "type": "boolean"
+      },
+      "autoPublish": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "publishedVersion",
+      "publishedAt"
+    ],
+    "additionalProperties": {}
+  },
+  "remoteDiagram": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      },
+      "ownerId": {
+        "type": "string"
+      },
+      "projectId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "editor",
+          "viewer"
+        ]
+      },
+      "ownerEmail": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "databaseType": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "databaseEdition": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "tableCount": {
+        "type": "number"
+      },
+      "relationshipCount": {
+        "type": "number"
+      },
+      "createdAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "content": {
+        "anyOf": [
+          {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "publishedVersion": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "publishedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "unpublishedChanges": {
+        "type": "boolean"
+      },
+      "autoPublish": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "updatedAt",
+      "ownerId",
+      "role",
+      "content",
+      "publishedVersion",
+      "publishedAt"
+    ],
+    "additionalProperties": {}
+  },
+  "savedDiagram": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "ownerId": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      },
+      "role": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "editor",
+          "viewer"
+        ]
+      },
+      "publishedVersion": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "publishedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "unpublishedChanges": {
+        "type": "boolean"
+      },
+      "autoPublish": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "ownerId",
+      "title",
+      "updatedAt",
+      "role",
+      "publishedVersion",
+      "publishedAt"
+    ],
+    "additionalProperties": {}
+  },
+  "shareLink": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "diagramId": {
+        "type": "string"
+      },
+      "access": {
+        "type": "string",
+        "enum": [
+          "anyone",
+          "signed_in",
+          "off"
+        ]
+      },
+      "expiresAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "live": {
+        "type": "boolean"
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "revokedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "token": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "diagramId",
+      "access",
+      "expiresAt",
+      "live",
+      "createdAt",
+      "revokedAt"
+    ],
+    "additionalProperties": {}
+  },
+  "shareLinkWithToken": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "diagramId": {
+        "type": "string"
+      },
+      "access": {
+        "type": "string",
+        "enum": [
+          "anyone",
+          "signed_in",
+          "off"
+        ]
+      },
+      "expiresAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "live": {
+        "type": "boolean"
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "revokedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "token": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "diagramId",
+      "access",
+      "expiresAt",
+      "live",
+      "createdAt",
+      "revokedAt",
+      "token"
+    ],
+    "additionalProperties": {}
+  }
+}
