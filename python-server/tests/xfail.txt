@@ -43,7 +43,7 @@ tests/unit/test_maintenance_unit.py           2.2
 tests/unit/test_db_scale_unit.py              2.2
 tests/unit/test_db_client.py                  2.2
 tests/unit/test_nul_text_unit.py              2.2
-tests/unit/test_p8_dat_server_limits.py       2.2
+tests/unit/test_p8_dat_server_limits.py::TestDat076Dat077Dat081SnapshotNumbers::test_the_version_list 3.5  # needs diagrams.routes; the other 4 cases are green on config.py
 tests/unit/test_server_wiring_unit.py         2.2
 tests/unit/test_typmod.py                     3.4
 tests/unit/test_schema_desc.py                2.2
