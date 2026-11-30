@@ -34,13 +34,13 @@ server/test/setup-token.test.ts,Auth (local sign-in),removed,-,-,-,~5,0,0,C,-,,f
 server/test/signup-closed.test.ts,Auth (local sign-in),removed,-,-,-,~1,0,0,C,-,,"local sign-up (now a fixed 403 signup_disabled, covered in auth)",,not-ported
 server/test/temporary-password-paths.test.ts,Auth (local sign-in),removed,-,-,-,~3,0,0,C,-,,temporary-password route allow-list,,not-ported
 server/test/totp.test.ts,Auth (local sign-in),removed,-,-,-,~15,0,0,C,-,,local TOTP algorithm,,not-ported
-server/test/cors.test.ts,"Headers, CORS, web, hardening",kept,blackbox,pg,yes,7,7,0,D,green,,,,pending
-server/test/request-hardening.test.ts,"Headers, CORS, web, hardening",kept,blackbox,pg,yes,21,21,0,D,green,,,,pending
+server/test/cors.test.ts,"Headers, CORS, web, hardening",kept,blackbox,pg,yes,7,7,0,D,green,,"one class per settings group (each Node case built its own app); CORS_ORIGIN="""" for corsOrigin null",tests/blackbox/test_cors.py,green-on-node
+server/test/request-hardening.test.ts,"Headers, CORS, web, hardening",kept,blackbox,pg,yes,21,21,0,D,green,,"the __proto__ case drops the assertion that checks the test process own Object prototype ({}).isAdmin, which is not observable over HTTP; kept: users.is_admin false in SQL and isAdmin false on /auth/me. it.each cases are parametrized with the same rows",tests/blackbox/test_request_hardening.py,green-on-node
 server/test/request-timeout.test.ts,"Headers, CORS, web, hardening",kept,whitebox,pg,no,1,1,0,D,green,app,,,pending
-server/test/security-headers.test.ts,"Headers, CORS, web, hardening",kept,blackbox,pg,yes,6,6,0,D,green,,,,pending
+server/test/security-headers.test.ts,"Headers, CORS, web, hardening",kept,blackbox,pg,yes,6,6,0,D,green,,TRUST_PROXY=1 instead of trustProxy true (the env parser refuses a bare true; same X-Forwarded-Proto behaviour),tests/blackbox/test_security_headers.py,green-on-node
 server/test/security-low-fixes.test.ts,"Headers, CORS, web, hardening",kept,whitebox,none,no,20,20,0,D,green,auth/sessions;introspect/crypto-box;introspect/net-guard;introspect/readonly-guard;lib/rate-key,,,pending
-server/test/server-low-fixes.test.ts,"Headers, CORS, web, hardening",kept,blackbox,pg,no,3,3,0,D,green,,,,pending
-server/test/web.test.ts,"Headers, CORS, web, hardening",rewritten,whitebox,none,no,19,19,0,D,green,app;config;db/client;web,config built with the QAuth settings,,pending
+server/test/server-low-fixes.test.ts,"Headers, CORS, web, hardening",kept,blackbox,pg,no,3,3,0,D,green,,,tests/blackbox/test_server_low_fixes.py,green-on-node
+server/test/web.test.ts,"Headers, CORS, web, hardening",rewritten,blackbox,none,no,19,19,0,D,green,app;config;db/client;web,config built with the QAuth settings; WEB_DIR target instead of buildApp with a stub Db; CSP/hash constants as literals; log-redaction case reads the target log file with LOG_LEVEL=info (assumes the server logs request URLs); brotli/gzip fixtures are made with a node subprocess (TODO: use Python gzip + the brotli package so the test does not need Node when the target is Python),tests/blackbox/test_web.py,green-on-node
 server/test/client-contract.test.ts,Projects and members,rewritten,blackbox,pg,no,4,4,0,E,green,,the POST /admin/users shape check is dropped,,pending
 server/test/comments-removed.test.ts,Projects and members,kept,whitebox,pg,no,3,3,0,E,green,audit/audit,,,pending
 server/test/members.test.ts,Projects and members,kept,blackbox,pg,no,4,4,0,E,green,,,,pending

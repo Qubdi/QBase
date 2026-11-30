@@ -1,5 +1,5 @@
 """Compares the case count of every ported test file with the manifest (rule of 10-test-strategy: the same count, or
-every difference explained). Counts `def test_` functions by AST; a parametrized case would need a manual row.
+every difference explained). Counts `def test_` functions by AST, times the rows of a literal `@pytest.mark.parametrize` list.
 
     python3 python-server/tests/_spec/check_ports.py        (no dependencies; exit 1 on a mismatch)
 """
@@ -14,6 +14,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
+def _rows(fn: ast.FunctionDef) -> int:
+    """1 for a plain test; the product of the rows of its literal @pytest.mark.parametrize lists otherwise."""
+    n = 1
+    for d in fn.decorator_list:
+        if isinstance(d, ast.Call) and getattr(d.func, "attr", "") == "parametrize" and len(d.args) >= 2:
+            rows = d.args[1]
+            if isinstance(rows, ast.List | ast.Tuple):
+                n *= len(rows.elts)
+    return n
+
+
 bad = 0
 done = pending = 0
 for row in csv.DictReader((HERE / "manifest.csv").open()):
@@ -21,7 +32,9 @@ for row in csv.DictReader((HERE / "manifest.csv").open()):
         pending += row["port_state"] == "pending"
         continue
     tree = ast.parse((ROOT / row["python_file"]).read_text())
-    count = sum(isinstance(n, ast.FunctionDef) and n.name.startswith("test_") for n in ast.walk(tree))
+    count = sum(
+        _rows(n) for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")
+    )
     done += 1
     if count != int(row["cases"]):
         bad += 1
