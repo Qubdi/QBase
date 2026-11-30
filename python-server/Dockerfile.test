@@ -1,0 +1,4 @@
+# The Python the tests run on: the same 3.13 the server will ship on, with uv. Node comes from the host
+# (mounted at /opt/node by run-tests.sh), because the target during step 1 is the Node server.
+FROM python:3.13-slim
+RUN pip install --no-cache-dir uv

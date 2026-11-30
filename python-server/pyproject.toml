@@ -1,0 +1,23 @@
+[project]
+name = "qbase-server"
+version = "0.0.0"
+description = "QBase backend in Python (the rewrite; see docs/rewrite-decisions.md). Only the test harness exists so far."
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[dependency-groups]
+test = [
+    "pytest>=8.3",
+    "httpx>=0.28",
+    "psycopg[binary]>=3.2",
+    "pytest-timeout>=2.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+timeout = 60
+markers = [
+    "config(**env): start the target with these environment settings (a config group); the harness restarts the target per group",
+    "needs_mssql: needs the SQL Server container",
+]
