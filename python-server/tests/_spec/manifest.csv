@@ -50,8 +50,8 @@ server/test/content-hash.test.ts,"Diagrams, versions, locks",kept,blackbox,pg,no
 server/test/diagram-summary.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,no,9,9,0,F,green,diagrams/summary,,,pending
 server/test/diagrams.test.ts,"Diagrams, versions, locks",kept,blackbox,pg,yes,28,28,0,F,green,,,,pending
 server/test/gzip-save.test.ts,"Diagrams, versions, locks",kept,blackbox,pg,yes,7,7,0,F,green,,,,pending
-server/test/hash-async.test.ts,"Diagrams, versions, locks",kept,whitebox,none,no,4,4,0,F,green,lib/hash,3 cases are plain hash agreement (portable); the event-loop-yield case is Node-only and needs an observable equivalent,,pending
-server/test/hash.test.ts,"Diagrams, versions, locks",kept,whitebox,none,no,7,7,0,F,green,lib/hash,,,pending
+server/test/hash-async.test.ts,"Diagrams, versions, locks",kept,whitebox,none,no,4,4,0,F,green,lib/hash,diagram_hash_async is a coroutine; the event-loop case runs an asyncio ticker (2 ms) during a 30000-table hash and bounds the longest gap at 150 ms; odd shapes without undefined,tests/unit/test_hash_async.py,xfail-until-module
+server/test/hash.test.ts,"Diagrams, versions, locks",kept,whitebox,none,no,7,7,0,F,green,lib/hash,stable_stringify/diagram_hash as snake_case functions of qbase_server.lib.hash; the 'undefined properties are absent' case has no JSON counterpart and checks a key that is not there,tests/unit/test_hash.py,xfail-until-module
 server/test/lock-poke.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,yes,32,32,0,F,green,diagrams/poke;maintenance,,,pending
 server/test/locks.test.ts,"Diagrams, versions, locks",kept,blackbox,pg,no,21,21,0,F,green,,,,pending
 server/test/model-indexes.test.ts,"Diagrams, versions, locks",kept,whitebox,pg,no,14,14,0,F,green,,,,pending
