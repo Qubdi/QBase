@@ -13,7 +13,8 @@ Taken at the commit that adds this file; the Node server suite was green there o
 
 Columns: `file, area, fate (kept|rewritten|removed|node-specific), kind (blackbox|whitebox|migration), needs (pg|mssql|none),
 config_overrides (the test starts the app with its own settings), cases, passed, skipped, port_order (batch letter of
-13-test-port-batches), status, server_internals_imported, reason`.
+13-test-port-batches), status, server_internals_imported, reason, python_file, port_state` (`port_state`: green-on-node, xfail-until-module, pending, not-ported).
+`python3 python-server/tests/_spec/check_ports.py` compares each ported file's case count with `cases`.
 
 - `kind` is `blackbox` only when the file uses `createTestApp` and imports nothing but `db/schema`; anything that imports
   other server modules (`server_internals_imported`) is `whitebox`, because those parts cannot run over HTTP.
