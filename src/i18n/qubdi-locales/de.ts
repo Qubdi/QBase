@@ -16,6 +16,12 @@ export const de = {
             wrong_password: 'Das aktuelle Passwort ist falsch.',
             invalid_code:
                 'Dieser Code ist nicht korrekt. Prüfen Sie die App und versuchen Sie es erneut.',
+            managed_by_qauth:
+                'Konten und Passwörter werden in QAuth verwaltet. Wenden Sie sich an Ihren QAuth-Administrator.',
+            auth_unavailable:
+                'Die Anmeldung ist gerade nicht möglich: QAuth ist nicht erreichbar. Versuchen Sie es gleich noch einmal.',
+            account_exists:
+                'Hier gibt es bereits ein Konto mit dieser Adresse. Bitten Sie einen Administrator, es zu verknüpfen.',
             invalid_challenge:
                 'Die Anmeldung hat zu lange gedauert oder es wurden zu viele falsche Codes eingegeben. Geben Sie Ihr Passwort erneut ein.',
             mfa_code_required:

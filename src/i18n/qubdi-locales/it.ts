@@ -16,6 +16,12 @@ export const it = {
             wrong_password: 'La password attuale non è corretta.',
             invalid_code:
                 "Il codice non è corretto. Controlla l'app e riprova.",
+            managed_by_qauth:
+                'Gli account e le password sono gestiti in QAuth. Rivolgiti al tuo amministratore QAuth.',
+            auth_unavailable:
+                "L'accesso non è disponibile al momento: QAuth non è raggiungibile. Riprova tra poco.",
+            account_exists:
+                'Esiste già un account con questo indirizzo. Chiedi a un amministratore di collegarlo.',
             invalid_challenge:
                 "L'accesso ha richiesto troppo tempo o ha avuto troppi codici errati. Inserisci di nuovo la password.",
             mfa_code_required:

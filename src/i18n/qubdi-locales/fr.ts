@@ -16,6 +16,12 @@ export const fr = {
             wrong_password: 'Le mot de passe actuel est incorrect.',
             invalid_code:
                 'Ce code est incorrect. Vérifiez l’application et réessayez.',
+            managed_by_qauth:
+                'Les comptes et les mots de passe sont gérés dans QAuth. Adressez-vous à votre administrateur QAuth.',
+            auth_unavailable:
+                'La connexion est indisponible pour le moment : QAuth est injoignable. Réessayez dans un instant.',
+            account_exists:
+                'Un compte avec cette adresse existe déjà ici. Demandez à un administrateur de le lier.',
             invalid_challenge:
                 'Cette connexion a pris trop de temps ou comportait trop de codes erronés. Saisissez à nouveau votre mot de passe.',
             mfa_code_required:
