@@ -16,8 +16,8 @@ server/test/fake-qauth.test.ts,Sessions and QAuth sign-in,kept,whitebox,none,no,
 server/test/qauth-mode.test.ts,Sessions and QAuth sign-in,kept,whitebox,pg,no,11,11,0,B,green,auth/qauth;config,AUTH_PROVIDER is gone; the in-process FakeQauth is kept for white-box cases,,pending
 server/test/rate-key.test.ts,Sessions and QAuth sign-in,kept,whitebox,none,no,4,4,0,B,green,auth/sessions;lib/rate-key,,,pending
 server/test/rate-limit-store-unit.test.ts,Sessions and QAuth sign-in,kept,whitebox,none,no,9,9,0,B,green,lib/counters;lib/pg-errors;lib/rate-limit-store,,,pending
-server/test/session-end.test.ts,Sessions and QAuth sign-in,kept,whitebox,pg,no,2,2,0,B,green,auth/sessions;share/tokens,,,pending
-server/test/sign-in-tracking.test.ts,Sessions and QAuth sign-in,rewritten,whitebox,pg,no,15,15,0,B,green,auth/sessions,"accounts that never signed in are made as plain rows, signed in through the fake",,pending
+server/test/session-end.test.ts,Sessions and QAuth sign-in,kept,blackbox,pg,no,2,2,0,B,green,auth/sessions;share/tokens,"destroySession replaced by POST /auth/logout (same transaction: locks released, session deleted); the failing case answers 500",tests/blackbox/test_session_end.py,green-on-node
+server/test/sign-in-tracking.test.ts,Sessions and QAuth sign-in,rewritten,blackbox,pg,no,15,15,0,B,green,auth/sessions,"accounts that never signed in are made as plain rows, signed in through the fake; createSession/getSessionUser calls replaced: no User-Agent is an empty header (stored NULL); the unwritable last-seen case uses a BEFORE UPDATE trigger on sessions",tests/blackbox/test_sign_in_tracking.py,green-on-node
 server/test/single-session.test.ts,Sessions and QAuth sign-in,kept,blackbox,pg,no,7,7,0,B,green,,,tests/blackbox/test_single_session.py,green-on-node
 server/test/user-rate-limit.test.ts,Sessions and QAuth sign-in,kept,whitebox,pg,yes,4,4,0,B,green,app,,,pending
 server/test/user-status.test.ts,Sessions and QAuth sign-in,rewritten,blackbox,pg,no,17,17,0,B,green,,"the spare admin is a person who signed in, then promoted",tests/blackbox/test_user_status.py,green-on-node
