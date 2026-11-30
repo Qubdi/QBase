@@ -73,7 +73,7 @@ server/test/admin-grant-step-up.test.ts,Admin,rewritten,blackbox,pg,no,6,6,0,H,g
 server/test/admin-last-admin.test.ts,Admin,kept,whitebox,pg,no,6,6,0,H,green,admin/routes,,,pending
 server/test/admin-projects.test.ts,Admin,rewritten,whitebox,pg,no,40,40,0,H,green,events,create-user and admin password reset answer 409 managed_by_qauth; the race case is two first sign-ins of one person,,pending
 server/test/admin-stats.test.ts,Admin,kept,whitebox,pg,no,15,15,0,H,green,admin/stats;audit/audit,,,pending
-server/test/admin-step-up.test.ts,Admin,rewritten,blackbox,pg,yes,7,7,0,H,green,,"rewritten around promotion (password reset and two-factor reset are gone); the second step is QAuth's, set through the fake",,pending
+server/test/admin-step-up.test.ts,Admin,rewritten,blackbox,pg,yes,7,7,0,H,green,,"AUTH_MAX_FAILURES=4 for the whole file via config marker; Node's second group ran on a fresh default-settings app, here it runs on the same server after a truncate and counter reset (one wrong code stays below 4 failures); second step set through fake.add_person(mfaCode)",tests/blackbox/test_admin_step_up.py,green-on-node
 server/test/admin-user-management.test.ts,Admin,kept,whitebox,pg,no,38,38,0,H,green,admin/routes;auth/sessions,,,pending
 server/test/events-bridge.test.ts,Share and live events,kept,whitebox,pg,no,5,5,0,I,green,events,,,pending
 server/test/events-keepalive.test.ts,Share and live events,kept,whitebox,none,no,2,2,0,I,green,events,,,pending
