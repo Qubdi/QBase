@@ -15,3 +15,11 @@ tests/unit/test_audit_save_throttle.py          2.2
 tests/unit/test_clean_meta.py                   2.2
 tests/unit/test_admin_audit_export_unit.py 2.2
 tests/unit/test_admin_audit_units.py     2.2
+tests/unit/test_events_bridge_unit.py 2.2
+tests/unit/test_events_keepalive.py 2.2
+tests/unit/test_events_receive_unit.py 2.2
+tests/unit/test_live_viewers_db.py 2.2
+tests/unit/test_share_active_status.py 2.2
+tests/unit/test_share_unit.py 2.2
+tests/unit/test_snapshot_cache.py 2.2
+tests/unit/test_sse_write.py 2.2
