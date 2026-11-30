@@ -472,6 +472,7 @@ export const authRoutes =
                     if (err instanceof Error && err.name === 'QauthError') {
                         const e = err as import('./qauth.js').QauthError;
                         if (e.code === 'invalid_credentials') {
+                            await audit(db, { userId: req.user.id, action: 'user.password_check_failed' });
                             return reply.code(403).send({ error: 'wrong_password' });
                         }
                         if (e.code === 'weak_password' || e.code === 'breached_password') {
