@@ -39,3 +39,5 @@ tests/unit/test_introspect_extras_unit.py 2.2
 tests/unit/test_introspect_failure_modes_unit.py 2.2
 tests/unit/test_introspect_sqlserver_redirect.py 2.2
 tests/unit/test_introspect_sqlserver.py 2.2
+tests/unit/test_maintenance_unit.py           2.2
+tests/unit/test_db_scale_unit.py              2.2
