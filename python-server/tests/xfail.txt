@@ -62,3 +62,4 @@ tests/unit/test_config_unit.py::TestTheRepositorysExampleSettingsFile 2.2
 tests/unit/test_config_unit.py::TestStartupWarnings 2.2
 tests/unit/test_config_unit.py::TestSseHeartbeatSeconds 2.2
 tests/unit/test_config_unit.py::TestIntrospectAllowPrivileged 2.2
+tests/unit/test_error_handler_unit.py 2.2
