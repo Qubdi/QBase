@@ -30,12 +30,9 @@ import {
     type AuditAction,
     type AuditMeta,
 } from '../audit/audit.js';
-import { hashPassword } from '../auth/password.js';
 import { createAuthGuards, type AuthGuards } from '../auth/guards.js';
-import { createMfa } from '../auth/mfa.js';
 import { createStepUp, stepUpFields } from '../auth/step-up.js';
 import type { QauthClient } from '../auth/qauth.js';
-import { weakPassword } from '../auth/password-rules.js';
 import type { Config } from '../config.js';
 import { isForeignKeyViolation, isUniqueViolation } from '../lib/pg-errors.js';
 import { destroyOtherSessions } from '../auth/sessions.js';
@@ -84,15 +81,6 @@ const linkParam = z.object({
 const memberParam = z.object({
     id: z.string().uuid(),
     userId: z.string().uuid(),
-});
-
-const createUserBody = z.object({
-    email: z.string().trim().toLowerCase().email(),
-    // the rules are checked in the route (weakPassword), so the answer can list them
-    password: z.string().max(200),
-    isAdmin: z.boolean().default(false),
-    // proof for making an administrator (see createStepUp)
-    ...stepUpFields,
 });
 
 const updateUserBody = z
@@ -229,10 +217,7 @@ export const adminRoutes =
         db: Db,
         config: Pick<
             Config,
-            | 'passwordMinLength'
-            | 'mfaEnabled'
             | 'secretsKey'
-            | 'mfaWindowSteps'
             | 'authMaxFailures'
             | 'authLockoutMinutes'
             | 'cookieSecure'
@@ -240,12 +225,11 @@ export const adminRoutes =
         // the failure counters of sign-in and the account screens: a wrong
         // password here counts against the same lockout
         guards: AuthGuards = createAuthGuards(config),
-        // QAuth mode: accounts and passwords are QAuth's, see auth/qauth.ts
-        qauth: QauthClient | null = null
+        // accounts and passwords are QAuth's, see auth/qauth.ts
+        qauth: QauthClient
     ): FastifyPluginAsync =>
     async (app) => {
-        const stepMfa = config.mfaEnabled && !qauth ? createMfa(db, config) : null;
-        const stepUp = createStepUp({ db, config, mfa: stepMfa, guards, qauth });
+        const stepUp = createStepUp({ db, config, guards, qauth });
         app.addHook('preHandler', async (req, reply) => {
             if (!req.user) {
                 return reply.code(401).send({ error: 'unauthorized' });
@@ -325,7 +309,7 @@ export const adminRoutes =
                     isActive: users.isActive,
                     createdAt: users.createdAt,
                     lastLoginAt: users.lastLoginAt,
-                    mfaEnabled: sql<boolean>`${users.mfaEnabledAt} is not null`,
+                    mfaEnabled: sql<boolean>`false`,
                     projects: sql<number>`(select count(*)::int from project_members pm where pm.user_id = users.id)`,
                 })
                 .from(users)
@@ -371,61 +355,9 @@ export const adminRoutes =
             );
         });
 
-        app.post('/users', async (req, reply) => {
+        app.post('/users', async (_req, reply) => {
             // people are made at QAuth: they appear here when they first sign in
-            if (qauth) return reply.code(409).send({ error: 'managed_by_qauth' });
-            const body = createUserBody.parse(req.body);
-            // A new administrator can do everything this one can, so a stolen
-            // session must not be able to make one: the admin's own password
-            // (and code) first, before anything is looked at or written.
-            if (body.isAdmin && !(await stepUp(req, reply, body))) return;
-            const weak = weakPassword(config, body.password, body.email);
-            if (weak) return reply.code(400).send(weak);
-            const taken = await db
-                .select({ id: users.id })
-                .from(users)
-                .where(eq(users.email, body.email));
-            if (taken.length > 0) {
-                return reply.code(409).send({ error: 'email_taken' });
-            }
-            const passwordHash = await hashPassword(body.password);
-            let user;
-            try {
-                [user] = await db
-                    .insert(users)
-                    .values({
-                        email: body.email,
-                        passwordHash,
-                        // the password is the admin's choice, so the person
-                        // picks their own at first sign-in
-                        mustChangePassword: true,
-                        isAdmin: body.isAdmin,
-                    })
-                    .returning();
-            } catch (err) {
-                // two requests passed the check above: the constraint decides
-                if (isUniqueViolation(err)) {
-                    return reply.code(409).send({ error: 'email_taken' });
-                }
-                throw err;
-            }
-            await audit(db, {
-                userId: req.user!.id,
-                action: 'user.create',
-                // whether the new account can administer: the one fact in this row
-                // that matters when the log is read after something went wrong
-                meta: { targetUserId: user.id, isAdmin: user.isAdmin },
-            });
-            return reply.code(201).send({
-                id: user.id,
-                email: user.email,
-                isAdmin: user.isAdmin,
-                isActive: user.isActive,
-                createdAt: user.createdAt,
-                lastLoginAt: null,
-                lastActiveAt: null,
-                projects: 0,
-            });
+            return reply.code(409).send({ error: 'managed_by_qauth' });
         });
 
         app.patch('/users/:id', async (req, reply) => {
@@ -453,28 +385,9 @@ export const adminRoutes =
             const patch: Partial<typeof users.$inferInsert> = {};
             if (body.isAdmin !== undefined) patch.isAdmin = body.isAdmin;
             if (body.isActive !== undefined) patch.isActive = body.isActive;
-            if (body.password !== undefined && qauth) {
+            if (body.password !== undefined) {
                 // a lost password is reset at QAuth, not here
                 return reply.code(409).send({ error: 'managed_by_qauth' });
-            }
-            if (body.password !== undefined) {
-                // the rules compare with the account's own email
-                const [account] = await db
-                    .select({ email: users.email, isAdmin: users.isAdmin })
-                    .from(users)
-                    .where(eq(users.id, id));
-                if (!account)
-                    return reply.code(404).send({ error: 'not_found' });
-                // taking over another admin's account needs this admin's own
-                // password (and code): a stolen session alone must not do it
-                if (account.isAdmin && !(await prove())) {
-                    return;
-                }
-                const weak = weakPassword(config, body.password, account.email);
-                if (weak) return reply.code(400).send(weak);
-                patch.passwordHash = await hashPassword(body.password);
-                // a reset is a temporary password: its owner chooses their own
-                patch.mustChangePassword = true;
             }
             // the check and the write happen under one lock, so two admins
             // demoting each other at once cannot leave nobody
@@ -683,43 +596,6 @@ export const adminRoutes =
                 unchanged: ids.length - outcome.changed.length,
             };
         });
-
-        // ---- a user's two-factor sign-in ----
-
-        // The lost-phone fallback after the recovery codes: clears the secret
-        // and the codes and signs that person out everywhere. Not for yourself:
-        // turning your own off needs your password and a code (account menu).
-        if (config.mfaEnabled) {
-            const mfa = createMfa(db, config);
-            app.post('/users/:id/mfa/reset', async (req, reply) => {
-                const { id } = idParam.parse(req.params);
-                const proof = z.object(stepUpFields).partial().parse(req.body ?? {});
-                if (id === req.user!.id) {
-                    return reply.code(400).send({ error: 'cannot_reset_self' });
-                }
-                const [target] = await db
-                    .select({
-                        enabledAt: users.mfaEnabledAt,
-                        isAdmin: users.isAdmin,
-                    })
-                    .from(users)
-                    .where(eq(users.id, id));
-                if (!target) return reply.code(404).send({ error: 'not_found' });
-                // nothing to reset is not an event
-                if (target.enabledAt === null) return { reset: false };
-                // clearing another admin's second factor needs this admin's own
-                // password (and code), so a stolen session cannot strip it
-                if (target.isAdmin && !(await stepUp(req, reply, proof))) return;
-                await mfa.clear(id);
-                await destroyOtherSessions(db, id, undefined);
-                await audit(db, {
-                    userId: req.user!.id,
-                    action: 'mfa.reset',
-                    meta: { targetUserId: id },
-                });
-                return { reset: true };
-            });
-        }
 
         // ---- a user's sessions ----
 

@@ -12,8 +12,6 @@ const config = {
     dbStatementTimeoutSeconds: 30,
     port: 4321,
     host: '127.0.0.1',
-    setupToken: null as string | null,
-    allowOpenBootstrap: false,
 };
 const settings = vi.hoisted(() => ({ configError: false }));
 
@@ -33,7 +31,7 @@ const createDb = vi.fn((_url: string, opts: { max: number }) => (opts.max === 2 
 const runMigrations = vi.fn(async () => mark('migrate'));
 vi.mock('../src/db/client.js', () => ({ createDb, runMigrations }));
 
-const served = { ...config, setupToken: 'made-at-start' };
+const served = { ...config, port: 4321 };
 const runStartupTasks = vi.fn(async () => {
     mark('startup tasks');
     return served;

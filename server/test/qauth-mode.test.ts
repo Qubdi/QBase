@@ -122,7 +122,6 @@ class FakeQauth implements QauthClient {
 }
 
 const QAUTH_ENV = {
-    AUTH_PROVIDER: 'qauth',
     QAUTH_URL: 'https://qauth.example.com',
     QAUTH_CLIENT_ID: 'c_qbase',
     SECRETS_KEY: 'k'.repeat(32),
@@ -160,14 +159,6 @@ describe('AUTH_PROVIDER=qauth', () => {
     };
     const me = (cookie: string) =>
         ctx.app.inject({ url: '/auth/me', headers: { cookie } });
-
-    it('refuses to start without what it needs', () => {
-        expect(() => loadConfig({ DATABASE_URL: TEST_URL, AUTH_PROVIDER: 'qauth' })).toThrow(
-            /QAUTH_URL.*QAUTH_CLIENT_ID.*SECRETS_KEY/s
-        );
-        expect(() => loadConfig({ DATABASE_URL: TEST_URL, AUTH_PROVIDER: 'ldap' })).toThrow(/AUTH_PROVIDER/);
-        expect(loadConfig({ DATABASE_URL: TEST_URL }).authProvider).toBe('local');
-    });
 
     it('has no setup form, no sign-up and no two-factor of its own', async () => {
         const status = await ctx.app.inject({ url: '/auth/setup-status' });

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { QAUTH_ENV } from './qauth-env.js';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -36,7 +37,7 @@ beforeAll(async () => {
     writeFileSync(path.join(dir, 'robots.txt'), 'User-agent: *');
     writeFileSync(path.join(dir, 'config.js'), 'window.env = { stale: true };');
     const config = {
-        ...loadConfig({ DATABASE_URL: 'postgres://x', LOG_LEVEL: 'silent' }),
+        ...loadConfig({ DATABASE_URL: 'postgres://x', LOG_LEVEL: 'silent', ...QAUTH_ENV }),
         webDir: dir,
     };
     app = buildApp({ config, db: { execute: async () => [] } as unknown as Db });

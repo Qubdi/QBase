@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { QAUTH_ENV } from './qauth-env.js';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../src/config.js';
@@ -430,7 +431,7 @@ describe('drift detection', () => {
             const bare = (
                 await ctx.app.inject({ method: 'POST', url: '/diagrams', headers: as(owner), payload: { ...diagramFixture, projectId: await projectFor(ctx.app) } })
             ).json().id;
-            const deps = { db: ctx.db, config: loadConfig({ DATABASE_URL: 'postgres://u:p@localhost/db' }), factory };
+            const deps = { db: ctx.db, config: loadConfig({ DATABASE_URL: 'postgres://u:p@localhost/db', ...QAUTH_ENV }), factory };
             // no drift settings: the route says so, and so does the service
             expect((await check(owner, bare)).json().error).toBe('not_configured');
             expect(await runDriftCheck(deps, bare)).toBe('not_configured');

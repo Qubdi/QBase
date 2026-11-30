@@ -60,14 +60,11 @@ export async function createTestApp(
             OUTBOUND_RATE_LIMIT: '100000',
             AUTH_RATE_LIMIT: '100000',
             AUTH_MAX_FAILURES: '100000',
-            // every save is recorded and every change published, so tests can
-            // count them; the throttles have tests of their own
-            // the first sign-up needs no setup token here; setup-token.test.ts covers the strict default
-            ALLOW_OPEN_BOOTSTRAP: 'true',
-            AUTH_PROVIDER: 'qauth',
             QAUTH_URL: qauthUrl(),
             QAUTH_CLIENT_ID: 'c_qbase_test',
             SECRETS_KEY: 'k'.repeat(32),
+            // every save is recorded and every change published, so tests can
+            // count them; the throttles have tests of their own
             AUDIT_SAVE_MINUTES: '0',
             AUTO_PUBLISH_COALESCE_SECONDS: '0',
         }),

@@ -145,7 +145,7 @@ describe('introspection failure modes', () => {
     describe('a saved connection whose password cannot be opened', () => {
         it('asks for the key when the server has none, unless a password is sent', async () => {
             const bare = await createTestApp(
-                { connectionKey: null, secretsKey: null },
+                { connectionKey: null },
                 { factory: scriptedFactory(script), lookup },
                 false
             );

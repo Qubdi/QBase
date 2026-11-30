@@ -31,7 +31,6 @@ const routes = (ids: {
     ['PATCH', `/admin/users/${ids.user}`, { isAdmin: true }],
     ['DELETE', `/admin/users/${ids.user}`],
     ['POST', '/admin/users/bulk', { action: 'disable', ids: [ids.user] }],
-    ['POST', `/admin/users/${ids.user}/mfa/reset`, {}],
     ['GET', `/admin/users/${ids.user}/sessions`],
     ['DELETE', `/admin/users/${ids.user}/sessions`],
     ['GET', '/admin/diagrams'],

@@ -48,7 +48,7 @@ export interface AppDeps {
     userRateLimit?: number;
     /** where log lines go instead of stdout (tests read them) */
     logStream?: NodeJS.WritableStream;
-    /** QAuth mode: the client for QAuth (tests pass a fake; otherwise made from the config) */
+    /** the client for QAuth (a test may pass its own; otherwise made from the config) */
     qauth?: QauthClient;
 }
 
@@ -63,26 +63,6 @@ export const USER_RATE_LIMIT = 600;
 /** Trust the nearest `hops` proxies (Fastify's types only take a function here). */
 const trustHops = (hops: number) => (_address: string, hop: number) =>
     hop < hops;
-
-/** What a session on a temporary password may still call (the sign-in routes need no session). */
-export const OPEN_TO_TEMPORARY_PASSWORD: ReadonlySet<string> = new Set([
-    '/health',
-    '/auth/me',
-    '/auth/change-password',
-    '/auth/logout',
-    '/auth/login',
-    '/auth/login/mfa',
-    '/auth/register',
-    '/auth/setup-status',
-]);
-
-/**
- * Public share pages (`/s/<token>`, `/s/<token>/events`) show a published copy,
- * not the account's own data: someone on a temporary password may open a link
- * that was sent to them.
- */
-export const isOpenToTemporaryPassword = (path: string): boolean =>
-    OPEN_TO_TEMPORARY_PASSWORD.has(path) || path.startsWith('/s/');
 
 /**
  * A share link's token is the credential for it, and it sits in the URL
@@ -119,8 +99,7 @@ export function buildApp({
     logStream,
     qauth: qauthDep,
 }: AppDeps): FastifyInstance {
-    const qauth: QauthClient | null =
-        config.authProvider === 'qauth' ? (qauthDep ?? createQauthClient(config)) : null;
+    const qauth: QauthClient = qauthDep ?? createQauthClient(config);
     const prefix = config.webDir ? API_PREFIX : '';
     const app = Fastify({
         // closing the server drops idle connections only: a request being answered
@@ -246,7 +225,7 @@ export function buildApp({
         const token = sessionTokenOf(req.cookies, isSecureRequest(req, config.cookieSecure));
         req.user ??= await getSessionUser(db, token, config.sessionIdleDays * 86_400);
         // QAuth mode: now and then ask QAuth whether the person is still signed in there
-        if (req.user && qauth && token && !(await qauthSessionAlive(db, config, qauth, token, req.ip))) {
+        if (req.user && token && !(await qauthSessionAlive(db, config, qauth, token, req.ip))) {
             req.user = null;
         }
     });
@@ -258,15 +237,6 @@ export function buildApp({
     api.addHook('preHandler', async (req, reply) => {
         if (!req.user) return;
         return userLimit(req, reply);
-    });
-
-    // someone on a temporary password may only change it, ask who they are, or
-    // sign out; everything else waits until they have chosen their own
-    api.addHook('preHandler', async (req, reply) => {
-        if (!req.user?.mustChangePassword) return;
-        const path = req.url.split('?')[0].slice(prefix.length);
-        if (isOpenToTemporaryPassword(path)) return;
-        return reply.code(403).send({ error: 'password_change_required' });
     });
 
     api.setErrorHandler((err, req, reply) => {
@@ -295,7 +265,7 @@ export function buildApp({
 
     // one set of failure counters, so a lockout reached through one door holds at the others
     const guards = createAuthGuards(config, counters);
-    api.register(authRoutes(db, config, guards, qauth), { prefix: '/auth' });
+    api.register(authRoutes(db, config, qauth), { prefix: '/auth' });
     api.register(adminRoutes(db, config, guards, qauth), { prefix: '/admin' });
     api.register(projectRoutes(db), { prefix: '/projects' });
     api.register(diagramRoutes(db, config), { prefix: '/diagrams' });

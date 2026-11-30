@@ -10,9 +10,15 @@ import {
     startupWarnings,
 } from '../src/config.js';
 
-/** `loadConfig` with the one setting that has no default. */
+/** `loadConfig` with the settings that have no default: the database and QAuth. */
 const loadConfig = (env: NodeJS.ProcessEnv = {}) =>
-    loadConfigFrom({ DATABASE_URL: 'postgres://u:p@localhost:5432/db', ...env });
+    loadConfigFrom({
+        DATABASE_URL: 'postgres://u:p@localhost:5432/db',
+        QAUTH_URL: 'https://qauth.example.com',
+        QAUTH_CLIENT_ID: 'c_qbase',
+        SECRETS_KEY: 'k'.repeat(32),
+        ...env,
+    });
 
 describe('parseTrustProxy', () => {
     it('trusts nothing by default', () => {
@@ -75,45 +81,38 @@ describe('parseCookieSecure', () => {
     });
 });
 
-describe('two-factor settings', () => {
-    it('is on by default, with a window of one step', () => {
-        const c = loadConfig({});
-        expect(c.mfaEnabled).toBe(true);
-        expect(c.mfaWindowSteps).toBe(1);
+describe('QAuth settings', () => {
+    it('are required: QAuth is the only sign-in', () => {
+        expect(() => loadConfigFrom({ DATABASE_URL: 'postgres://u:p@localhost:5432/db' })).toThrow(
+            /QAUTH_URL.*QAUTH_CLIENT_ID.*SECRETS_KEY/s
+        );
+        expect(() => loadConfig({ QAUTH_URL: '' })).toThrow(/QAUTH_URL/);
+        expect(() => loadConfig({ QAUTH_URL: 'qauth.example.com' })).toThrow(/QAUTH_URL/);
+        expect(() => loadConfig({ QAUTH_CLIENT_ID: '  ' })).toThrow(/QAUTH_CLIENT_ID/);
     });
 
-    it('MFA_ENABLED=false switches it off', () => {
-        expect(loadConfig({ MFA_ENABLED: 'false' }).mfaEnabled).toBe(false);
+    it('are read trimmed, and the address loses its trailing slashes', () => {
+        const c = loadConfig({ QAUTH_URL: ' https://qauth.example.com// ', QAUTH_CLIENT_ID: ' c_1 ' });
+        expect(c.qauthUrl).toBe('https://qauth.example.com');
+        expect(c.qauthClientId).toBe('c_1');
     });
 
-    it('reads the window, and refuses nonsense instead of falling back', () => {
-        expect(loadConfig({ MFA_WINDOW_STEPS: '2' }).mfaWindowSteps).toBe(2);
-        expect(loadConfig({ MFA_WINDOW_STEPS: '0' }).mfaWindowSteps).toBe(0);
-        expect(loadConfig({ MFA_WINDOW_STEPS: '5' }).mfaWindowSteps).toBe(5);
-        expect(loadConfig({ MFA_WINDOW_STEPS: '' }).mfaWindowSteps).toBe(1);
-        for (const bad of ['-1', 'x', '6', '1.5']) {
-            expect(() => loadConfig({ MFA_WINDOW_STEPS: bad })).toThrow(
-                /MFA_WINDOW_STEPS must be a whole number from 0 to 5/
-            );
-        }
+    it('take the connection key as the secrets key when SECRETS_KEY is not set', () => {
+        const key = 'c'.repeat(32);
+        const c = loadConfigFrom({
+            DATABASE_URL: 'postgres://u:p@localhost:5432/db',
+            QAUTH_URL: 'https://qauth.example.com',
+            QAUTH_CLIENT_ID: 'c_qbase',
+            CONNECTION_KEY: key,
+        });
+        expect(c.secretsKey).toBe(key);
     });
 
-    it('refuses an MFA_ENABLED that is neither true nor false', () => {
-        expect(loadConfig({ MFA_ENABLED: ' TRUE ' }).mfaEnabled).toBe(true);
-        expect(loadConfig({ MFA_ENABLED: '' }).mfaEnabled).toBe(true);
-        for (const bad of ['flase', 'no', '0']) {
-            expect(() => loadConfig({ MFA_ENABLED: bad })).toThrow(
-                /MFA_ENABLED must be one of true, false/
-            );
-        }
-    });
-
-    it('encrypts with SECRETS_KEY, else the connection key, else nothing', () => {
-        expect(loadConfig({}).secretsKey).toBeNull();
-        expect(loadConfig({ CONNECTION_KEY: 'c'.repeat(32) }).secretsKey).toBe('c'.repeat(32));
-        expect(
-            loadConfig({ CONNECTION_KEY: 'c'.repeat(32), SECRETS_KEY: 's'.repeat(32) }).secretsKey
-        ).toBe('s'.repeat(32));
+    it('no longer read the removed local sign-in settings', () => {
+        const c = loadConfig({ SETUP_TOKEN: 'x', ALLOW_OPEN_BOOTSTRAP: 'true', MFA_ENABLED: 'nonsense', MFA_WINDOW_STEPS: '99', AUTH_PROVIDER: 'ldap' });
+        expect(c).not.toHaveProperty('setupToken');
+        expect(c).not.toHaveProperty('mfaEnabled');
+        expect(c).not.toHaveProperty('authProvider');
     });
 });
 
@@ -129,7 +128,6 @@ describe('boot-time validation', () => {
             // beyond what a Date can hold, so an expiry would be Invalid Date
             { SESSION_DAYS: '99999999999' },
             { SESSION_DAYS: '3651' },
-            { PASSWORD_MIN_LENGTH: 'abc' },
         ]) {
             expect(() => loadConfig(env), JSON.stringify(env)).toThrow(ConfigError);
         }
@@ -242,17 +240,6 @@ describe('boot-time validation', () => {
         expect(() => loadConfig({ SECRETS_KEY: short, ALLOW_SHORT_KEYS: '0' })).toThrow(ConfigError);
         // the flag does not lower the floor of 16
         expect(() => loadConfig({ SECRETS_KEY: 'short', ALLOW_SHORT_KEYS: '1' })).toThrow(/at least 16/);
-    });
-});
-
-describe('SETUP_TOKEN', () => {
-    it('is unset by default, trimmed when given, and at least 16 characters', () => {
-        expect(loadConfig({}).setupToken).toBeNull();
-        expect(loadConfig({ SETUP_TOKEN: '  ' }).setupToken).toBeNull();
-        expect(loadConfig({ SETUP_TOKEN: ' ' + 't'.repeat(16) + ' ' }).setupToken).toBe('t'.repeat(16));
-        expect(() => loadConfig({ SETUP_TOKEN: 'short' })).toThrow(/SETUP_TOKEN must be at least 16 characters/);
-        expect(loadConfig({}).allowOpenBootstrap).toBe(false);
-        expect(loadConfig({ ALLOW_OPEN_BOOTSTRAP: 'true' }).allowOpenBootstrap).toBe(true);
     });
 });
 

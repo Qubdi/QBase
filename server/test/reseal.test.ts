@@ -1,7 +1,6 @@
 import { createCipheriv, randomBytes, scryptSync } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createMfa } from '../src/auth/mfa.js';
 import {
     driftSettings,
     savedConnections,
@@ -107,8 +106,8 @@ describe('re-sealing stored secrets', () => {
 
         const [u] = await ctx.db.select().from(users).where(eq(users.id, owner.id));
         expect(u.mfaSecretEnc).toMatch(/^v2:/);
-        const mfa = createMfa(ctx.db, { secretsKey: SECRETS_KEY, mfaWindowSteps: 1 });
-        expect(await mfa.secretOf(owner.id)).toBe('JBSWY3DPEHPK3PXP');
+        // the old format sealed the secret together with its owner's id
+        expect(new CryptoBox(SECRETS_KEY, 'mfa').decrypt(u.mfaSecretEnc!)).toBe(`${owner.id}:JBSWY3DPEHPK3PXP`);
 
         const links = await ctx.db.select().from(shareLinks);
         const share = new CryptoBox(CONNECTION_KEY, 'share-link');

@@ -1,4 +1,5 @@
 import { Writable } from 'node:stream';
+import { QAUTH_ENV } from './qauth-env.js';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { afterAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
@@ -69,7 +70,7 @@ describe('the error handler', () => {
 
     it('does not write the query values of a failed request to the log', async () => {
         const config = {
-            ...loadConfig({ DATABASE_URL: TEST_URL, LOG_LEVEL: 'error' }),
+            ...loadConfig({ DATABASE_URL: TEST_URL, LOG_LEVEL: 'error', ...QAUTH_ENV }),
             databaseUrl: TEST_URL,
         };
         const app = buildApp({ config, db: failing, logStream: stream });

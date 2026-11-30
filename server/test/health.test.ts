@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { QAUTH_ENV } from './qauth-env.js';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
 import type { Db } from '../src/db/client.js';
@@ -19,7 +20,7 @@ describe('GET /health', () => {
 
     const withDb = (execute: () => Promise<unknown>) =>
         buildApp({
-            config: loadConfig({ DATABASE_URL: TEST_URL, LOG_LEVEL: 'silent' }),
+            config: loadConfig({ DATABASE_URL: TEST_URL, LOG_LEVEL: 'silent', ...QAUTH_ENV }),
             db: { execute } as unknown as Db,
         });
 

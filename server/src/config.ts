@@ -1,4 +1,3 @@
-import { normalizeMinLength } from '../../shared/password.js';
 import { allowEntryProblem } from './introspect/net-guard.js';
 
 export interface Config {
@@ -48,8 +47,6 @@ export interface Config {
     authMaxFailures: number;
     /** how long a locked-out account waits, in minutes */
     authLockoutMinutes: number;
-    /** fewest characters a new password may have (never below 8); sign-in does not check it */
-    passwordMinLength: number;
     /** most live (SSE) viewers one share link may have open at once */
     sseMaxPerLink: number;
     /** most live (SSE) viewers one client address may have open at once, over all links */
@@ -76,41 +73,17 @@ export interface Config {
     introspectAllowPrivileged: boolean;
     /** hostnames, IPs or IPv4 CIDRs that a drift webhook may reach even if private; separate from the database list */
     webhookAllowHosts: string[];
-    /**
-     * Token the first-run sign-up must send while no account exists, so whoever
-     * reaches an empty server cannot become its admin. SETUP_TOKEN. The server never
-     * makes one itself: with none set, the first sign-up is refused
-     * (`setup_token_required`) unless allowOpenBootstrap is on.
-     */
-    setupToken: string | null;
-    /**
-     * ALLOW_OPEN_BOOTSTRAP=true lets the first caller become admin with no setup token.
-     * Off by default; for tests and throwaway local servers only.
-     */
-    allowOpenBootstrap: boolean;
     /** secret for encrypting saved connection passwords; null disables saving */
     connectionKey: string | null;
     /**
-     * Secret for encrypting authenticator secrets: SECRETS_KEY, else the
-     * connection key. null = nobody can set two-factor up (not an error).
+     * Secret that seals what QBase keeps for QAuth (the refresh token of a sign-in):
+     * SECRETS_KEY, else the connection key. Required.
      */
-    secretsKey: string | null;
-    /** false removes two-factor completely: no endpoints, no UI */
-    mfaEnabled: boolean;
-    /**
-     * Who knows the people: QBase itself ('local', the default) or QAuth
-     * ('qauth'). With QAuth, sign-in, passwords, two-factor and resets happen
-     * there; QBase keeps its own accounts only to hang its own roles and
-     * diagram access on (keyed on QAuth's person id) and opens its own session
-     * after QAuth has vouched for the person.
-     */
-    authProvider: 'local' | 'qauth';
-    /** where QAuth lives, as this server reaches it (qauth mode only) */
-    qauthUrl: string | null;
-    /** the id QAuth gave QBase when it was registered as an app (qauth mode only) */
-    qauthClientId: string | null;
-    /** 30-second steps a code is accepted either side of now (clock drift) */
-    mfaWindowSteps: number;
+    secretsKey: string;
+    /** where QAuth lives, as this server reaches it. QAUTH_URL, required: QAuth is the only sign-in */
+    qauthUrl: string;
+    /** the id QAuth gave QBase when it was registered as an app. QAUTH_CLIENT_ID, required */
+    qauthClientId: string;
     /**
      * How long a drift report may stand in for a new check when a diagram is
      * opened, in seconds, as long as the diagram and its settings did not
@@ -230,7 +203,6 @@ export class ConfigError extends Error {
 }
 
 /** Shortest SETUP_TOKEN: it is the only thing between a stranger and the first admin account. */
-const MIN_SETUP_TOKEN_LENGTH = 16;
 
 /** Shortest encryption key `CryptoBox` accepts. */
 const MIN_KEY_LENGTH = 16;
@@ -332,15 +304,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
         }
     };
     oneOf('COOKIE_SECURE', ['true', 'false', 'auto']);
-    oneOf('MFA_ENABLED', ['true', 'false']);
-    if (env.MFA_WINDOW_STEPS?.trim()) {
-        const steps = Number(env.MFA_WINDOW_STEPS.trim());
-        if (!Number.isInteger(steps) || steps < 0 || steps > 5) {
-            problems.push(
-                `MFA_WINDOW_STEPS must be a whole number from 0 to 5 (got "${env.MFA_WINDOW_STEPS.trim()}")`
-            );
-        }
-    }
 
     // `true` would believe the first X-Forwarded-For entry, which is whatever
     // the visitor sent: a new value per request is a new rate-limit bucket and a
@@ -356,30 +319,20 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     // no built-in fallback: a default credential would be a known password
     const databaseUrl = env.DATABASE_URL?.trim() ?? '';
     if (!databaseUrl) problems.push('DATABASE_URL is required');
-    const setupToken = env.SETUP_TOKEN?.trim() || null;
-    if (setupToken !== null && setupToken.length < MIN_SETUP_TOKEN_LENGTH) {
-        problems.push(`SETUP_TOKEN must be at least ${MIN_SETUP_TOKEN_LENGTH} characters`);
-    }
     const connectionKey = key('CONNECTION_KEY');
     const secretsKey = key('SECRETS_KEY') ?? connectionKey;
-    const authProviderRaw = (env.AUTH_PROVIDER?.trim().toLowerCase() || 'local');
-    if (authProviderRaw !== 'local' && authProviderRaw !== 'qauth') {
-        problems.push(`AUTH_PROVIDER must be "local" or "qauth" (got "${authProviderRaw}")`);
+    // QAuth is the only sign-in: without it nobody can use the server
+    const qauthUrl = env.QAUTH_URL?.trim().replace(/\/+$/, '') ?? '';
+    const qauthClientId = env.QAUTH_CLIENT_ID?.trim() ?? '';
+    if (!/^https?:\/\//.test(qauthUrl)) {
+        problems.push('QAUTH_URL (the address of QAuth, with http:// or https://) is required');
     }
-    const authProvider = authProviderRaw === 'qauth' ? 'qauth' : 'local';
-    const qauthUrl = env.QAUTH_URL?.trim().replace(/\/+$/, '') || null;
-    const qauthClientId = env.QAUTH_CLIENT_ID?.trim() || null;
-    if (authProvider === 'qauth') {
-        if (!qauthUrl || !/^https?:\/\//.test(qauthUrl)) {
-            problems.push('QAUTH_URL (the address of QAuth, with http:// or https://) is required when AUTH_PROVIDER=qauth');
-        }
-        if (!qauthClientId) {
-            problems.push('QAUTH_CLIENT_ID (the id QAuth gave this app) is required when AUTH_PROVIDER=qauth');
-        }
-        // the QAuth refresh token kept with a session is encrypted with it
-        if (!secretsKey) {
-            problems.push('SECRETS_KEY (or CONNECTION_KEY) is required when AUTH_PROVIDER=qauth');
-        }
+    if (!qauthClientId) {
+        problems.push('QAUTH_CLIENT_ID (the id QAuth gave this app) is required');
+    }
+    // the QAuth refresh token kept with a session is encrypted with it
+    if (!secretsKey) {
+        problems.push('SECRETS_KEY (or CONNECTION_KEY) is required');
     }
     const config: Config = {
         databaseUrl,
@@ -402,11 +355,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
         authRateLimit: int('AUTH_RATE_LIMIT', 20, 1),
         authMaxFailures: int('AUTH_MAX_FAILURES', 10, 1),
         authLockoutMinutes: int('AUTH_LOCKOUT_MINUTES', 15, 1),
-        passwordMinLength: normalizeMinLength(
-            env.PASSWORD_MIN_LENGTH?.trim()
-                ? int('PASSWORD_MIN_LENGTH', 0, 1, 1024)
-                : undefined
-        ),
         sseMaxPerLink: int('SSE_MAX_PER_LINK', 100, 1),
         sseMaxPerIp: int('SSE_MAX_PER_IP', 20, 1),
         sseMaxLockPerUser: int('SSE_MAX_LOCK_PER_USER', 20, 1),
@@ -422,17 +370,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
         introspectAllowHosts,
         introspectAllowPrivileged: env.INTROSPECT_ALLOW_PRIVILEGED?.trim() === '1',
         webhookAllowHosts,
-        setupToken,
-        allowOpenBootstrap: ['1', 'true'].includes(
-            env.ALLOW_OPEN_BOOTSTRAP?.trim().toLowerCase() ?? ''
-        ),
         connectionKey,
-        secretsKey,
-        mfaEnabled: env.MFA_ENABLED?.trim().toLowerCase() !== 'false',
-        authProvider,
+        secretsKey: secretsKey ?? '',
         qauthUrl,
         qauthClientId,
-        mfaWindowSteps: parseWindowSteps(env.MFA_WINDOW_STEPS),
         driftCacheSeconds: int('DRIFT_CACHE_SECONDS', 300),
     };
     if (problems.length > 0) throw new ConfigError(problems);

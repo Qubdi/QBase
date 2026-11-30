@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { QAUTH_ENV } from './qauth-env.js';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
 import { createDb } from '../src/db/client.js';
@@ -7,7 +8,7 @@ import { TEST_URL } from './helpers.js';
 describe('error handler', () => {
     const { db, pool } = createDb(TEST_URL);
     const app = buildApp({
-        config: { ...loadConfig({ DATABASE_URL: TEST_URL, LOG_LEVEL: 'silent' }), databaseUrl: TEST_URL },
+        config: { ...loadConfig({ DATABASE_URL: TEST_URL, LOG_LEVEL: 'silent', ...QAUTH_ENV }), databaseUrl: TEST_URL },
         db,
     });
     const fail = (status: number, message: string) =>

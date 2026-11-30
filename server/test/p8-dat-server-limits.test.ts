@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { QAUTH_ENV } from './qauth-env.js';
 import { loadConfig } from '../src/config.js';
 import { MAX_LISTED_VERSIONS } from '../src/diagrams/routes.js';
 
-const defaults = loadConfig({ DATABASE_URL: 'postgres://u:p@localhost:5432/db' });
+const defaults = loadConfig({ DATABASE_URL: 'postgres://u:p@localhost:5432/db', ...QAUTH_ENV });
 
 describe('DAT-075 the content body limit', () => {
     it('is 25 MB for a diagram by default and 1 MB for ordinary routes', () => {
@@ -13,6 +14,7 @@ describe('DAT-075 the content body limit', () => {
     it('can be set in megabytes', () => {
         const c = loadConfig({
             DATABASE_URL: 'postgres://u:p@localhost:5432/db',
+            ...QAUTH_ENV,
             DIAGRAM_BODY_LIMIT_MB: '8',
         });
         expect(c.diagramBodyLimit).toBe(8 * 1024 * 1024);
