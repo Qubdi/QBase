@@ -1,0 +1,2318 @@
+{
+  "note": "drizzle.__drizzle_migrations and the schema it produced, from a fresh database. Alembic must reach the same schema and must adopt an existing Drizzle database without re-running anything.",
+  "migrations": [
+    {
+      "id": 1,
+      "hash": "a1ff79af31222e5cef047d05eafadf25fad434e586bfbd231e377a8e72a8d0be",
+      "created_at": "1791929436315"
+    },
+    {
+      "id": 2,
+      "hash": "cf4a02a19953e61abcc02dfa9bf2c1f0c1b2b2c280064aa7d54715cd56c8ac65",
+      "created_at": "1791929890829"
+    },
+    {
+      "id": 3,
+      "hash": "f430758ceaaf7c1376a67f30b48b915d08133b492e0adbfaeedae60ba88d23e2",
+      "created_at": "1791930075412"
+    },
+    {
+      "id": 4,
+      "hash": "0a0709e03446645cd99730e5b5524ef131df89634f3fe7e2a329682e3ac72ef1",
+      "created_at": "1791930419108"
+    },
+    {
+      "id": 5,
+      "hash": "a3997fd1bdb8842f68c2fc81cca069bfea381d4f8fd239245c9acec71f185c0b",
+      "created_at": "1791931488618"
+    },
+    {
+      "id": 6,
+      "hash": "989bdc71e25dfb72d0eb0aad88e4f85849e0cff811f9106635ef3788a644d412",
+      "created_at": "1791933092988"
+    },
+    {
+      "id": 7,
+      "hash": "be3887c0c60b9ac9e7d38200799fac948d75bcd9fb5b428ffe8de29e448a3770",
+      "created_at": "1791933698673"
+    },
+    {
+      "id": 8,
+      "hash": "06e97204cac2ff248c29dd42ee1fd878757769a1c0b90bf0767c4263961cb737",
+      "created_at": "1791976528723"
+    },
+    {
+      "id": 9,
+      "hash": "05bb1814f442494aef8c94047793bea3b9c5395b17fc275b83629aeb4fc00caa",
+      "created_at": "1791979554260"
+    },
+    {
+      "id": 10,
+      "hash": "d2eb6b9bae74717cf5ec9160cb532091d520847e4c7b125ea5e078d81213cda8",
+      "created_at": "1791980061112"
+    },
+    {
+      "id": 11,
+      "hash": "7b88fb481db99106820c72cd80a3c3fc97e702b5d11f51011997d6f4d4df55d9",
+      "created_at": "1791981904558"
+    },
+    {
+      "id": 12,
+      "hash": "dcba7ba62356487f1e273cc5a0d0b0b16fcec06692754218135021f0babcdeba",
+      "created_at": "1791983501371"
+    },
+    {
+      "id": 13,
+      "hash": "009d3739cd82b5a1bb41504ca13f509700a2a616d655cc7c5336f856dd0a83af",
+      "created_at": "1792007983937"
+    },
+    {
+      "id": 14,
+      "hash": "b2ffae8413cf10e0692340f156faacfbf4b4b7be98bd3035b980e18fa71c03d0",
+      "created_at": "1792066625686"
+    },
+    {
+      "id": 15,
+      "hash": "999222574c75e4a92ed8f0e17d6c87cb9283a078071956f84f6247e59aec1d0a",
+      "created_at": "1792068219068"
+    },
+    {
+      "id": 16,
+      "hash": "669c1e380a16363fd2163d778f2aeea4abcd42a58475b16bb05093fc7f966cb2",
+      "created_at": "1792155149452"
+    },
+    {
+      "id": 17,
+      "hash": "c274e3b98f3645fdc15eda465832f52e669ffbcbed6abb7a35f7c0fd4b69ccab",
+      "created_at": "1792163858744"
+    },
+    {
+      "id": 18,
+      "hash": "87a09bc2b612dce8a64a0d31d3368608cbd2135c4652ffb6da2af5ace45f3410",
+      "created_at": "1792260759493"
+    },
+    {
+      "id": 19,
+      "hash": "ea2006be0706d63b04b08db3ff2f9c4bedabd51a998215149bf3922ebd1b3579",
+      "created_at": "1792264125340"
+    },
+    {
+      "id": 20,
+      "hash": "97d8b7b50ea49b5ff82f8a751ecb7259ed72a1e4ffc3fe90162668713608d9c9",
+      "created_at": "1792273946018"
+    },
+    {
+      "id": 21,
+      "hash": "70d0658687abe40784cedfa807a0d25c9de208f14ff262bbd6cda612682b183f",
+      "created_at": "1792316148072"
+    },
+    {
+      "id": 22,
+      "hash": "5522ee0fa76296cadf738653dccb306a636a184436cd191b455dfdc5b7a47451",
+      "created_at": "1792441372604"
+    },
+    {
+      "id": 23,
+      "hash": "bb47afc04a8e6ac2c776f0ab6b89c603abcc9c55ec748df3fc9ed23f6c429a3f",
+      "created_at": "1793374020255"
+    },
+    {
+      "id": 24,
+      "hash": "323255fe314094dad4828cb548371ef25c7a489ba209cbda10b79ebbec0acbe6",
+      "created_at": "1793961457969"
+    },
+    {
+      "id": 25,
+      "hash": "9eae015e6a9f809197e792b4e9bd16a23cf0acfb04aebf71e8cbe87800d927fd",
+      "created_at": "1793961567335"
+    },
+    {
+      "id": 26,
+      "hash": "f168586263ce9048259b5155da5d8fc347c2ef7af60638b56678a30d38d85a39",
+      "created_at": "1794219569107"
+    },
+    {
+      "id": 27,
+      "hash": "33fde076bf5958f9ec38d756adf416319fe7866ea58a4016c98bff1ac43be097",
+      "created_at": "1794294104298"
+    },
+    {
+      "id": 28,
+      "hash": "683634e3535ddd858677cf5ad665d1d7213998a1b65ac360634138df0e51a241",
+      "created_at": "1794296417003"
+    },
+    {
+      "id": 29,
+      "hash": "6be3aa5106e4e225371347f9f3fa95b555031bdbeec3e3e3373b13c3a79a3d61",
+      "created_at": "1794307461619"
+    },
+    {
+      "id": 30,
+      "hash": "d610eed09524d36b83264f637abc29777c752c0e3a20d254700369612b361f88",
+      "created_at": "1794312956220"
+    },
+    {
+      "id": 31,
+      "hash": "e05f6bc62ac803785bc760d5d86e603c74d018a2bc1a59f5448be3b484d9c1f1",
+      "created_at": "1794316032880"
+    },
+    {
+      "id": 32,
+      "hash": "bc2baa7f1336a8e8071758f70a96eaa3b7a9e6f6dd2039bbd9503ce6c4faf22f",
+      "created_at": "1794928183139"
+    },
+    {
+      "id": 33,
+      "hash": "5b83b505854cc1aa3a900e68846d7fe7fd86a32202869b72985c67fd22e3e1de",
+      "created_at": "1795100000000"
+    }
+  ],
+  "columns": [
+    {
+      "table_name": "audit_log",
+      "column_name": "id",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "audit_log",
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "audit_log",
+      "column_name": "action",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "audit_log",
+      "column_name": "diagram_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "audit_log",
+      "column_name": "at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "audit_log",
+      "column_name": "meta",
+      "data_type": "jsonb",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "diagram_locks",
+      "column_name": "diagram_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "diagram_locks",
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "diagram_locks",
+      "column_name": "editor_id",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "diagram_locks",
+      "column_name": "expires_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "owner_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "title",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "content",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "auto_publish",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "lint_config",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": "'{}'::jsonb"
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "project_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "content_hash",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "stat_database_type",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "stat_database_edition",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "stat_table_count",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "0"
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "stat_relationship_count",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "0"
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "stat_created_at",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "diagrams",
+      "column_name": "stat_content_bytes",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "drift_reports",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "drift_reports",
+      "column_name": "diagram_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "drift_reports",
+      "column_name": "run_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "drift_reports",
+      "column_name": "status",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "drift_reports",
+      "column_name": "trigger",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "drift_reports",
+      "column_name": "changes",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": "'[]'::jsonb"
+    },
+    {
+      "table_name": "drift_reports",
+      "column_name": "rename_hints",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": "'[]'::jsonb"
+    },
+    {
+      "table_name": "drift_reports",
+      "column_name": "counts",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": "'{\"info\": 0, \"warning\": 0, \"breaking\": 0}'::jsonb"
+    },
+    {
+      "table_name": "drift_reports",
+      "column_name": "error",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "drift_reports",
+      "column_name": "signature",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "''::text"
+    },
+    {
+      "table_name": "drift_reports",
+      "column_name": "dismissed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "drift_reports",
+      "column_name": "webhook",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "drift_settings",
+      "column_name": "diagram_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "drift_settings",
+      "column_name": "connection_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "drift_settings",
+      "column_name": "schemas",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": "'[]'::jsonb"
+    },
+    {
+      "table_name": "drift_settings",
+      "column_name": "tables",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": "'[]'::jsonb"
+    },
+    {
+      "table_name": "drift_settings",
+      "column_name": "source_keys",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": "'{\"tables\": {}, \"columns\": {}}'::jsonb"
+    },
+    {
+      "table_name": "drift_settings",
+      "column_name": "webhook_url",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "drift_settings",
+      "column_name": "updated_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "drift_settings",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "live_viewers",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "live_viewers",
+      "column_name": "link_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "live_viewers",
+      "column_name": "ip",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "live_viewers",
+      "column_name": "expires_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "lock_pokes",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "lock_pokes",
+      "column_name": "diagram_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "lock_pokes",
+      "column_name": "requester_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "lock_pokes",
+      "column_name": "requester_editor_id",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "lock_pokes",
+      "column_name": "holder_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "lock_pokes",
+      "column_name": "holder_editor_id",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "lock_pokes",
+      "column_name": "status",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'pending'::text"
+    },
+    {
+      "table_name": "lock_pokes",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "lock_pokes",
+      "column_name": "expires_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "lock_pokes",
+      "column_name": "answered_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "mfa_challenges",
+      "column_name": "id",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "mfa_challenges",
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "mfa_challenges",
+      "column_name": "expires_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "mfa_challenges",
+      "column_name": "attempts",
+      "data_type": "smallint",
+      "is_nullable": "NO",
+      "column_default": "0"
+    },
+    {
+      "table_name": "mfa_recovery_codes",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "mfa_recovery_codes",
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "mfa_recovery_codes",
+      "column_name": "code_hash",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "mfa_recovery_codes",
+      "column_name": "used_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "mfa_recovery_codes",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "project_members",
+      "column_name": "project_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "project_members",
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "project_members",
+      "column_name": "role",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "projects",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "projects",
+      "column_name": "name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "projects",
+      "column_name": "description",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "''::text"
+    },
+    {
+      "table_name": "projects",
+      "column_name": "created_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "projects",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "projects",
+      "column_name": "slug",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "rate_counters",
+      "column_name": "key",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "rate_counters",
+      "column_name": "count",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "rate_counters",
+      "column_name": "expires_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "saved_connections",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "saved_connections",
+      "column_name": "owner_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "saved_connections",
+      "column_name": "name",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "saved_connections",
+      "column_name": "dialect",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "saved_connections",
+      "column_name": "host",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "saved_connections",
+      "column_name": "port",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "saved_connections",
+      "column_name": "database",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "saved_connections",
+      "column_name": "username",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "saved_connections",
+      "column_name": "password_enc",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "saved_connections",
+      "column_name": "ssl",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "saved_connections",
+      "column_name": "trust_server_certificate",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "saved_connections",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "saved_connections",
+      "column_name": "project_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "id",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "expires_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "last_seen_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "user_agent",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "idp_refresh_enc",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "sessions",
+      "column_name": "idp_checked_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "share_links",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "share_links",
+      "column_name": "diagram_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "share_links",
+      "column_name": "token_hash",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "share_links",
+      "column_name": "access",
+      "data_type": "USER-DEFINED",
+      "is_nullable": "NO",
+      "column_default": "'anyone'::share_access"
+    },
+    {
+      "table_name": "share_links",
+      "column_name": "expires_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "share_links",
+      "column_name": "live",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "share_links",
+      "column_name": "created_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "share_links",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "share_links",
+      "column_name": "revoked_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "share_links",
+      "column_name": "token_enc",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "diagram_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "version",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "title",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "content",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "content_hash",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "published_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "published_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "note",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "auto",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "stat_database_type",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "stat_database_edition",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "stat_table_count",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "stat_relationship_count",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "stat_created_at",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "snapshots",
+      "column_name": "stat_content_bytes",
+      "data_type": "integer",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "users",
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "table_name": "users",
+      "column_name": "email",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "table_name": "users",
+      "column_name": "password_hash",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "users",
+      "column_name": "is_admin",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "users",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "table_name": "users",
+      "column_name": "is_active",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "true"
+    },
+    {
+      "table_name": "users",
+      "column_name": "last_login_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "users",
+      "column_name": "must_change_password",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "table_name": "users",
+      "column_name": "mfa_secret_enc",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "users",
+      "column_name": "mfa_enabled_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "users",
+      "column_name": "mfa_last_step",
+      "data_type": "bigint",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "table_name": "users",
+      "column_name": "qauth_sub",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "audit_log",
+      "indexname": "audit_log_action_at_idx",
+      "indexdef": "CREATE INDEX audit_log_action_at_idx ON public.audit_log USING btree (action, at DESC, id DESC)"
+    },
+    {
+      "tablename": "audit_log",
+      "indexname": "audit_log_at_id_idx",
+      "indexdef": "CREATE INDEX audit_log_at_id_idx ON public.audit_log USING btree (at DESC, id DESC)"
+    },
+    {
+      "tablename": "audit_log",
+      "indexname": "audit_log_diagram_at_idx",
+      "indexdef": "CREATE INDEX audit_log_diagram_at_idx ON public.audit_log USING btree (diagram_id, at)"
+    },
+    {
+      "tablename": "audit_log",
+      "indexname": "audit_log_pkey",
+      "indexdef": "CREATE UNIQUE INDEX audit_log_pkey ON public.audit_log USING btree (id)"
+    },
+    {
+      "tablename": "audit_log",
+      "indexname": "audit_log_user_at_idx",
+      "indexdef": "CREATE INDEX audit_log_user_at_idx ON public.audit_log USING btree (user_id, at)"
+    },
+    {
+      "tablename": "diagram_locks",
+      "indexname": "diagram_locks_pkey",
+      "indexdef": "CREATE UNIQUE INDEX diagram_locks_pkey ON public.diagram_locks USING btree (diagram_id)"
+    },
+    {
+      "tablename": "diagram_locks",
+      "indexname": "diagram_locks_user_idx",
+      "indexdef": "CREATE INDEX diagram_locks_user_idx ON public.diagram_locks USING btree (user_id)"
+    },
+    {
+      "tablename": "diagrams",
+      "indexname": "diagrams_owner_idx",
+      "indexdef": "CREATE INDEX diagrams_owner_idx ON public.diagrams USING btree (owner_id)"
+    },
+    {
+      "tablename": "diagrams",
+      "indexname": "diagrams_pkey",
+      "indexdef": "CREATE UNIQUE INDEX diagrams_pkey ON public.diagrams USING btree (id)"
+    },
+    {
+      "tablename": "diagrams",
+      "indexname": "diagrams_project_idx",
+      "indexdef": "CREATE INDEX diagrams_project_idx ON public.diagrams USING btree (project_id)"
+    },
+    {
+      "tablename": "drift_reports",
+      "indexname": "drift_reports_diagram_idx",
+      "indexdef": "CREATE INDEX drift_reports_diagram_idx ON public.drift_reports USING btree (diagram_id, run_at)"
+    },
+    {
+      "tablename": "drift_reports",
+      "indexname": "drift_reports_pkey",
+      "indexdef": "CREATE UNIQUE INDEX drift_reports_pkey ON public.drift_reports USING btree (id)"
+    },
+    {
+      "tablename": "drift_settings",
+      "indexname": "drift_settings_connection_idx",
+      "indexdef": "CREATE INDEX drift_settings_connection_idx ON public.drift_settings USING btree (connection_id)"
+    },
+    {
+      "tablename": "drift_settings",
+      "indexname": "drift_settings_pkey",
+      "indexdef": "CREATE UNIQUE INDEX drift_settings_pkey ON public.drift_settings USING btree (diagram_id)"
+    },
+    {
+      "tablename": "drift_settings",
+      "indexname": "drift_settings_updated_by_idx",
+      "indexdef": "CREATE INDEX drift_settings_updated_by_idx ON public.drift_settings USING btree (updated_by)"
+    },
+    {
+      "tablename": "live_viewers",
+      "indexname": "live_viewers_expires_idx",
+      "indexdef": "CREATE INDEX live_viewers_expires_idx ON public.live_viewers USING btree (expires_at)"
+    },
+    {
+      "tablename": "live_viewers",
+      "indexname": "live_viewers_ip_idx",
+      "indexdef": "CREATE INDEX live_viewers_ip_idx ON public.live_viewers USING btree (ip)"
+    },
+    {
+      "tablename": "live_viewers",
+      "indexname": "live_viewers_link_idx",
+      "indexdef": "CREATE INDEX live_viewers_link_idx ON public.live_viewers USING btree (link_id)"
+    },
+    {
+      "tablename": "live_viewers",
+      "indexname": "live_viewers_pkey",
+      "indexdef": "CREATE UNIQUE INDEX live_viewers_pkey ON public.live_viewers USING btree (id)"
+    },
+    {
+      "tablename": "lock_pokes",
+      "indexname": "lock_pokes_created_idx",
+      "indexdef": "CREATE INDEX lock_pokes_created_idx ON public.lock_pokes USING btree (created_at)"
+    },
+    {
+      "tablename": "lock_pokes",
+      "indexname": "lock_pokes_holder_idx",
+      "indexdef": "CREATE INDEX lock_pokes_holder_idx ON public.lock_pokes USING btree (holder_id)"
+    },
+    {
+      "tablename": "lock_pokes",
+      "indexname": "lock_pokes_pending_idx",
+      "indexdef": "CREATE UNIQUE INDEX lock_pokes_pending_idx ON public.lock_pokes USING btree (diagram_id) WHERE (status = 'pending'::text)"
+    },
+    {
+      "tablename": "lock_pokes",
+      "indexname": "lock_pokes_pkey",
+      "indexdef": "CREATE UNIQUE INDEX lock_pokes_pkey ON public.lock_pokes USING btree (id)"
+    },
+    {
+      "tablename": "lock_pokes",
+      "indexname": "lock_pokes_requester_idx",
+      "indexdef": "CREATE INDEX lock_pokes_requester_idx ON public.lock_pokes USING btree (diagram_id, requester_id, created_at)"
+    },
+    {
+      "tablename": "lock_pokes",
+      "indexname": "lock_pokes_requester_user_idx",
+      "indexdef": "CREATE INDEX lock_pokes_requester_user_idx ON public.lock_pokes USING btree (requester_id)"
+    },
+    {
+      "tablename": "mfa_challenges",
+      "indexname": "mfa_challenges_expires_idx",
+      "indexdef": "CREATE INDEX mfa_challenges_expires_idx ON public.mfa_challenges USING btree (expires_at)"
+    },
+    {
+      "tablename": "mfa_challenges",
+      "indexname": "mfa_challenges_pkey",
+      "indexdef": "CREATE UNIQUE INDEX mfa_challenges_pkey ON public.mfa_challenges USING btree (id)"
+    },
+    {
+      "tablename": "mfa_challenges",
+      "indexname": "mfa_challenges_user_idx",
+      "indexdef": "CREATE UNIQUE INDEX mfa_challenges_user_idx ON public.mfa_challenges USING btree (user_id)"
+    },
+    {
+      "tablename": "mfa_recovery_codes",
+      "indexname": "mfa_recovery_codes_pkey",
+      "indexdef": "CREATE UNIQUE INDEX mfa_recovery_codes_pkey ON public.mfa_recovery_codes USING btree (id)"
+    },
+    {
+      "tablename": "mfa_recovery_codes",
+      "indexname": "mfa_recovery_codes_user_hash_idx",
+      "indexdef": "CREATE UNIQUE INDEX mfa_recovery_codes_user_hash_idx ON public.mfa_recovery_codes USING btree (user_id, code_hash)"
+    },
+    {
+      "tablename": "project_members",
+      "indexname": "project_members_project_id_user_id_pk",
+      "indexdef": "CREATE UNIQUE INDEX project_members_project_id_user_id_pk ON public.project_members USING btree (project_id, user_id)"
+    },
+    {
+      "tablename": "project_members",
+      "indexname": "project_members_user_idx",
+      "indexdef": "CREATE INDEX project_members_user_idx ON public.project_members USING btree (user_id)"
+    },
+    {
+      "tablename": "projects",
+      "indexname": "projects_created_by_idx",
+      "indexdef": "CREATE INDEX projects_created_by_idx ON public.projects USING btree (created_by)"
+    },
+    {
+      "tablename": "projects",
+      "indexname": "projects_name_unique",
+      "indexdef": "CREATE UNIQUE INDEX projects_name_unique ON public.projects USING btree (name)"
+    },
+    {
+      "tablename": "projects",
+      "indexname": "projects_pkey",
+      "indexdef": "CREATE UNIQUE INDEX projects_pkey ON public.projects USING btree (id)"
+    },
+    {
+      "tablename": "projects",
+      "indexname": "projects_slug_lower_idx",
+      "indexdef": "CREATE UNIQUE INDEX projects_slug_lower_idx ON public.projects USING btree (lower(slug))"
+    },
+    {
+      "tablename": "rate_counters",
+      "indexname": "rate_counters_expires_idx",
+      "indexdef": "CREATE INDEX rate_counters_expires_idx ON public.rate_counters USING btree (expires_at)"
+    },
+    {
+      "tablename": "rate_counters",
+      "indexname": "rate_counters_pkey",
+      "indexdef": "CREATE UNIQUE INDEX rate_counters_pkey ON public.rate_counters USING btree (key)"
+    },
+    {
+      "tablename": "saved_connections",
+      "indexname": "saved_connections_owner_idx",
+      "indexdef": "CREATE INDEX saved_connections_owner_idx ON public.saved_connections USING btree (owner_id)"
+    },
+    {
+      "tablename": "saved_connections",
+      "indexname": "saved_connections_pkey",
+      "indexdef": "CREATE UNIQUE INDEX saved_connections_pkey ON public.saved_connections USING btree (id)"
+    },
+    {
+      "tablename": "saved_connections",
+      "indexname": "saved_connections_project_name_idx",
+      "indexdef": "CREATE UNIQUE INDEX saved_connections_project_name_idx ON public.saved_connections USING btree (project_id, name)"
+    },
+    {
+      "tablename": "sessions",
+      "indexname": "sessions_pkey",
+      "indexdef": "CREATE UNIQUE INDEX sessions_pkey ON public.sessions USING btree (id)"
+    },
+    {
+      "tablename": "sessions",
+      "indexname": "sessions_user_idx",
+      "indexdef": "CREATE INDEX sessions_user_idx ON public.sessions USING btree (user_id)"
+    },
+    {
+      "tablename": "share_links",
+      "indexname": "share_links_created_by_idx",
+      "indexdef": "CREATE INDEX share_links_created_by_idx ON public.share_links USING btree (created_by)"
+    },
+    {
+      "tablename": "share_links",
+      "indexname": "share_links_diagram_idx",
+      "indexdef": "CREATE INDEX share_links_diagram_idx ON public.share_links USING btree (diagram_id, created_at DESC)"
+    },
+    {
+      "tablename": "share_links",
+      "indexname": "share_links_pkey",
+      "indexdef": "CREATE UNIQUE INDEX share_links_pkey ON public.share_links USING btree (id)"
+    },
+    {
+      "tablename": "share_links",
+      "indexname": "share_links_token_hash_unique",
+      "indexdef": "CREATE UNIQUE INDEX share_links_token_hash_unique ON public.share_links USING btree (token_hash)"
+    },
+    {
+      "tablename": "snapshots",
+      "indexname": "snapshots_diagram_version_idx",
+      "indexdef": "CREATE UNIQUE INDEX snapshots_diagram_version_idx ON public.snapshots USING btree (diagram_id, version)"
+    },
+    {
+      "tablename": "snapshots",
+      "indexname": "snapshots_pkey",
+      "indexdef": "CREATE UNIQUE INDEX snapshots_pkey ON public.snapshots USING btree (id)"
+    },
+    {
+      "tablename": "snapshots",
+      "indexname": "snapshots_published_by_idx",
+      "indexdef": "CREATE INDEX snapshots_published_by_idx ON public.snapshots USING btree (published_by)"
+    },
+    {
+      "tablename": "snapshots",
+      "indexname": "snapshots_stats_pending_idx",
+      "indexdef": "CREATE INDEX snapshots_stats_pending_idx ON public.snapshots USING btree (id) WHERE (stat_table_count IS NULL)"
+    },
+    {
+      "tablename": "users",
+      "indexname": "users_email_lower_idx",
+      "indexdef": "CREATE UNIQUE INDEX users_email_lower_idx ON public.users USING btree (lower(email))"
+    },
+    {
+      "tablename": "users",
+      "indexname": "users_email_unique",
+      "indexdef": "CREATE UNIQUE INDEX users_email_unique ON public.users USING btree (email)"
+    },
+    {
+      "tablename": "users",
+      "indexname": "users_pkey",
+      "indexdef": "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)"
+    },
+    {
+      "tablename": "users",
+      "indexname": "users_qauth_sub_unique",
+      "indexdef": "CREATE UNIQUE INDEX users_qauth_sub_unique ON public.users USING btree (qauth_sub)"
+    }
+  ],
+  "constraints": [
+    {
+      "table_name": "audit_log",
+      "conname": "audit_log_action_not_null",
+      "contype": "n",
+      "def": "NOT NULL action"
+    },
+    {
+      "table_name": "audit_log",
+      "conname": "audit_log_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL at"
+    },
+    {
+      "table_name": "audit_log",
+      "conname": "audit_log_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL id"
+    },
+    {
+      "table_name": "audit_log",
+      "conname": "audit_log_meta_small",
+      "contype": "c",
+      "def": "CHECK (((meta IS NULL) OR ((jsonb_typeof(meta) = 'object'::text) AND (octet_length((meta)::text) <= 1024))))"
+    },
+    {
+      "table_name": "audit_log",
+      "conname": "audit_log_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "diagram_locks",
+      "conname": "diagram_locks_diagram_id_diagrams_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (diagram_id) REFERENCES diagrams(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "diagram_locks",
+      "conname": "diagram_locks_diagram_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL diagram_id"
+    },
+    {
+      "table_name": "diagram_locks",
+      "conname": "diagram_locks_editor_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL editor_id"
+    },
+    {
+      "table_name": "diagram_locks",
+      "conname": "diagram_locks_expires_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL expires_at"
+    },
+    {
+      "table_name": "diagram_locks",
+      "conname": "diagram_locks_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (diagram_id)"
+    },
+    {
+      "table_name": "diagram_locks",
+      "conname": "diagram_locks_user_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL user_id"
+    },
+    {
+      "table_name": "diagram_locks",
+      "conname": "diagram_locks_user_id_users_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "diagrams",
+      "conname": "diagrams_auto_publish_not_null",
+      "contype": "n",
+      "def": "NOT NULL auto_publish"
+    },
+    {
+      "table_name": "diagrams",
+      "conname": "diagrams_content_not_null",
+      "contype": "n",
+      "def": "NOT NULL content"
+    },
+    {
+      "table_name": "diagrams",
+      "conname": "diagrams_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL id"
+    },
+    {
+      "table_name": "diagrams",
+      "conname": "diagrams_lint_config_not_null",
+      "contype": "n",
+      "def": "NOT NULL lint_config"
+    },
+    {
+      "table_name": "diagrams",
+      "conname": "diagrams_owner_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL owner_id"
+    },
+    {
+      "table_name": "diagrams",
+      "conname": "diagrams_owner_id_users_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "diagrams",
+      "conname": "diagrams_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "diagrams",
+      "conname": "diagrams_project_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL project_id"
+    },
+    {
+      "table_name": "diagrams",
+      "conname": "diagrams_project_id_projects_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "diagrams",
+      "conname": "diagrams_stat_relationship_count_not_null",
+      "contype": "n",
+      "def": "NOT NULL stat_relationship_count"
+    },
+    {
+      "table_name": "diagrams",
+      "conname": "diagrams_stat_table_count_not_null",
+      "contype": "n",
+      "def": "NOT NULL stat_table_count"
+    },
+    {
+      "table_name": "diagrams",
+      "conname": "diagrams_title_not_null",
+      "contype": "n",
+      "def": "NOT NULL title"
+    },
+    {
+      "table_name": "diagrams",
+      "conname": "diagrams_updated_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL updated_at"
+    },
+    {
+      "table_name": "drift_reports",
+      "conname": "drift_reports_changes_not_null",
+      "contype": "n",
+      "def": "NOT NULL changes"
+    },
+    {
+      "table_name": "drift_reports",
+      "conname": "drift_reports_counts_not_null",
+      "contype": "n",
+      "def": "NOT NULL counts"
+    },
+    {
+      "table_name": "drift_reports",
+      "conname": "drift_reports_diagram_id_diagrams_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (diagram_id) REFERENCES diagrams(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "drift_reports",
+      "conname": "drift_reports_diagram_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL diagram_id"
+    },
+    {
+      "table_name": "drift_reports",
+      "conname": "drift_reports_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL id"
+    },
+    {
+      "table_name": "drift_reports",
+      "conname": "drift_reports_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "drift_reports",
+      "conname": "drift_reports_rename_hints_not_null",
+      "contype": "n",
+      "def": "NOT NULL rename_hints"
+    },
+    {
+      "table_name": "drift_reports",
+      "conname": "drift_reports_run_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL run_at"
+    },
+    {
+      "table_name": "drift_reports",
+      "conname": "drift_reports_signature_not_null",
+      "contype": "n",
+      "def": "NOT NULL signature"
+    },
+    {
+      "table_name": "drift_reports",
+      "conname": "drift_reports_status_not_null",
+      "contype": "n",
+      "def": "NOT NULL status"
+    },
+    {
+      "table_name": "drift_reports",
+      "conname": "drift_reports_trigger_not_null",
+      "contype": "n",
+      "def": "NOT NULL trigger"
+    },
+    {
+      "table_name": "drift_settings",
+      "conname": "drift_settings_connection_id_saved_connections_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (connection_id) REFERENCES saved_connections(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "drift_settings",
+      "conname": "drift_settings_diagram_id_diagrams_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (diagram_id) REFERENCES diagrams(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "drift_settings",
+      "conname": "drift_settings_diagram_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL diagram_id"
+    },
+    {
+      "table_name": "drift_settings",
+      "conname": "drift_settings_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (diagram_id)"
+    },
+    {
+      "table_name": "drift_settings",
+      "conname": "drift_settings_schemas_not_null",
+      "contype": "n",
+      "def": "NOT NULL schemas"
+    },
+    {
+      "table_name": "drift_settings",
+      "conname": "drift_settings_source_keys_not_null",
+      "contype": "n",
+      "def": "NOT NULL source_keys"
+    },
+    {
+      "table_name": "drift_settings",
+      "conname": "drift_settings_tables_not_null",
+      "contype": "n",
+      "def": "NOT NULL tables"
+    },
+    {
+      "table_name": "drift_settings",
+      "conname": "drift_settings_updated_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL updated_at"
+    },
+    {
+      "table_name": "drift_settings",
+      "conname": "drift_settings_updated_by_users_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "live_viewers",
+      "conname": "live_viewers_expires_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL expires_at"
+    },
+    {
+      "table_name": "live_viewers",
+      "conname": "live_viewers_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL id"
+    },
+    {
+      "table_name": "live_viewers",
+      "conname": "live_viewers_ip_not_null",
+      "contype": "n",
+      "def": "NOT NULL ip"
+    },
+    {
+      "table_name": "live_viewers",
+      "conname": "live_viewers_link_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL link_id"
+    },
+    {
+      "table_name": "live_viewers",
+      "conname": "live_viewers_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_created_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL created_at"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_diagram_id_diagrams_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (diagram_id) REFERENCES diagrams(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_diagram_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL diagram_id"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_expires_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL expires_at"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_holder_editor_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL holder_editor_id"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_holder_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL holder_id"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_holder_id_users_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (holder_id) REFERENCES users(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL id"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_requester_editor_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL requester_editor_id"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_requester_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL requester_id"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_requester_id_users_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (requester_id) REFERENCES users(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_status_check",
+      "contype": "c",
+      "def": "CHECK ((status = ANY (ARRAY['pending'::text, 'accepted'::text, 'declined'::text, 'left'::text, 'expired'::text])))"
+    },
+    {
+      "table_name": "lock_pokes",
+      "conname": "lock_pokes_status_not_null",
+      "contype": "n",
+      "def": "NOT NULL status"
+    },
+    {
+      "table_name": "mfa_challenges",
+      "conname": "mfa_challenges_attempts_nonneg",
+      "contype": "c",
+      "def": "CHECK ((attempts >= 0))"
+    },
+    {
+      "table_name": "mfa_challenges",
+      "conname": "mfa_challenges_attempts_not_null",
+      "contype": "n",
+      "def": "NOT NULL attempts"
+    },
+    {
+      "table_name": "mfa_challenges",
+      "conname": "mfa_challenges_expires_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL expires_at"
+    },
+    {
+      "table_name": "mfa_challenges",
+      "conname": "mfa_challenges_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL id"
+    },
+    {
+      "table_name": "mfa_challenges",
+      "conname": "mfa_challenges_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "mfa_challenges",
+      "conname": "mfa_challenges_user_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL user_id"
+    },
+    {
+      "table_name": "mfa_challenges",
+      "conname": "mfa_challenges_user_id_users_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "mfa_recovery_codes",
+      "conname": "mfa_recovery_codes_code_hash_not_null",
+      "contype": "n",
+      "def": "NOT NULL code_hash"
+    },
+    {
+      "table_name": "mfa_recovery_codes",
+      "conname": "mfa_recovery_codes_created_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL created_at"
+    },
+    {
+      "table_name": "mfa_recovery_codes",
+      "conname": "mfa_recovery_codes_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL id"
+    },
+    {
+      "table_name": "mfa_recovery_codes",
+      "conname": "mfa_recovery_codes_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "mfa_recovery_codes",
+      "conname": "mfa_recovery_codes_user_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL user_id"
+    },
+    {
+      "table_name": "mfa_recovery_codes",
+      "conname": "mfa_recovery_codes_user_id_users_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "project_members",
+      "conname": "project_members_project_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL project_id"
+    },
+    {
+      "table_name": "project_members",
+      "conname": "project_members_project_id_projects_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "project_members",
+      "conname": "project_members_project_id_user_id_pk",
+      "contype": "p",
+      "def": "PRIMARY KEY (project_id, user_id)"
+    },
+    {
+      "table_name": "project_members",
+      "conname": "project_members_role_not_null",
+      "contype": "n",
+      "def": "NOT NULL role"
+    },
+    {
+      "table_name": "project_members",
+      "conname": "project_members_user_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL user_id"
+    },
+    {
+      "table_name": "project_members",
+      "conname": "project_members_user_id_users_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "projects",
+      "conname": "projects_created_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL created_at"
+    },
+    {
+      "table_name": "projects",
+      "conname": "projects_created_by_users_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "projects",
+      "conname": "projects_description_not_null",
+      "contype": "n",
+      "def": "NOT NULL description"
+    },
+    {
+      "table_name": "projects",
+      "conname": "projects_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL id"
+    },
+    {
+      "table_name": "projects",
+      "conname": "projects_name_not_null",
+      "contype": "n",
+      "def": "NOT NULL name"
+    },
+    {
+      "table_name": "projects",
+      "conname": "projects_name_unique",
+      "contype": "u",
+      "def": "UNIQUE (name)"
+    },
+    {
+      "table_name": "projects",
+      "conname": "projects_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "projects",
+      "conname": "projects_slug_not_null",
+      "contype": "n",
+      "def": "NOT NULL slug"
+    },
+    {
+      "table_name": "rate_counters",
+      "conname": "rate_counters_count_not_null",
+      "contype": "n",
+      "def": "NOT NULL count"
+    },
+    {
+      "table_name": "rate_counters",
+      "conname": "rate_counters_expires_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL expires_at"
+    },
+    {
+      "table_name": "rate_counters",
+      "conname": "rate_counters_key_not_null",
+      "contype": "n",
+      "def": "NOT NULL key"
+    },
+    {
+      "table_name": "rate_counters",
+      "conname": "rate_counters_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (key)"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_created_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL created_at"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_database_not_null",
+      "contype": "n",
+      "def": "NOT NULL database"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_dialect_not_null",
+      "contype": "n",
+      "def": "NOT NULL dialect"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_host_not_null",
+      "contype": "n",
+      "def": "NOT NULL host"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL id"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_name_not_null",
+      "contype": "n",
+      "def": "NOT NULL name"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_owner_id_users_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_password_enc_not_null",
+      "contype": "n",
+      "def": "NOT NULL password_enc"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_port_not_null",
+      "contype": "n",
+      "def": "NOT NULL port"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_project_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL project_id"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_project_id_projects_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_ssl_not_null",
+      "contype": "n",
+      "def": "NOT NULL ssl"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_trust_server_certificate_not_null",
+      "contype": "n",
+      "def": "NOT NULL trust_server_certificate"
+    },
+    {
+      "table_name": "saved_connections",
+      "conname": "saved_connections_username_not_null",
+      "contype": "n",
+      "def": "NOT NULL username"
+    },
+    {
+      "table_name": "sessions",
+      "conname": "sessions_created_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL created_at"
+    },
+    {
+      "table_name": "sessions",
+      "conname": "sessions_expires_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL expires_at"
+    },
+    {
+      "table_name": "sessions",
+      "conname": "sessions_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL id"
+    },
+    {
+      "table_name": "sessions",
+      "conname": "sessions_last_seen_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL last_seen_at"
+    },
+    {
+      "table_name": "sessions",
+      "conname": "sessions_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "sessions",
+      "conname": "sessions_user_agent_len",
+      "contype": "c",
+      "def": "CHECK ((char_length(user_agent) <= 200))"
+    },
+    {
+      "table_name": "sessions",
+      "conname": "sessions_user_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL user_id"
+    },
+    {
+      "table_name": "sessions",
+      "conname": "sessions_user_id_users_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "share_links",
+      "conname": "share_links_access_not_null",
+      "contype": "n",
+      "def": "NOT NULL access"
+    },
+    {
+      "table_name": "share_links",
+      "conname": "share_links_created_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL created_at"
+    },
+    {
+      "table_name": "share_links",
+      "conname": "share_links_created_by_users_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "share_links",
+      "conname": "share_links_diagram_id_diagrams_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (diagram_id) REFERENCES diagrams(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "share_links",
+      "conname": "share_links_diagram_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL diagram_id"
+    },
+    {
+      "table_name": "share_links",
+      "conname": "share_links_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL id"
+    },
+    {
+      "table_name": "share_links",
+      "conname": "share_links_live_not_null",
+      "contype": "n",
+      "def": "NOT NULL live"
+    },
+    {
+      "table_name": "share_links",
+      "conname": "share_links_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "share_links",
+      "conname": "share_links_token_hash_not_null",
+      "contype": "n",
+      "def": "NOT NULL token_hash"
+    },
+    {
+      "table_name": "share_links",
+      "conname": "share_links_token_hash_unique",
+      "contype": "u",
+      "def": "UNIQUE (token_hash)"
+    },
+    {
+      "table_name": "snapshots",
+      "conname": "snapshots_auto_not_null",
+      "contype": "n",
+      "def": "NOT NULL auto"
+    },
+    {
+      "table_name": "snapshots",
+      "conname": "snapshots_content_hash_not_null",
+      "contype": "n",
+      "def": "NOT NULL content_hash"
+    },
+    {
+      "table_name": "snapshots",
+      "conname": "snapshots_content_not_null",
+      "contype": "n",
+      "def": "NOT NULL content"
+    },
+    {
+      "table_name": "snapshots",
+      "conname": "snapshots_diagram_id_diagrams_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (diagram_id) REFERENCES diagrams(id) ON DELETE CASCADE"
+    },
+    {
+      "table_name": "snapshots",
+      "conname": "snapshots_diagram_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL diagram_id"
+    },
+    {
+      "table_name": "snapshots",
+      "conname": "snapshots_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL id"
+    },
+    {
+      "table_name": "snapshots",
+      "conname": "snapshots_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "snapshots",
+      "conname": "snapshots_published_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL published_at"
+    },
+    {
+      "table_name": "snapshots",
+      "conname": "snapshots_published_by_users_id_fk",
+      "contype": "f",
+      "def": "FOREIGN KEY (published_by) REFERENCES users(id) ON DELETE SET NULL"
+    },
+    {
+      "table_name": "snapshots",
+      "conname": "snapshots_title_not_null",
+      "contype": "n",
+      "def": "NOT NULL title"
+    },
+    {
+      "table_name": "snapshots",
+      "conname": "snapshots_version_not_null",
+      "contype": "n",
+      "def": "NOT NULL version"
+    },
+    {
+      "table_name": "users",
+      "conname": "users_created_at_not_null",
+      "contype": "n",
+      "def": "NOT NULL created_at"
+    },
+    {
+      "table_name": "users",
+      "conname": "users_email_not_null",
+      "contype": "n",
+      "def": "NOT NULL email"
+    },
+    {
+      "table_name": "users",
+      "conname": "users_email_unique",
+      "contype": "u",
+      "def": "UNIQUE (email)"
+    },
+    {
+      "table_name": "users",
+      "conname": "users_id_not_null",
+      "contype": "n",
+      "def": "NOT NULL id"
+    },
+    {
+      "table_name": "users",
+      "conname": "users_is_active_not_null",
+      "contype": "n",
+      "def": "NOT NULL is_active"
+    },
+    {
+      "table_name": "users",
+      "conname": "users_is_admin_not_null",
+      "contype": "n",
+      "def": "NOT NULL is_admin"
+    },
+    {
+      "table_name": "users",
+      "conname": "users_mfa_secret_when_enabled",
+      "contype": "c",
+      "def": "CHECK (((mfa_enabled_at IS NULL) OR (mfa_secret_enc IS NOT NULL)))"
+    },
+    {
+      "table_name": "users",
+      "conname": "users_must_change_password_not_null",
+      "contype": "n",
+      "def": "NOT NULL must_change_password"
+    },
+    {
+      "table_name": "users",
+      "conname": "users_pkey",
+      "contype": "p",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "table_name": "users",
+      "conname": "users_qauth_sub_unique",
+      "contype": "u",
+      "def": "UNIQUE (qauth_sub)"
+    }
+  ]
+}

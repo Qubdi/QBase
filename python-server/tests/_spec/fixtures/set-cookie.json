@@ -1,0 +1,201 @@
+{
+  "note": "set-cookie is a string, or an array when the server sends more than one. The session token differs per run.",
+  "cases": [
+    {
+      "name": "sign_in_http",
+      "request": {
+        "method": "POST",
+        "url": "/auth/login",
+        "headers": {},
+        "payload": {
+          "email": "user@example.com",
+          "password": "Password-123!"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-ratelimit-limit": "100000",
+          "x-ratelimit-remaining": "99999",
+          "x-ratelimit-reset": "60",
+          "content-type": "application/json; charset=utf-8",
+          "set-cookie": "qbase_session=q_fZZMCZjf6d6h9Nc3dquc-9ihHJScJOzbuy0bJFaQQ; Path=/; Expires=Wed, 30 Dec 2026 12:08:42 GMT; HttpOnly; SameSite=Lax",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "134"
+        },
+        "body": {
+          "id": "45e6b19c-abb7-4486-8c67-7760ea977f61",
+          "email": "user@example.com",
+          "isAdmin": false,
+          "mustChangePassword": false,
+          "mfaEnabled": false
+        }
+      }
+    },
+    {
+      "name": "sign_in_again",
+      "request": {
+        "method": "POST",
+        "url": "/auth/login",
+        "headers": {},
+        "payload": {
+          "email": "user@example.com",
+          "password": "Password-123!"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-ratelimit-limit": "100000",
+          "x-ratelimit-remaining": "99998",
+          "x-ratelimit-reset": "60",
+          "content-type": "application/json; charset=utf-8",
+          "set-cookie": "qbase_session=yukeBQnNEVNa1heDVXWg-Qj34T2rUcJhDyOy6j_UdBc; Path=/; Expires=Wed, 30 Dec 2026 12:08:42 GMT; HttpOnly; SameSite=Lax",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "134"
+        },
+        "body": {
+          "id": "45e6b19c-abb7-4486-8c67-7760ea977f61",
+          "email": "user@example.com",
+          "isAdmin": false,
+          "mustChangePassword": false,
+          "mfaEnabled": false
+        }
+      }
+    },
+    {
+      "name": "old_cookie_after_rotation",
+      "request": {
+        "method": "GET",
+        "url": "/auth/me",
+        "headers": {
+          "cookie": "qbase_session=q_fZZMCZjf6d6h9Nc3dquc-9ihHJScJOzbuy0bJFaQQ"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "24"
+        },
+        "body": {
+          "error": "unauthorized"
+        }
+      }
+    },
+    {
+      "name": "logout",
+      "request": {
+        "method": "POST",
+        "url": "/auth/logout",
+        "headers": {
+          "cookie": "qbase_session=yukeBQnNEVNa1heDVXWg-Qj34T2rUcJhDyOy6j_UdBc"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-ratelimit-limit": "100000",
+          "x-ratelimit-remaining": "99999",
+          "x-ratelimit-reset": "60",
+          "content-type": "application/json; charset=utf-8",
+          "set-cookie": "qbase_session=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "11"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "sign_in_secure",
+      "request": {
+        "method": "POST",
+        "url": "/auth/login",
+        "headers": {},
+        "payload": {
+          "email": "user@example.com",
+          "password": "Password-123!"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-ratelimit-limit": "100000",
+          "x-ratelimit-remaining": "99999",
+          "x-ratelimit-reset": "60",
+          "content-type": "application/json; charset=utf-8",
+          "set-cookie": [
+            "__Host-qbase_session=fWP2uTelZwmr8_-9W6yfCGRX1mOixG2ubzeCNK-4OTE; Path=/; Expires=Wed, 30 Dec 2026 12:08:42 GMT; HttpOnly; Secure; SameSite=Lax",
+            "qbase_session=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; SameSite=Lax"
+          ],
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "strict-transport-security": "max-age=63072000; includeSubDomains",
+          "cache-control": "no-store",
+          "content-length": "134"
+        },
+        "body": {
+          "id": "45e6b19c-abb7-4486-8c67-7760ea977f61",
+          "email": "user@example.com",
+          "isAdmin": false,
+          "mustChangePassword": false,
+          "mfaEnabled": false
+        }
+      }
+    },
+    {
+      "name": "logout_secure",
+      "request": {
+        "method": "POST",
+        "url": "/auth/logout",
+        "headers": {
+          "cookie": "__Host-qbase_session=fWP2uTelZwmr8_-9W6yfCGRX1mOixG2ubzeCNK-4OTE"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "x-ratelimit-limit": "100000",
+          "x-ratelimit-remaining": "99999",
+          "x-ratelimit-reset": "60",
+          "content-type": "application/json; charset=utf-8",
+          "set-cookie": [
+            "qbase_session=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; SameSite=Lax",
+            "__Host-qbase_session=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; SameSite=Lax"
+          ],
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "strict-transport-security": "max-age=63072000; includeSubDomains",
+          "cache-control": "no-store",
+          "content-length": "11"
+        },
+        "body": {
+          "ok": true
+        }
+      }
+    }
+  ]
+}

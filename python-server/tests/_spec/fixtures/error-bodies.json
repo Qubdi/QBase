@@ -1,0 +1,535 @@
+{
+  "note": "Real answers of the Node server. Volatile headers (date, connection) are dropped.",
+  "cases": [
+    {
+      "name": "validation_login",
+      "request": {
+        "method": "POST",
+        "url": "/auth/login",
+        "headers": {},
+        "payload": {
+          "email": "nope"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "x-ratelimit-limit": "100000",
+          "x-ratelimit-remaining": "99997",
+          "x-ratelimit-reset": "60",
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "399"
+        },
+        "body": {
+          "error": "invalid_request",
+          "issues": [
+            {
+              "origin": "string",
+              "code": "invalid_format",
+              "format": "email",
+              "pattern": "/^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$/",
+              "path": [
+                "email"
+              ],
+              "message": "Invalid email address"
+            },
+            {
+              "expected": "string",
+              "code": "invalid_type",
+              "path": [
+                "password"
+              ],
+              "message": "Invalid input: expected string, received undefined"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "validation_diagram",
+      "request": {
+        "method": "POST",
+        "url": "/diagrams",
+        "headers": {
+          "cookie": "qbase_session=u3tLHOMOq9WjXgf8YHYYdpGqDENsST_oqmjHpro78D8"
+        },
+        "payload": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "416"
+        },
+        "body": {
+          "error": "invalid_request",
+          "issues": [
+            {
+              "expected": "string",
+              "code": "invalid_type",
+              "path": [
+                "title"
+              ],
+              "message": "Invalid input: expected string, received undefined"
+            },
+            {
+              "expected": "object",
+              "code": "invalid_type",
+              "path": [
+                "content"
+              ],
+              "message": "Invalid input: expected object, received undefined"
+            },
+            {
+              "expected": "string",
+              "code": "invalid_type",
+              "path": [
+                "projectId"
+              ],
+              "message": "Invalid input: expected string, received undefined"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "malformed_json",
+      "request": {
+        "method": "POST",
+        "url": "/auth/login",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "payload": "{\"email\": "
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "x-ratelimit-limit": "100000",
+          "x-ratelimit-remaining": "99996",
+          "x-ratelimit-reset": "60",
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "80"
+        },
+        "body": {
+          "error": "Body is not valid JSON but content-type is set to 'application/json'"
+        }
+      }
+    },
+    {
+      "name": "wrong_content_type",
+      "request": {
+        "method": "POST",
+        "url": "/auth/login",
+        "headers": {
+          "content-type": "text/plain"
+        },
+        "payload": "hello"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "x-ratelimit-limit": "100000",
+          "x-ratelimit-remaining": "99995",
+          "x-ratelimit-reset": "60",
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "152"
+        },
+        "body": {
+          "error": "invalid_request",
+          "issues": [
+            {
+              "expected": "object",
+              "code": "invalid_type",
+              "path": [],
+              "message": "Invalid input: expected object, received string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "unauthorized",
+      "request": {
+        "method": "GET",
+        "url": "/auth/me",
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "24"
+        },
+        "body": {
+          "error": "unauthorized"
+        }
+      }
+    },
+    {
+      "name": "invalid_credentials",
+      "request": {
+        "method": "POST",
+        "url": "/auth/login",
+        "headers": {},
+        "payload": {
+          "email": "user@example.com",
+          "password": "wrong-password-1"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "x-ratelimit-limit": "100000",
+          "x-ratelimit-remaining": "99994",
+          "x-ratelimit-reset": "60",
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "31"
+        },
+        "body": {
+          "error": "invalid_credentials"
+        }
+      }
+    },
+    {
+      "name": "signup_disabled",
+      "request": {
+        "method": "POST",
+        "url": "/auth/register",
+        "headers": {},
+        "payload": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "x-ratelimit-limit": "100000",
+          "x-ratelimit-remaining": "99999",
+          "x-ratelimit-reset": "60",
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "27"
+        },
+        "body": {
+          "error": "signup_disabled"
+        }
+      }
+    },
+    {
+      "name": "admin_route_hidden_from_non_admin",
+      "request": {
+        "method": "GET",
+        "url": "/admin/stats",
+        "headers": {
+          "cookie": "qbase_session=-7Z2Y3UWurjVCYW4OkR_RM1Njt3e_0CjbWy05yHLEF0"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "21"
+        },
+        "body": {
+          "error": "not_found"
+        }
+      }
+    },
+    {
+      "name": "forbidden_viewer_cannot_write",
+      "request": {
+        "method": "POST",
+        "url": "/diagrams",
+        "headers": {
+          "cookie": "qbase_session=-7Z2Y3UWurjVCYW4OkR_RM1Njt3e_0CjbWy05yHLEF0"
+        },
+        "payload": {
+          "title": "x",
+          "content": {
+            "id": "local-1",
+            "name": "Shop",
+            "databaseType": "postgresql",
+            "tables": []
+          },
+          "projectId": "1678d036-4569-42a6-9ee9-5fbc7947fd3b"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "21"
+        },
+        "body": {
+          "error": "forbidden"
+        }
+      }
+    },
+    {
+      "name": "diagram_not_found",
+      "request": {
+        "method": "GET",
+        "url": "/diagrams/00000000-0000-4000-8000-000000000000",
+        "headers": {
+          "cookie": "qbase_session=u3tLHOMOq9WjXgf8YHYYdpGqDENsST_oqmjHpro78D8"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "21"
+        },
+        "body": {
+          "error": "not_found"
+        }
+      }
+    },
+    {
+      "name": "unknown_route",
+      "request": {
+        "method": "GET",
+        "url": "/no-such-route",
+        "headers": {}
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "85"
+        },
+        "body": {
+          "message": "Route GET:/no-such-route not found",
+          "error": "Not Found",
+          "statusCode": 404
+        }
+      }
+    },
+    {
+      "name": "bad_origin",
+      "request": {
+        "method": "POST",
+        "url": "/auth/logout",
+        "headers": {
+          "origin": "https://evil.example",
+          "cookie": "qbase_session=u3tLHOMOq9WjXgf8YHYYdpGqDENsST_oqmjHpro78D8"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "22"
+        },
+        "body": {
+          "error": "bad_origin"
+        }
+      }
+    },
+    {
+      "name": "managed_by_qauth",
+      "request": {
+        "method": "POST",
+        "url": "/admin/users",
+        "headers": {
+          "cookie": "qbase_session=u3tLHOMOq9WjXgf8YHYYdpGqDENsST_oqmjHpro78D8"
+        },
+        "payload": {}
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "28"
+        },
+        "body": {
+          "error": "managed_by_qauth"
+        }
+      }
+    },
+    {
+      "name": "qauth_locked",
+      "request": {
+        "method": "POST",
+        "url": "/auth/login",
+        "headers": {},
+        "payload": {
+          "email": "user@example.com",
+          "password": "Password-123!"
+        }
+      },
+      "response": {
+        "status": 429,
+        "headers": {
+          "x-ratelimit-limit": "100000",
+          "x-ratelimit-remaining": "99993",
+          "x-ratelimit-reset": "60",
+          "retry-after": "30",
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "29"
+        },
+        "body": {
+          "error": "too_many_attempts"
+        }
+      }
+    },
+    {
+      "name": "qauth_down",
+      "request": {
+        "method": "POST",
+        "url": "/auth/login",
+        "headers": {},
+        "payload": {
+          "email": "user@example.com",
+          "password": "Password-123!"
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "x-ratelimit-limit": "100000",
+          "x-ratelimit-remaining": "99992",
+          "x-ratelimit-reset": "60",
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "28"
+        },
+        "body": {
+          "error": "auth_unavailable"
+        }
+      }
+    },
+    {
+      "name": "rate_limit_attempt_3",
+      "request": {
+        "method": "POST",
+        "url": "/auth/login",
+        "headers": {},
+        "payload": {
+          "email": "user@example.com",
+          "password": "wrong-password-1"
+        }
+      },
+      "response": {
+        "status": 429,
+        "headers": {
+          "x-ratelimit-limit": "2",
+          "x-ratelimit-remaining": "0",
+          "x-ratelimit-reset": "60",
+          "retry-after": "60",
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "50"
+        },
+        "body": {
+          "error": "Rate limit exceeded, retry in 1 minute"
+        }
+      }
+    },
+    {
+      "name": "internal_error",
+      "request": {
+        "method": "GET",
+        "url": "/diagrams",
+        "headers": {
+          "cookie": "qbase_session=any-token"
+        }
+      },
+      "response": {
+        "status": 500,
+        "headers": {
+          "content-type": "application/json; charset=utf-8",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+          "cache-control": "no-store",
+          "content-length": "26"
+        },
+        "body": {
+          "error": "internal_error"
+        }
+      }
+    }
+  ],
+  "rate_limit_first_attempts": [
+    401,
+    401
+  ]
+}

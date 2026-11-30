@@ -1,0 +1,82 @@
+{
+  "note": "Ciphertexts sealed by crypto-box.ts with the test keys below. The Python box must open every case and refuse every refusal. Formats: v3:salt:iv:tag:data (HKDF-SHA256, AES-256-GCM, context as AAD), v2 (same, no context), v1 (scrypt, read only).",
+  "keys": {
+    "secrets": "fixture-secrets-key-0123456789abcdef",
+    "connection": "fixture-connection-key-0123456789abc"
+  },
+  "cases": [
+    {
+      "name": "v2_no_purpose",
+      "secret": "fixture-connection-key-0123456789abc",
+      "purpose": null,
+      "context": null,
+      "sealed": "v2:EZwfIbhiST/7WgsFHN2NAg==:gxKlIQMRIULI7/2T:SIyoa1pS4xewg9rqPn3QWA==:3leh4XHJczJl/JfnRv7PF+kDChkLBX6KhCI3",
+      "plaintext": "fixture-connection-password"
+    },
+    {
+      "name": "v3_connection_password",
+      "secret": "fixture-connection-key-0123456789abc",
+      "purpose": null,
+      "context": "conn-0001",
+      "sealed": "v3:IvJVS65mdUEK1fGLNNDwVA==:oOsYN764r6fnQjj5:piJ4WWNWV9iBZBhYkopQGA==:ScnYHtZGryEnw/g5R83Suj5qkBAe8JErzFh5",
+      "plaintext": "fixture-connection-password"
+    },
+    {
+      "name": "v3_webhook_url",
+      "secret": "fixture-secrets-key-0123456789abcdef",
+      "purpose": "webhook",
+      "context": "diagram-0001",
+      "sealed": "v3:faxBPGWvJDHxHt+DxSm+kg==:Esj2uHMvcxzo6BBK:QJlCht4MBuiBeS/JZAZ03Q==:H+N9dq+xR/tgfxX1EI0fLfhQaDQL9mS1zJHh8JMJEqSLeEXk0FL5zBE=",
+      "plaintext": "https://hooks.example.com/drift?token=abc"
+    },
+    {
+      "name": "v3_share_link",
+      "secret": "fixture-connection-key-0123456789abc",
+      "purpose": "share-link",
+      "context": "link-0001",
+      "sealed": "v3:oD6HUbj7sVA7fENXYvoVrg==:6Cevha6+NUkDbDAi:VKJDWSyKHTmO8U5ZWAuylA==:AEbDICBpJHlDLGNqLeuA",
+      "plaintext": "share-token-xyz"
+    },
+    {
+      "name": "v1_no_purpose",
+      "secret": "fixture-connection-key-0123456789abc",
+      "purpose": null,
+      "context": null,
+      "sealed": "v1:whVhlKNnVfYZcNwz:2DKANFrj3hN0zAa3HlRe7Q==:AM9Ojiw+HRh7iB5aTrHktTkKxxXp372PRnTx",
+      "plaintext": "fixture-connection-password"
+    },
+    {
+      "name": "v1_purposed",
+      "secret": "fixture-secrets-key-0123456789abcdef",
+      "purpose": "webhook",
+      "context": null,
+      "sealed": "v1:c6JA8k2y8oZpw4Kx:QV2pdkwVHkPbjbqBz8w+0Q==:hnVXrT4F4i944t3ozqi9/yghbuHOvphnCxbN5apTD4kBGfgIxkjZTb4=",
+      "plaintext": "https://hooks.example.com/drift?token=abc"
+    },
+    {
+      "name": "qauth_refresh_token",
+      "secret": "fixture-secrets-key-0123456789abcdef",
+      "purpose": "qauth-refresh",
+      "context": null,
+      "sealed": "v2:mYFOV221jSPQ1r/9hG9TIA==:kWKxO6+3eVR819by:sXzho0AWjWrMbqz+0YCkKQ==:HInB9dlZCb9FvvSy9N+tzB3hk/RY8o2S",
+      "plaintext": "rt-fixture-refresh-token"
+    },
+    {
+      "note": "a v3 value opened with another context throws (GCM tag mismatch)",
+      "sealed": "v3:gaJ42c1pJfxiQz6TpxNbvQ==:CBynfcFPLJEu0UHg:3F4afGmkBFlvSIyiUvOdQg==:ER+skEs/CnEox1b2w/Skb5/I7wXSTFeKGFEC",
+      "secret": "fixture-connection-key-0123456789abc",
+      "purpose": null,
+      "context": "other-row",
+      "expect_error": true
+    }
+  ],
+  "refusals": [
+    {
+      "name": "v3_without_context",
+      "secret": "fixture-connection-key-0123456789abc",
+      "purpose": null,
+      "context": null,
+      "sealed": "v3:gaJ42c1pJfxiQz6TpxNbvQ==:CBynfcFPLJEu0UHg:3F4afGmkBFlvSIyiUvOdQg==:ER+skEs/CnEox1b2w/Skb5/I7wXSTFeKGFEC"
+    }
+  ]
+}

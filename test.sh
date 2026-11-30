@@ -7,6 +7,7 @@
 #
 #   bash test.sh unit [paths]     editor unit and component tests (vitest)
 #   bash test.sh server [paths]   server tests, against a throwaway PostgreSQL
+#   bash test.sh capture          re-capture the Python rewrite's spec fixtures (see python-server/tests/_spec)
 #   bash test.sh coverage         editor and server tests with a coverage report
 #   bash test.sh lint             eslint and tsc, editor and server
 #   bash test.sh bench            performance budgets of the core code (vitest;
@@ -142,6 +143,17 @@ suite_server() {
     return $status
 }
 
+# Re-captures the spec fixtures of the Python rewrite from this server (python-server/tests/_spec/fixtures)
+suite_capture() {
+    step "Capture the spec fixtures"
+    need_modules || return 1
+    start_pg || return 1
+    report node_in server npx vitest run --config vitest.capture.config.ts "$@"
+    local status=$?
+    stop_pg
+    return $status
+}
+
 suite_coverage() {
     step "Coverage: editor"
     need_modules || return 1
@@ -249,6 +261,7 @@ run() {
     case "$command" in
         unit)         suite_unit "$@" ;;
         server)       suite_server "$@" ;;
+        capture)      suite_capture "$@" ;;
         coverage)     suite_coverage ;;
         lint)         suite_lint ;;
         bench)        suite_bench "$@" ;;
