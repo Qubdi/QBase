@@ -3,7 +3,7 @@ sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(_
 from common import call
 Q = "http://127.0.0.1:18080/auth"
 PW = "Live-test-Passphrase-42!"
-s, b, _ = call("POST", f"{Q}/bootstrap", {"email": "root@example.com", "password": PW, "setup_token": "live-setup-token-123456"})
+s, b, _ = call("POST", f"{Q}/bootstrap", {"email": "root@example.com", "password": PW, "setup_token": "live-setup-token-0123456789abcdef0123"})
 assert s in (200, 201, 204), (s, b)
 s, b, _ = call("POST", f"{Q}/login", {"email": "root@example.com", "password": PW}); assert s == 200, (s, b)
 tok = b.get("access_token") or b.get("accessToken")
