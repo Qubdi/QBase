@@ -50,3 +50,4 @@ tests/unit/test_schema_desc.py                2.2
 tests/unit/test_reconcile_rename_pairing.py   2.2
 tests/unit/test_drift_shared.py              2.2
 tests/unit/test_reconcile_shared.py          2.2
+tests/unit/test_lint_shared.py               2.2
