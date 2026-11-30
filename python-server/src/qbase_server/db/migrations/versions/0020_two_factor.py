@@ -4,7 +4,7 @@ from qbase_server.db.migrate import apply_sql
 
 # the number is the revision (alembic_version holds 32 characters, some tags are longer); the SQL file is the tag
 revision = "0020"
-down_revision = '0019'
+down_revision = "0019"
 branch_labels = None
 depends_on = None
 

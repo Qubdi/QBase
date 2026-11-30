@@ -49,7 +49,7 @@ def apply_sql(tag: str) -> None:
     raw = op.get_bind().connection.driver_connection
     assert raw is not None
     for statement in statements(tag):
-        raw.execute(statement)  # type: ignore[arg-type]
+        raw.execute(statement)
 
 
 def _alembic_config(connection: Connection) -> AlembicConfig:
@@ -113,7 +113,9 @@ def _is_lock_timeout(err: BaseException) -> bool:
     return False
 
 
-def run_migrations_sync(url: str, *, attempts: int = 20, retry_delay_seconds: float = 3.0, lock_timeout_ms: int = 10_000) -> None:
+def run_migrations_sync(
+    url: str, *, attempts: int = 20, retry_delay_seconds: float = 3.0, lock_timeout_ms: int = 10_000
+) -> None:
     """A migration that cannot get its table lock gives up instead of queueing and blocking every request behind it;
     the whole run is one transaction, so it is safe to start again once the other holder has finished."""
     for attempt in range(1, attempts + 1):
