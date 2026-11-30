@@ -101,6 +101,6 @@ and 21 KB of WAL on a laptop. To go further:
   (`archive_mode`, `archive_command`) or a managed Postgres.
   **Keep `CONNECTION_KEY` (and `SECRETS_KEY`, if you set it) with the backup, in a separate
   secret store, not inside the dump.** The dump holds saved database passwords, share-link
-  tokens and authenticator secrets only in encrypted form. Restored with a different key,
-  saved connections and share-link URLs cannot be read and people with two-factor on cannot
-  sign in. After a restore, start the server with the same values.
+  tokens and the QAuth refresh tokens of sessions only in encrypted form. Restored with a
+  different key, saved connections and share-link URLs cannot be read and people have to
+  sign in again. After a restore, start the server with the same values.

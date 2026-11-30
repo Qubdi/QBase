@@ -145,10 +145,8 @@ setup_env() {
         ok "Made CONNECTION_KEY"
         made=true
     fi
-    if [[ -z "$(env_value SETUP_TOKEN)" ]]; then
-        set_env SETUP_TOKEN "$(random_secret 16)"
-        ok "Made SETUP_TOKEN (the first account asks for it)"
-        made=true
+    if [[ -z "$(env_value QAUTH_URL)" || -z "$(env_value QAUTH_CLIENT_ID)" ]]; then
+        warn "QAUTH_URL and QAUTH_CLIENT_ID in .env are empty: QAuth is the only sign-in, so QBase does not start without them (docs/configuration.md)."
     fi
     if $made; then
         warn ".env now holds passwords and keys: keep it private and never commit it."
@@ -240,15 +238,9 @@ run() {
             set_version "${1:-}"
             "${BUILD[@]}" up -d --build --wait --wait-timeout 300 || { err "Failed. See: bash run.sh logs"; return 1; }
             report "${BUILD[@]}" ps --format "$PS_FORMAT"
-            local port token
+            local port
             port=$(env_value APP_PORT)
-            token=$(env_value SETUP_TOKEN)
-            echo "  Open ${BOLD}http://localhost:${port:-8080}${RESET} and create the first account (it becomes the administrator)."
-            if [[ -n "$token" ]]; then
-                echo "  Setup token for that form: ${BOLD}$token${RESET}"
-            else
-                echo "  The setup token is the SETUP_TOKEN in .env (the server makes none itself)"
-            fi
+            echo "  Open ${BOLD}http://localhost:${port:-8080}${RESET} and sign in through QAuth: the first person to do so becomes the administrator."
             ;;
         build)
             step "Build the image from this checkout"

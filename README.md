@@ -34,7 +34,7 @@ or add the self-hosted backend for accounts, share links and live-database impor
 - **Re-sync.** Read the database again and keep your layout, colours, areas, notes and descriptions. One undo step.
 - **Drift detection.** Check a diagram against its live database and see what changed, with an optional webhook.
 - **Schema lint.** 12 rules with settings per diagram, safe one-click fixes, an API endpoint and a command line tool for CI.
-- **Accounts and permissions.** Email and password (stored as argon2 hashes, with [password rules](docs/security.md#passwords)), owner, editor or viewer per diagram, an audit log, and optional two-factor sign-in with an authenticator app.
+- **Accounts and permissions.** Sign-in through [QAuth](docs/configuration.md#signing-in-through-qauth) (passwords and two-step verification live there), owner, editor or viewer per diagram, and an audit log.
 - **Published versions and share links.** Viewers see numbered published versions, never your working copy. Share links are read-only, use unguessable tokens, expire, can be revoked, are rate limited, and update live.
 - **Nothing leaves your server.** No analytics, no GitHub integration, no social links.
 
@@ -74,11 +74,12 @@ You only need [Docker](https://docs.docker.com/get-docker/) with Compose v2. The
    POSTGRES_PASSWORD=dummy-db-password-change-me
    # encrypts the database connections you save (at least 32 characters)
    CONNECTION_KEY=dummy-connection-key-change-me-0123456789
-   # the first account asks for this; the server makes none itself (at least 16 characters)
-   SETUP_TOKEN=
+   # QAuth is the only sign-in: where it is, and the id it gave QBase (see docs/configuration.md)
+   QAUTH_URL=
+   QAUTH_CLIENT_ID=
    ```
 
-   Fill `SETUP_TOKEN` too (for example `openssl rand -hex 16`): without it nobody can create the first account.
+   Fill `QAUTH_URL` and `QAUTH_CLIENT_ID` too: QBase does not start without them.
 
    Make each value with `openssl rand -hex 24`, or choose your own. Keep this file: if `CONNECTION_KEY` is lost or changed, saved database connections can no longer be read. While a dummy value is still in use, the server prints a warning in its log (`docker compose logs app`).
 
@@ -93,9 +94,9 @@ You only need [Docker](https://docs.docker.com/get-docker/) with Compose v2. The
    docker compose ps                        # optional: db should say healthy and app running
    ```
 
-4. **Open the editor and create the first account.**
+4. **Open the editor and sign in.**
 
-   Go to <http://localhost:8080> and sign up. The first account becomes the administrator, and the form asks for the `SETUP_TOKEN` from your `.env`. The server never makes one itself: with `SETUP_TOKEN` empty the first account is refused.
+   Go to <http://localhost:8080> and sign in through QAuth. The first person to sign in becomes the administrator.
 
 Day to day, in the same folder:
 
@@ -124,7 +125,7 @@ More ways to run it, such as building the image from a clone, your own PostgreSQ
 | --- | --- |
 | [Run QBase](docs/install.md) | Docker with the bundled or your own PostgreSQL, running from source, day-to-day commands |
 | [Configuration](docs/configuration.md) | The `.env` files and every backend setting |
-| [Security](docs/security.md) | Password rules, two-factor sign-in, read-only database import |
+| [Security](docs/security.md) | Signing in (QAuth), read-only database import |
 | [Operating QBase](docs/operations.md) | Upgrading, backups, scaling, notes for large installations |
 | [Schema lint in CI and the API](docs/api-and-ci.md) | The lint command line tool and the read-only history endpoints |
 | [Development](docs/development.md) | Running the tests and the browser checks |

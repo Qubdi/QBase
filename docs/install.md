@@ -34,7 +34,7 @@ A secret in these steps means a long random string. Make one with `openssl rand 
 
    `bash run.sh setup` makes `.env` from `.env.example` and replaces its two dummy secrets (`POSTGRES_PASSWORD` and `CONNECTION_KEY`) with random values; it never changes a value you have already set. `docker compose up -d` pulls `qubdi/qbase` from Docker Hub (the editor and its API in one, for amd64 and arm64) as `latest`, the newest release; set `QBASE_VERSION` in `.env` to pin another one (such as `1.0.1`). Both need only Docker; on Windows run `run.sh` in Git Bash or WSL.
 
-   Keep `.env`: it holds your passwords and keys, and losing `CONNECTION_KEY` makes saved database connections unreadable. `SECRETS_KEY` is optional: it encrypts authenticator-app secrets for two-factor sign-in (see [Security](security.md#two-factor-sign-in-authenticator-app)).
+   Keep `.env`: it holds your passwords and keys, and losing `CONNECTION_KEY` makes saved database connections unreadable. QBase signs people in only through [QAuth](configuration.md#signing-in-through-qauth): set `QAUTH_URL` and `QAUTH_CLIENT_ID` in `.env` before the first start (compose stops with a message if they are empty). `SECRETS_KEY` is optional: it encrypts the QAuth refresh tokens kept with sessions (unset = `CONNECTION_KEY`).
 
    **The same by hand**, if you prefer: `cp .env.example .env`, then replace the dummy `POSTGRES_PASSWORD` and `CONNECTION_KEY` in it (each a long random string, e.g. `openssl rand -hex 24`; `CONNECTION_KEY` needs at least 32 characters). Compose starts on the dummy values too, but they are public: change them before the first start, because the database keeps the password it was created with. The server prints a warning while it runs on either. Compose refuses to start if either is left empty.
 
@@ -44,9 +44,9 @@ A secret in these steps means a long random string. Make one with `openssl rand 
    bash run.sh start
    ```
 
-   It makes `.env` as above if there is none, builds the image from your checkout, starts QBase with its bundled PostgreSQL, waits until both are healthy, and prints the address and the setup token for the first account. The first build takes a few minutes. By hand: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build --wait`. If `docker compose up -d` stops with "not found" (a pinned `QBASE_VERSION` that is not published), this is the way to get a working image.
+   It makes `.env` as above if there is none, builds the image from your checkout, starts QBase with its bundled PostgreSQL, waits until both are healthy, and prints the address. The first build takes a few minutes. By hand: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build --wait`. If `docker compose up -d` stops with "not found" (a pinned `QBASE_VERSION` that is not published), this is the way to get a working image.
 
-4. **Open the editor** at <http://localhost:8080> and create the first account. It becomes the administrator. The form asks for a *setup token*, which is the `SETUP_TOKEN` in `.env` (`bash run.sh setup` makes one; `bash run.sh start` shows it). The server never makes one itself: with no `SETUP_TOKEN` the first account is refused. Sign-up then closes: the administrator adds everyone else under *Admin > Users* and gives them access to projects.
+4. **Open the editor** at <http://localhost:8080> and sign in through QAuth. The first person to sign in becomes the administrator. QBase has no sign-up of its own: people are made at QAuth, and the administrator gives them access to projects under *Admin > Users*.
 
 5. **Check that it is up** (optional). `db` should be `healthy` and `app` `running` (its health says `starting` for the first half minute).
 
@@ -144,7 +144,7 @@ QBase then does not start a database of its own. You need PostgreSQL 16 or newer
    | `database "qbase" does not exist` | step 1 was skipped, or `POSTGRES_DB` is spelled differently |
    | `permission denied` | the role does not own the database (`ALTER DATABASE qbase OWNER TO qbase;`) |
 
-7. **Open the editor** at <http://localhost:8080> and create the first account, as in Option A (the setup token is the `SETUP_TOKEN` in `.env`).
+7. **Open the editor** at <http://localhost:8080> and sign in through QAuth, as in Option A.
 
 The Docker setup cannot ask PostgreSQL for SSL, because Compose builds the connection address from the five values above. If your database requires SSL, use Option C with `?sslmode=require` on `DATABASE_URL`.
 
@@ -193,4 +193,4 @@ The Docker setup cannot ask PostgreSQL for SSL, because Compose builds the conne
 
    `.env` from step 2 already has `VITE_QUBDI_BACKEND_URL=http://localhost:3001`. Without that setting the editor runs in local-only mode: it shows no account screens, the diagrams stay in your browser, and accounts, projects, share links and live-database import are not available (schema lint works either way).
 
-5. **Open <http://localhost:5173>** and create the first account: it becomes the administrator. The form asks for a setup token: set `SETUP_TOKEN` (at least 16 characters) in `server/.env` first, since the server makes none itself and refuses the first account without it.
+5. **Open <http://localhost:5173>** and sign in through QAuth (`QAUTH_URL` and `QAUTH_CLIENT_ID` in `server/.env`): the first person to sign in becomes the administrator.
