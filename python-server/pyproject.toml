@@ -3,7 +3,9 @@ name = "qbase-server"
 version = "0.0.0"
 description = "QBase backend in Python (the rewrite; see docs/rewrite-decisions.md). Only the test harness exists so far."
 requires-python = ">=3.13,<3.14"
-dependencies = []
+dependencies = [
+    "pydantic>=2.9",
+]
 
 [dependency-groups]
 test = [
@@ -15,6 +17,8 @@ test = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# the Python server lives in src/ (qbase_server); the shared logic port in the repo root (qbase_shared)
+pythonpath = ["src", ".."]
 addopts = "-ra"
 timeout = 60
 markers = [

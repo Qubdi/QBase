@@ -136,3 +136,11 @@ class Session:
             return payload
         current = self.client.get(f"/diagrams/{diagram_id}", headers=user.headers)
         return {**payload, "baseUpdatedAt": current.json()["updatedAt"]}
+
+
+def impl(module: str):
+    """Import a module of the Python server inside a test, so a missing module fails that test (an expected xfail
+    until its phase) instead of breaking collection of the whole file."""
+    import importlib
+
+    return importlib.import_module(module)

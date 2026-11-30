@@ -268,3 +268,25 @@ def module_session(
     env = {k: str(v) for k, v in (marker.kwargs if marker else {}).items()}
     with start_target(**env) as t:
         yield from _fresh_session(t, fake_qauth, database_url)
+
+
+# --------------------------------------------------------------------------------------------------------------
+# Expected failures: ported tests whose Python module does not exist yet (tests/xfail.txt)
+# --------------------------------------------------------------------------------------------------------------
+def _xfail_entries() -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+    for line in (Path(__file__).parent / "xfail.txt").read_text().splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line:
+            path, phase = line.split()
+            out.append((path, phase))
+    return out
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    entries = _xfail_entries()
+    for item in items:
+        for prefix, phase in entries:
+            if item.nodeid.startswith(prefix.removeprefix("python-server/")):
+                item.add_marker(pytest.mark.xfail(reason=f"Python module not built yet (phase {phase})", strict=True))
+                break

@@ -1,0 +1,8 @@
+# Ported tests that are green on Node and not yet green on Python (strict xfail, see 10-test-strategy).
+# One line per test file (or file::test prefix), then the phase that owns it. When a test starts to pass, pytest
+# fails it (XPASS strict): remove its line here in the same commit that made it pass.
+#
+# path                                   phase
+tests/unit/test_paging.py                2.2
+tests/unit/test_slug.py                  3.4
+tests/unit/test_env_file.py              2.2
