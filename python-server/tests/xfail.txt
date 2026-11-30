@@ -51,3 +51,14 @@ tests/unit/test_reconcile_rename_pairing.py   2.2
 tests/unit/test_drift_shared.py              2.2
 tests/unit/test_reconcile_shared.py          2.2
 tests/unit/test_lint_shared.py               2.2
+# test_config_unit: the two example-file cases need no module and pass now, so xfail is per class
+tests/unit/test_config_unit.py::TestParseTrustProxy 2.2
+tests/unit/test_config_unit.py::TestCookieSecure 2.2
+tests/unit/test_config_unit.py::TestParseCookieSecure 2.2
+tests/unit/test_config_unit.py::TestQauthSettings 2.2
+tests/unit/test_config_unit.py::TestBootTimeValidation 2.2
+tests/unit/test_config_unit.py::TestConnectionAndListeningDefaults 2.2
+tests/unit/test_config_unit.py::TestTheRepositorysExampleSettingsFile 2.2
+tests/unit/test_config_unit.py::TestStartupWarnings 2.2
+tests/unit/test_config_unit.py::TestSseHeartbeatSeconds 2.2
+tests/unit/test_config_unit.py::TestIntrospectAllowPrivileged 2.2

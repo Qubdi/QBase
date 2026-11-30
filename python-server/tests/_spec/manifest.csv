@@ -1,5 +1,5 @@
 file,area,fate,kind,needs,config_overrides,cases,passed,skipped,port_order,status,server_internals_imported,reason,python_file,port_state
-server/test/config.test.ts,Smoke and plumbing,rewritten,whitebox,none,no,40,40,0,A,green,config,"two-factor and SETUP_TOKEN settings removed; QAUTH_URL, QAUTH_CLIENT_ID, SECRETS_KEY now required",,pending
+server/test/config.test.ts,Smoke and plumbing,rewritten,whitebox,none,no,40,40,0,A,green,config,"white-box, qbase_server.config not built yet (38 xfail by class; the 2 TestTheExampleSettingsFile cases read server/.env.example only and pass now); contract in the file head (load_config(env), ConfigError, snake_case attributes); toThrow(regex) is pytest.raises(ConfigError, match), custom failure messages dropped; the .env.example files are read per test",tests/unit/test_config_unit.py,xfail-until-module
 server/test/env-file.test.ts,Smoke and plumbing,kept,whitebox,none,no,3,3,0,A,green,lib/env-file,,tests/unit/test_env_file.py,xfail-until-module
 server/test/error-handler.test.ts,Smoke and plumbing,rewritten,whitebox,pg,no,2,2,0,A,green,app;config;db/client,config built with the QAuth settings,,pending
 server/test/error-log.test.ts,Smoke and plumbing,rewritten,whitebox,pg,no,4,4,0,A,green,app;config;db/client;lib/safe-error,config built with the QAuth settings,,pending
