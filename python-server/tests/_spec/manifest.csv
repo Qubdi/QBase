@@ -69,7 +69,7 @@ server/test/admin-access-matrix.test.ts,Admin,rewritten,blackbox,pg,no,8,8,0,H,g
 server/test/admin-audit-export.test.ts,Admin,kept,whitebox,pg,no,16,16,0,H,green,audit/export,,,pending
 server/test/admin-audit.test.ts,Admin,rewritten,whitebox,pg,no,23,23,0,H,green,audit/activity;audit/audit,user.create no longer exists; the target-name case uses user.delete; the created-as-admin case is dropped,,pending
 server/test/admin-diagrams.test.ts,Admin,kept,whitebox,pg,no,28,28,0,H,green,events,,,pending
-server/test/admin-grant-step-up.test.ts,Admin,rewritten,blackbox,pg,no,6,6,0,H,green,,create-user answers 409 managed_by_qauth; promotion step-up is unchanged,,pending
+server/test/admin-grant-step-up.test.ts,Admin,rewritten,blackbox,pg,no,6,6,0,H,green,,"create-user answers 409 managed_by_qauth; the promote cases and the 'asks only once' case (sends password with isAdmin, as Node) unchanged",tests/blackbox/test_admin_grant_step_up.py,green-on-node
 server/test/admin-last-admin.test.ts,Admin,kept,whitebox,pg,no,6,6,0,H,green,admin/routes,,,pending
 server/test/admin-projects.test.ts,Admin,rewritten,whitebox,pg,no,40,40,0,H,green,events,create-user and admin password reset answer 409 managed_by_qauth; the race case is two first sign-ins of one person,,pending
 server/test/admin-stats.test.ts,Admin,kept,whitebox,pg,no,15,15,0,H,green,admin/stats;audit/audit,,,pending
