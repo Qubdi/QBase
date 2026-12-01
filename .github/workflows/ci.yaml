@@ -54,7 +54,7 @@ jobs:
     name: Server (lint, typecheck, test) on PostgreSQL ${{ matrix.postgres.major }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    # docs/install.md says PostgreSQL 16 or newer: the oldest supported major and the
+    # docs/INSTALL.md says PostgreSQL 16 or newer: the oldest supported major and the
     # one the bundled compose file runs both get the whole server suite
     strategy:
       fail-fast: false
@@ -212,7 +212,7 @@ jobs:
       # the image has to start, migrate and answer, not just build
       - name: Start the image with its database and check /health
         run: |
-          docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build --wait --wait-timeout 120
+          docker compose -f docker-compose.yaml -f docker-compose-build.yaml up -d --build --wait --wait-timeout 120
           curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-connrefused http://127.0.0.1:8080/health
         env:
           # throwaway values for this run only
@@ -224,7 +224,7 @@ jobs:
 
       - name: Show the app log if the check failed
         if: failure()
-        run: docker compose -f docker-compose.yml -f docker-compose.build.yml logs app
+        run: docker compose -f docker-compose.yaml -f docker-compose-build.yaml logs app
         env:
           POSTGRES_PASSWORD: ci-only-password
           CONNECTION_KEY: ci-only-connection-key-0123456789abcdef

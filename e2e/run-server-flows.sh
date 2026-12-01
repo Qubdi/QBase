@@ -97,7 +97,7 @@ done
 CLIENT_ID="$(docker run --rm --network "$NET" -v "$PWD":/t:ro \
     -e QAUTH_BASE="http://$QA:8080/auth" -e QAUTH_SETUP_TOKEN="$QA_SETUP_TOKEN" -e QAUTH_ROOT_PASSWORD="$QA_ROOT_PW" \
     -e PERSON_PASSWORD="$ADMIN_PW" -e ADMIN_EMAIL=admin@example.com -e EDITOR_EMAIL=editor@example.com \
-    -e VIEWER_EMAIL=viewer@example.com python:3.14-slim python -B /t/e2e/setup-qauth.py | sed -n 's/^CLIENT_ID=//p')"
+    -e VIEWER_EMAIL=viewer@example.com python:3.14-slim python -B /t/e2e/setup_qauth.py | sed -n 's/^CLIENT_ID=//p')"
 [ -n "$CLIENT_ID" ] || { echo "QAuth setup failed"; docker logs "$QA" | tail -20; exit 1; }
 docker run -d --name "$APP" --network "$NET" \
     -e DATABASE_URL="postgres://qbase:$APP_PW@$APPDB:5432/qbase" \

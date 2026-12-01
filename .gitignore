@@ -118,7 +118,7 @@ dev.env
 
 # Database dumps made by the upgrade guide: they hold roles and password hashes
 qbase-backup*.sql
-# ...and the ones the cron backup in docs/operations.md writes
+# ...and the ones the cron backup in docs/OPERATIONS.md writes
 qbase-*.dump
 
 # load test output

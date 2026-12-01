@@ -4,13 +4,13 @@
 
 ## Upgrading the bundled database (PostgreSQL 16 to 18)
 
-The bundled `db` container now runs PostgreSQL 18 on a new volume, `postgres-data` (`qbase_postgres-data` in `docker volume ls`). A PostgreSQL 16 data folder cannot be opened by 18, so your data moves by a dump and restore. Do it before you pull the new `docker-compose.yml`, or `git stash` it for the first step. Your old volume `qbase-data` is never modified, so you can go back until you delete it yourself.
+The bundled `db` container now runs PostgreSQL 18 on a new volume, `postgres-data` (`qbase_postgres-data` in `docker volume ls`). A PostgreSQL 16 data folder cannot be opened by 18, so your data moves by a dump and restore. Do it before you pull the new `docker-compose.yaml`, or `git stash` it for the first step. Your old volume `qbase-data` is never modified, so you can go back until you delete it yourself.
 
 ```bash
 # 1. with the OLD setup still running: dump everything (database, users, passwords).
 #    The file holds password hashes: keep it private, and delete it when you are done.
 docker compose exec -T db pg_dumpall -U qbase > qbase-backup.sql
-# 2. stop it, then switch to the new docker-compose.yml (git pull)
+# 2. stop it, then switch to the new docker-compose.yaml (git pull)
 docker compose down
 docker compose up -d db                      # starts empty on the new volume
 # 3. restore, then start the rest
@@ -26,7 +26,7 @@ A fresh install needs none of this. If you use your own Postgres (`POSTGRES_HOST
 ## Notes
 
 - Drift checks compare the server's copy of the diagram, so the editor syncs it first.
-- Besides the limits in [Configuration](configuration.md#backend-settings), one signed-in user is held to 600 calls a minute across the whole API (a fixed ceiling, not a setting; counted in the shared counters like the other limits).
+- Besides the limits in [Configuration](CONFIGURATION.md#backend-settings), one signed-in user is held to 600 calls a minute across the whole API (a fixed ceiling, not a setting; counted in the shared counters like the other limits).
 - Several server processes can share one database. Live share updates, the migrations at
   start-up and the hourly clean-up are coordinated through Postgres. So are the counts
   behind the rate limits (per address and per user, including the lint and outbound

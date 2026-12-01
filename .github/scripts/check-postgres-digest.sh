@@ -1,11 +1,11 @@
 #!/bin/sh
-# The Postgres image is pinned by digest in four places: docker-compose.yml
+# The Postgres image is pinned by digest in four places: docker-compose.yaml
 # (which Dependabot updates), the service containers of CI and publish and the
 # load-test compose file. They must name the same image, or the tests run on a
 # different database than the one that ships. Run from the repository root.
 set -eu
 
-files="docker-compose.yml .github/workflows/ci.yaml .github/workflows/publish.yaml scripts/load/docker-compose.yml"
+files="docker-compose.yaml .github/workflows/ci.yaml .github/workflows/publish.yaml scripts/load/docker-compose.yml"
 # a file with no pin at all is a failure too: it would run an unpinned image
 for file in $files; do
     if ! grep -Eq 'postgres:[0-9a-z.-]+@sha256:[0-9a-f]{64}' "$file"; then
@@ -23,7 +23,7 @@ if [ "$count" -ne 1 ]; then
         grep -Eho 'postgres:[0-9a-z.-]+@sha256:[0-9a-f]{64}' "$file" | sort -u | tr '\n' ' ' >&2
         echo >&2
     done
-    echo "Update them all to the one in docker-compose.yml." >&2
+    echo "Update them all to the one in docker-compose.yaml." >&2
     exit 1
 fi
 echo "Postgres is pinned to one image: $pins"

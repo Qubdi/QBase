@@ -4,7 +4,7 @@
 
 ## Signing in (QAuth)
 
-QAuth is the only sign-in. It checks the password, the lockout after wrong attempts, the second step (an authenticator app or a recovery code), password changes and resets, and the rules a password must meet. QBase keeps no passwords, no two-step secrets and no sign-up of its own; see [Configuration](configuration.md#signing-in-through-qauth).
+QAuth is the only sign-in. It checks the password, the lockout after wrong attempts, the second step (an authenticator app or a recovery code), password changes and resets, and the rules a password must meet. QBase keeps no passwords, no two-step secrets and no sign-up of its own; see [Configuration](CONFIGURATION.md#signing-in-through-qauth).
 
 - **QBase's own session.** After QAuth vouches for the person, QBase opens its own session (an `HttpOnly`, `SameSite=Lax` cookie; `__Host-` named and `Secure` over https) and stores only a hash of it. Every five minutes the session asks QAuth whether the person is still signed in there; signing out at QAuth, a password change or a disabled account ends it. If QAuth cannot be reached, sessions keep working.
 - **The QAuth refresh token** that makes that check possible is stored encrypted with `SECRETS_KEY` (or `CONNECTION_KEY`) and is never sent to the browser.

@@ -34,7 +34,7 @@ or add the self-hosted backend for accounts, share links and live-database impor
 - **Re-sync.** Read the database again and keep your layout, colours, areas, notes and descriptions. One undo step.
 - **Drift detection.** Check a diagram against its live database and see what changed, with an optional webhook.
 - **Schema lint.** 12 rules with settings per diagram, safe one-click fixes, an API endpoint and a command line tool for CI.
-- **Accounts and permissions.** Sign-in through [QAuth](docs/configuration.md#signing-in-through-qauth) (passwords and two-step verification live there), owner, editor or viewer per diagram, and an audit log.
+- **Accounts and permissions.** Sign-in through [QAuth](docs/CONFIGURATION.md#signing-in-through-qauth) (passwords and two-step verification live there), owner, editor or viewer per diagram, and an audit log.
 - **Published versions and share links.** Viewers see numbered published versions, never your working copy. Share links are read-only, use unguessable tokens, expire, can be revoked, are rate limited, and update live.
 - **Nothing leaves your server.** No analytics, no GitHub integration, no social links.
 
@@ -57,7 +57,7 @@ You only need [Docker](https://docs.docker.com/get-docker/) with Compose v2. The
    mkdir qbase && cd qbase
 
    # download the compose file into it
-   curl -fsSLO https://raw.githubusercontent.com/Qubdi/QBase/main/docker-compose.yml
+   curl -fsSLO https://raw.githubusercontent.com/Qubdi/QBase/main/docker-compose.yaml
    ```
 
 2. **Download the settings file and change the dummy secrets.** The example file is a complete `.env`, with every setting and a comment on each. It ships dummy values for the two required secrets so that QBase can start straight away.
@@ -74,7 +74,7 @@ You only need [Docker](https://docs.docker.com/get-docker/) with Compose v2. The
    POSTGRES_PASSWORD=dummy-db-password-change-me
    # encrypts the database connections you save (at least 32 characters)
    CONNECTION_KEY=dummy-connection-key-change-me-0123456789
-   # QAuth is the only sign-in: where it is, and the id it gave QBase (see docs/configuration.md)
+   # QAuth is the only sign-in: where it is, and the id it gave QBase (see docs/CONFIGURATION.md)
    QAUTH_URL=
    QAUTH_CLIENT_ID=
    ```
@@ -85,7 +85,7 @@ You only need [Docker](https://docs.docker.com/get-docker/) with Compose v2. The
 
    Everything else has a default that suits one machine, so change it only if you need to: `APP_PORT` (8080), `APP_BIND_IP` to reach QBase from other machines, or `QBASE_VERSION` (remove the `#`) to pin a release. `SECRETS_KEY` is an optional extra secret; the comments in the file explain it.
 
-   On Windows run these commands in Git Bash or WSL, or download `docker-compose.yml` and `.env.example` from the repository in your browser and save them as `docker-compose.yml` and `.env`.
+   On Windows run these commands in Git Bash or WSL, or download `docker-compose.yaml` and `.env.example` from the repository in your browser and save them as `docker-compose.yaml` and `.env`.
 
 3. **Start QBase.**
 
@@ -106,7 +106,7 @@ docker compose up -d                          # start again
 docker compose pull && docker compose up -d   # update to the newest release
 ```
 
-QBase listens on `127.0.0.1` only; see [Run QBase](docs/install.md) to reach it from other machines or to pin a version.
+QBase listens on `127.0.0.1` only; see [Run QBase](docs/INSTALL.md) to reach it from other machines or to pin a version.
 
 **Only want to try the editor?** With Node 24 (see `web/.nvmrc`) it runs on its own in your browser, with no server and no account. Diagrams stay in the browser.
 
@@ -117,18 +117,18 @@ npm install
 npm run dev              # http://localhost:5173
 ```
 
-More ways to run it, such as building the image from a clone, your own PostgreSQL, or running from source with the backend, are in [Run QBase](docs/install.md).
+More ways to run it, such as building the image from a clone, your own PostgreSQL, or running from source with the backend, are in [Run QBase](docs/INSTALL.md).
 
 ## Documentation
 
 | Guide | What is in it |
 | --- | --- |
-| [Run QBase](docs/install.md) | Docker with the bundled or your own PostgreSQL, running from source, day-to-day commands |
-| [Configuration](docs/configuration.md) | The `.env` files and every backend setting |
-| [Security](docs/security.md) | Signing in (QAuth), read-only database import |
-| [Operating QBase](docs/operations.md) | Upgrading, backups, scaling, notes for large installations |
-| [Schema lint in CI and the API](docs/api-and-ci.md) | The lint command line tool and the read-only history endpoints |
-| [Development](docs/development.md) | Running the tests and the browser checks |
+| [Run QBase](docs/INSTALL.md) | Docker with the bundled or your own PostgreSQL, running from source, day-to-day commands |
+| [Configuration](docs/CONFIGURATION.md) | The `.env` files and every backend setting |
+| [Security](docs/SECURITY-MODEL.md) | Signing in (QAuth), read-only database import |
+| [Operating QBase](docs/OPERATIONS.md) | Upgrading, backups, scaling, notes for large installations |
+| [Schema lint in CI and the API](docs/API-AND-CI.md) | The lint command line tool and the read-only history endpoints |
+| [Development](docs/DEVELOPMENT.md) | Running the tests and the browser checks |
 
 ## What is in this repository
 

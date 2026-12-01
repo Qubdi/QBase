@@ -34,7 +34,7 @@ A secret in these steps means a long random string. Make one with `openssl rand 
 
    `bash run.sh setup` makes `.env` from `.env.example` and replaces its two dummy secrets (`POSTGRES_PASSWORD` and `CONNECTION_KEY`) with random values; it never changes a value you have already set. `docker compose up -d` pulls `qubdi/qbase` from Docker Hub (the editor and its API in one, for amd64 and arm64) as `latest`, the newest release; set `QBASE_VERSION` in `.env` to pin another one (such as `1.0.1`). Both need only Docker; on Windows run `run.sh` in Git Bash or WSL.
 
-   Keep `.env`: it holds your passwords and keys, and losing `CONNECTION_KEY` makes saved database connections unreadable. QBase signs people in only through [QAuth](configuration.md#signing-in-through-qauth): set `QAUTH_URL` and `QAUTH_CLIENT_ID` in `.env` before the first start (compose stops with a message if they are empty). `SECRETS_KEY` is optional: it encrypts the QAuth refresh tokens kept with sessions (unset = `CONNECTION_KEY`).
+   Keep `.env`: it holds your passwords and keys, and losing `CONNECTION_KEY` makes saved database connections unreadable. QBase signs people in only through [QAuth](CONFIGURATION.md#signing-in-through-qauth): set `QAUTH_URL` and `QAUTH_CLIENT_ID` in `.env` before the first start (compose stops with a message if they are empty). `SECRETS_KEY` is optional: it encrypts the QAuth refresh tokens kept with sessions (unset = `CONNECTION_KEY`).
 
    **The same by hand**, if you prefer: `cp .env.example .env`, then replace the dummy `POSTGRES_PASSWORD` and `CONNECTION_KEY` in it (each a long random string, e.g. `openssl rand -hex 24`; `CONNECTION_KEY` needs at least 32 characters). Compose starts on the dummy values too, but they are public: change them before the first start, because the database keeps the password it was created with. The server prints a warning while it runs on either. Compose refuses to start if either is left empty.
 
@@ -44,7 +44,7 @@ A secret in these steps means a long random string. Make one with `openssl rand 
    bash run.sh start
    ```
 
-   It makes `.env` as above if there is none, builds the image from your checkout, starts QBase with its bundled PostgreSQL, waits until both are healthy, and prints the address. The first build takes a few minutes. By hand: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build --wait`. If `docker compose up -d` stops with "not found" (a pinned `QBASE_VERSION` that is not published), this is the way to get a working image.
+   It makes `.env` as above if there is none, builds the image from your checkout, starts QBase with its bundled PostgreSQL, waits until both are healthy, and prints the address. The first build takes a few minutes. By hand: `docker compose -f docker-compose.yaml -f docker-compose-build.yaml up -d --build --wait`. If `docker compose up -d` stops with "not found" (a pinned `QBASE_VERSION` that is not published), this is the way to get a working image.
 
 4. **Open the editor** at <http://localhost:8080> and sign in through QAuth. The first person to sign in becomes the administrator. QBase has no sign-up of its own: people are made at QAuth, and the administrator gives them access to projects under *Admin > Users*.
 
@@ -70,8 +70,8 @@ docker compose down -v            # stop AND delete all data
 To try a change before it is published, build the image from your checkout instead of pulling it. It gets the Docker Hub name, `qubdi/qbase:<QBASE_VERSION>`, so once tested it can be pushed as it is. Use a tag of its own: with no `QBASE_VERSION` the build is tagged `latest`, which hides the published one on this machine until the next `docker compose pull`.
 
 ```bash
-QBASE_VERSION=1.3.0-rc1 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
-QBASE_VERSION=1.3.0-rc1 docker compose -f docker-compose.yml -f docker-compose.build.yml push app
+QBASE_VERSION=1.3.0-rc1 docker compose -f docker-compose.yaml -f docker-compose-build.yaml up -d --build
+QBASE_VERSION=1.3.0-rc1 docker compose -f docker-compose.yaml -f docker-compose-build.yaml push app
 ```
 
 That image is for your machine's platform only; releases from the tag workflow are built for amd64 and arm64.
@@ -80,7 +80,7 @@ That image is for your machine's platform only; releases from the tag workflow a
 
 To publish an image by hand, `bash run.sh push <version>` pushes the image you built as `qubdi/qbase:<version>` to Docker Hub, and `bash run.sh push <version> --all-platforms` builds it for amd64 and arm64 first (push only the image built for your machine and `latest` would lose the other platform). A stable version also becomes `latest`, replacing the previous one, which stays on Docker Hub under its own version tag (the script prints its digest and the command to put it back); a prerelease such as `1.0.5-rc1` never moves `latest`, and `--no-latest` leaves it alone too. It asks before pushing, and the image is not scanned or signed as the tag workflow's is.
 
-QBase listens on `127.0.0.1` only. To reach it from other machines, set `APP_BIND_IP` in `.env` (or put a reverse proxy in front). The editor and its API share one address, so there is no CORS or backend URL to set; behind a reverse proxy, also set `TRUST_PROXY`. See [Configuration](configuration.md).
+QBase listens on `127.0.0.1` only. To reach it from other machines, set `APP_BIND_IP` in `.env` (or put a reverse proxy in front). The editor and its API share one address, so there is no CORS or backend URL to set; behind a reverse proxy, also set `TRUST_PROXY`. See [Configuration](CONFIGURATION.md).
 
 ## Option B: Docker, with your own existing PostgreSQL
 
@@ -122,7 +122,7 @@ QBase then does not start a database of its own. You need PostgreSQL 16 or newer
 
    Use a password of plain letters and digits: Compose pastes it into the connection address as it is, so `@ : / ? # %` would break it.
 
-5. **Start only the server and the editor.** `--no-deps` is what keeps the bundled database from starting. This pulls the published image; to build it from your checkout instead, add `-f docker-compose.build.yml` after `-f docker-compose.yml` and `--build` after `up -d`.
+5. **Start only the server and the editor.** `--no-deps` is what keeps the bundled database from starting. This pulls the published image; to build it from your checkout instead, add `-f docker-compose-build.yaml` after `-f docker-compose.yaml` and `--build` after `up -d`.
 
    ```bash
    docker compose up -d --no-deps app

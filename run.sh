@@ -23,14 +23,14 @@
 #   bash run.sh ps | logs           status, or follow the app's log
 #
 # version: a tag such as 1.0.5 or 1.0.5-rc1. Without one, QBASE_VERSION from the
-# environment or .env is used, else the version docker-compose.yml names. Set NO_COLOR=1 for plain output.
+# environment or .env is used, else the version docker-compose.yaml names. Set NO_COLOR=1 for plain output.
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
 IMAGE=qubdi/qbase
-BASE=(docker compose -f docker-compose.yml)
-BUILD=(docker compose -f docker-compose.yml -f docker-compose.build.yml)
+BASE=(docker compose -f docker-compose.yaml)
+BUILD=(docker compose -f docker-compose.yaml -f docker-compose-build.yaml)
 # a narrower `ps`: service, image, state and ports
 PS_FORMAT='table {{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
 
@@ -65,14 +65,14 @@ confirm() {
     [[ "$answer" =~ ^[Yy]$ ]] || { warn "Cancelled."; return 1; }
 }
 
-# The version from .env or the environment, else the one docker-compose.yml names
+# The version from .env or the environment, else the one docker-compose.yaml names
 default_version() {
     local version="${QBASE_VERSION:-}"
     if [[ -z "$version" && -f .env ]]; then
         version=$(sed -n 's/^QBASE_VERSION=//p' .env | tail -n 1 | tr -d '\r"'"'")
     fi
     if [[ -z "$version" ]]; then
-        version=$(sed -n 's/.*QBASE_VERSION:-\([^}]*\)}.*/\1/p' docker-compose.yml | head -n 1)
+        version=$(sed -n 's/.*QBASE_VERSION:-\([^}]*\)}.*/\1/p' docker-compose.yaml | head -n 1)
     fi
     echo "${version:-latest}"
 }
@@ -146,7 +146,7 @@ setup_env() {
         made=true
     fi
     if [[ -z "$(env_value QAUTH_URL)" || -z "$(env_value QAUTH_CLIENT_ID)" ]]; then
-        warn "QAUTH_URL and QAUTH_CLIENT_ID in .env are empty: QAuth is the only sign-in, so QBase does not start without them (docs/configuration.md)."
+        warn "QAUTH_URL and QAUTH_CLIENT_ID in .env are empty: QAuth is the only sign-in, so QBase does not start without them (docs/CONFIGURATION.md)."
     fi
     if $made; then
         warn ".env now holds passwords and keys: keep it private and never commit it."

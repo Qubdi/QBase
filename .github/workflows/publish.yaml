@@ -165,7 +165,7 @@ jobs:
           images: |
             ${{ env.DOCKERHUB_IMAGE }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          # the version (docker-compose.yml defaults to it), and latest for anyone
+          # the version (docker-compose.yaml defaults to it), and latest for anyone
           # who asks for it; a prerelease (v1.2.3-rc.1) never moves latest
           tags: |
             type=semver,pattern={{version}}

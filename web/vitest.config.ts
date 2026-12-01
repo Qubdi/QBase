@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
     plugins: [react()],
-    // .env lives in the repository root, beside .env.example and docker-compose.yml
+    // .env lives in the repository root, beside .env.example and docker-compose.yaml
     envDir: '..',
     resolve: {
         alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

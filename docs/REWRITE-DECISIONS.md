@@ -27,7 +27,7 @@ Facts checked on 2026-11-30: Docker 29.9.3 is available; the host has Python 3.1
 - Owner: _undecided_
 
 ### 7. API version prefix: proposed none during the port, `/api/v1` after parity
-- Keep every path, status and body identical to `docs/api-inventory.md` while porting; that is what the spec tests and the editor expect, and a prefix change would hide real differences.
+- Keep every path, status and body identical to `docs/API-INVENTORY.md` while porting; that is what the spec tests and the editor expect, and a prefix change would hide real differences.
 - Add a versioned prefix as a separate change once the Python server passes the spec, with the old paths kept as aliases for one release.
 - Owner: _undecided_
 

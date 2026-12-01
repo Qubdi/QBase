@@ -40,7 +40,7 @@ request with how; it takes one reply.
 ### Setting up
 
 You need Node 24 (see `web/.nvmrc`) and Docker. The steps in
-[Run QBase](docs/install.md#option-c-from-source-for-development) start the
+[Run QBase](docs/INSTALL.md#option-c-from-source-for-development) start the
 database, the server and the editor.
 
 ### Running the tests
