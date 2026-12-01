@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from qbase_server.db.client import Db, Tx
@@ -66,3 +67,32 @@ async def audit(
     except Exception as err:
         rid = request_id.get()
         logging.error(f"Audit row lost ({action}){f' [request {rid}]' if rid else ''}: {safe_error(err)['message']}")
+
+
+async def audit_diagram_save(db: Db, *, user_id: str, diagram_id: str, interval_minutes: int) -> None:
+    """A save's `diagram.update` row, at most once every `interval_minutes` for one person and diagram: the editor saves
+    every few seconds while someone types, and the log would otherwise grow by a row (and five index entries) for each.
+    0 logs every save."""
+    if interval_minutes == 0:
+        await audit(db, user_id=user_id, action="diagram.update", diagram_id=diagram_id)
+        return
+    # look and write under one lock per person and diagram: two saves at the same moment would both find no recent row
+    # and each write one
+    try:
+        async with db.transaction() as tx:
+            await tx.execute(
+                "select pg_advisory_xact_lock(hashtextextended(:k, 0))", {"k": f"audit-save:{user_id}:{diagram_id}"}
+            )
+            recent = await tx.fetchrow(
+                """select id from audit_log where diagram_id = CAST(:d AS uuid) and user_id = CAST(:u AS uuid)
+                   and action = 'diagram.update' and at > :cut limit 1""",
+                {"d": diagram_id, "u": user_id, "cut": datetime.now(UTC) - timedelta(minutes=interval_minutes)},
+            )
+            if recent is None:
+                await audit(tx, user_id=user_id, action="diagram.update", diagram_id=diagram_id)
+    except Exception as err:
+        # the save is already stored: its log row is not worth failing it for
+        rid = request_id.get()
+        logging.error(
+            f"Audit row lost (diagram.update){f' [request {rid}]' if rid else ''}: {safe_error(err)['message']}"
+        )

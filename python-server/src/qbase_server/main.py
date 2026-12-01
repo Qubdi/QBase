@@ -20,11 +20,15 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from qbase_server.admin.routes import admin_router
+from qbase_server.auth.guards import create_auth_guards
 from qbase_server.auth.hook import api_prehandler
 from qbase_server.auth.qauth import QauthClient, create_qauth_client
 from qbase_server.auth.routes import auth_router
+from qbase_server.auth.step_up import create_step_up
 from qbase_server.config import Config
 from qbase_server.db.client import Db, create_db
+from qbase_server.diagrams.routes import diagrams_router
 from qbase_server.lib.body_limit import limited
 from qbase_server.lib.client_ip import client_ip, header, request_protocol
 from qbase_server.lib.counters import Counters, create_counters
@@ -244,6 +248,8 @@ class QbaseApp(FastAPI):
     qauth: QauthClient
     counters: Counters
     user_limit: RequestHook
+    guards: Any
+    step_up: Any
 
     def __await__(self) -> Any:
         """`await create_app(...)` works as well as `create_app(...)`: the app is ready when it is made."""
@@ -295,6 +301,9 @@ def create_app(
     app.counters = create_counters(
         db, lambda err: log.warn({"err": safe_error(err)}, "shared counters unavailable; counting in this process")
     )
+    # one set of failure counters, so a lockout reached through one door holds at the others
+    app.guards = create_auth_guards(config, app.counters)
+    app.step_up = create_step_up(db=db, config=config, guards=app.guards, qauth=app.qauth)
     # every signed-in call draws on one allowance per user
     app.user_limit = shared_user_limit(user_rate_limit, 60_000, "user")
     # the values the HTTP server is started with (see __main__): uvicorn's timeout_keep_alive is the socket timeout
@@ -338,7 +347,11 @@ def create_app(
 
     api = APIRouter(prefix=prefix, dependencies=[Depends(api_prehandler)])
     api.include_router(auth_router(config.auth_rate_limit), prefix="/auth")
+    api.include_router(admin_router(), prefix="/admin")
     api.include_router(projects_router(), prefix="/projects")
+    diagrams = diagrams_router(config)
+    api.include_router(diagrams, prefix="/diagrams")
+    app.open_streams = diagrams.open_streams  # type: ignore[attr-defined]
     api.include_router(members_router(), prefix="/diagrams")
     app.include_router(api)
 

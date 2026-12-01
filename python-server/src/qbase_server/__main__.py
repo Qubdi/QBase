@@ -18,6 +18,13 @@ from qbase_server.startup import announce_first_administrator
 
 
 class Server(uvicorn.Server):
+    async def shutdown(self, sockets: list | None = None) -> None:  # type: ignore[type-arg]
+        # closing the server waits for the requests being answered: an open live stream would keep it open for ever, so the
+        # streams are ended first
+        for close in list(getattr(self.config.app, "open_streams", [])):
+            close()
+        await super().shutdown(sockets=sockets)
+
     async def startup(self, sockets: list | None = None) -> None:  # type: ignore[type-arg]
         await super().startup(sockets=sockets)
         if not self.should_exit:
