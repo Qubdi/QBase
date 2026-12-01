@@ -1,0 +1,34 @@
+"""The golden vectors (tests/_spec/vectors) run against qbase_shared.
+
+Each file holds the arguments and the answer of one TypeScript function over a few hundred inputs (see the README
+there). The Python function is `qbase_shared.<module>.<name in snake_case>`; arguments and answers are plain JSON
+values, so an optional key that is absent in TypeScript is absent in the dict.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from helpers import impl
+
+VECTORS = Path(__file__).resolve().parent.parent / "_spec" / "vectors"
+FILES = sorted(VECTORS.glob("*.json"))
+
+
+def snake(name: str) -> str:
+    return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).lower()
+
+
+@pytest.mark.parametrize("path", FILES, ids=[f.stem for f in FILES])
+def test_answers_as_the_typescript_did(path: Path) -> None:
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    fn = getattr(impl(f"qbase_shared.{spec['module'].replace('-', '_')}"), snake(spec["function"]))
+    for index, case in enumerate(spec["cases"]):
+        # a call may not change what it was given
+        args = json.loads(json.dumps(case["args"]))
+        got = json.loads(json.dumps(fn(*args), ensure_ascii=False))
+        assert got == case["output"], f"case {index} of {path.name}: {json.dumps(case['args'])[:300]}"
