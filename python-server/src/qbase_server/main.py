@@ -35,6 +35,8 @@ from qbase_server.lib.request_context import request_id as request_id_var
 from qbase_server.lib.respond import Respond
 from qbase_server.lib.safe_error import safe_error
 from qbase_server.lib.security_headers import API_SECURITY_HEADERS, hsts_headers
+from qbase_server.members.routes import members_router
+from qbase_server.projects.routes import projects_router
 from qbase_server.web import API_PREFIX, WEB_SECURITY_HEADERS, is_api_path, not_found, web_router
 
 Scope = MutableMapping[str, Any]
@@ -336,6 +338,8 @@ def create_app(
 
     api = APIRouter(prefix=prefix, dependencies=[Depends(api_prehandler)])
     api.include_router(auth_router(config.auth_rate_limit), prefix="/auth")
+    api.include_router(projects_router(), prefix="/projects")
+    api.include_router(members_router(), prefix="/diagrams")
     app.include_router(api)
 
     if config.web_dir:
