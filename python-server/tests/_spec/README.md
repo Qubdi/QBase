@@ -7,7 +7,7 @@ Taken at the commit that adds this file; the Node server suite was green there o
 | | Files | Cases |
 | --- | --- | --- |
 | `node-reference:server/test/` | 112 (111 passed, 1 skipped) | 1,312 (1,295 passed, 17 skipped) |
-| `shared/__tests__/` | 6 | 121 |
+| `web/shared/__tests__/` | 6 | 121 |
 | Spec v2 total, ported or approved-out | 117 files to port + 1 shared file removed | 1,433 (the 26 cases of `shared/password` count here) |
 | Removed with the local sign-in (rows with fate `removed`) | 13 server files | about 130 (counted from `main` with a regex) |
 

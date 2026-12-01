@@ -150,7 +150,7 @@ The Docker setup cannot ask PostgreSQL for SSL, because Compose builds the conne
 
 ## Option C: from source, for development
 
-1. **Check the tools:** Node 24 for the editor (`node -v`; `nvm use` reads `.nvmrc`), and for the server Python 3.14 with [uv](https://docs.astral.sh/uv/) (`uv sync` installs what `python-server/uv.lock` pins).
+1. **Check the tools:** Node 24 for the editor (`node -v`; `nvm use` reads `web/.nvmrc`), and for the server Python 3.14 with [uv](https://docs.astral.sh/uv/) (`uv sync` installs what `python-server/uv.lock` pins).
 
 2. **Get a database.** Either start the bundled one:
 
@@ -185,9 +185,10 @@ The Docker setup cannot ask PostgreSQL for SSL, because Compose builds the conne
 
    The server reads `python-server/.env` itself; a variable set in your shell wins over the file.
 
-4. **Start the editor**, from the repository root in a second terminal:
+4. **Start the editor**, in a second terminal:
 
    ```bash
+   cd web                            # from the repository root
    npm install
    npm run dev                       # http://localhost:5173
    ```

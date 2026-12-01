@@ -1,4 +1,4 @@
-"""Port of shared/change-text.ts: one readable line per change, and the groups of the re-sync checklist."""
+"""Port of web/shared/change-text.ts: one readable line per change, and the groups of the re-sync checklist."""
 
 from __future__ import annotations
 

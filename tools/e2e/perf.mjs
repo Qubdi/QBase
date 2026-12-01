@@ -313,6 +313,7 @@ if (!process.env.SKIP_BUILD) {
     execSync(
         `npx vite build --outDir ${DIST} --emptyOutDir${PROFILE ? ' --minify false' : ''}`,
         {
+            cwd: 'web', // the editor lives in web/
             stdio: 'ignore',
             env: { ...process.env, VITE_QUBDI_BACKEND_URL: '' },
         }
@@ -329,7 +330,7 @@ const server = spawn(
         String(PORT),
         '--strictPort',
     ],
-    { stdio: 'ignore' }
+    { stdio: 'ignore', cwd: 'web' }
 );
 process.on('exit', () => server.kill());
 for (let i = 0; i < 40; i += 1) {

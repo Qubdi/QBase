@@ -194,7 +194,7 @@ class TestServingTheEditor:
             assert f"style-src 'self' '{VAUL_STYLE_HASH}' '{EMPTY_STYLE_HASH}';" in policy, url
 
     def test_allows_the_style_vaul_adds_by_its_hash_and_the_hash_is_the_one_of_the_installed_vaul(self):
-        file = REPO / "node_modules" / "vaul" / "dist" / "index.mjs"
+        file = REPO / "web" / "node_modules" / "vaul" / "dist" / "index.mjs"
         source = file.read_text()
         calls = re.findall(r'__insertCSS\(("(?:[^"\\]|\\.)*")\)', source)
         assert len(calls) == 1

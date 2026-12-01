@@ -8,15 +8,16 @@
 # copied into each platform's image. Built per platform, the arm64 copy would run under emulation, many times slower.
 FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:44fce696f38ba8c987c4db89954051000bbd05ffd8d8659ba15ed4a8602e937f AS web
 WORKDIR /usr/src/app
-COPY package.json package-lock.json ./
+# the editor is the web/ folder of the repository; the build context is the repository root
+COPY web/package.json web/package-lock.json ./
 RUN npm ci
-COPY . .
+COPY web/ ./
 RUN npx tsc -p tsconfig.image.json && npx vite build
 # the licence texts of the packages bundled into the editor, served at /THIRD-PARTY-LICENSES.txt (before the next step,
 # so it gets its .br and .gz too)
-RUN node tools/third-party-licenses.mjs . > dist/THIRD-PARTY-LICENSES.txt
+RUN node scripts/third-party-licenses.mjs . > dist/THIRD-PARTY-LICENSES.txt
 # a .br and .gz beside each large file; the server sends those (see web.py)
-RUN node tools/precompress-web.mjs dist
+RUN node scripts/precompress-web.mjs dist
 
 # --- the Python packages ---
 # Installed from uv.lock into a virtual environment that is copied as it is: the final image has no uv, pip or compiler.

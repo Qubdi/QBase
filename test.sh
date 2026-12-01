@@ -81,8 +81,8 @@ node_in() {
 
 need_modules() {
     local dir
-    if [[ ! -d node_modules ]]; then
-        err "node_modules is missing. Install first: npm ci"
+    if [[ ! -d web/node_modules ]]; then
+        err "web/node_modules is missing. Install first: (cd web && npm ci)"
         return 1
     fi
 }
@@ -92,7 +92,7 @@ trap 'exit 130' INT TERM
 # --- Suites -------------------------------------------------------------------
 suite_unit() {
     step "Editor unit and component tests"
-    need_modules && report node_in . npx vitest run "$@"
+    need_modules && report node_in web npx vitest run "$@"
 }
 
 # The Python server's tests (unit, migrations and the black-box suite against the server), in Docker, against a
@@ -106,7 +106,7 @@ suite_coverage() {
     step "Coverage: editor"
     need_modules || return 1
     local status=0
-    node_in . npx vitest run --coverage --coverage.include='src/**' \
+    node_in web npx vitest run --coverage --coverage.include='src/**' \
         --coverage.reporter=text-summary --coverage.reporter=html \
         --coverage.reportsDirectory="$OUT/coverage-editor" || status=1
     echo "  HTML report: ${BOLD}$OUT/coverage-editor/index.html${RESET}"
@@ -118,8 +118,8 @@ suite_lint() {
     step "Lint and type check"
     need_modules || return 1
     local status=0
-    echo "  ${DIM}editor: eslint${RESET}";  node_in . npx eslint . --report-unused-disable-directives --max-warnings 0 || status=1
-    echo "  ${DIM}editor: tsc${RESET}";     node_in . npx tsc -b || status=1
+    echo "  ${DIM}editor: eslint${RESET}";  node_in web npx eslint . --report-unused-disable-directives --max-warnings 0 || status=1
+    echo "  ${DIM}editor: tsc${RESET}";     node_in web npx tsc -b || status=1
     echo "  ${DIM}server: ruff and mypy${RESET}"; bash python-server/lint.sh || status=1
     [[ $status -eq 0 ]] && ok "Passed" || err "Failed."
     return $status
@@ -128,11 +128,11 @@ suite_lint() {
 suite_bench() {
     step "Performance budgets of the core code"
     need_modules || return 1
-    if [[ ! -f vitest.perf.config.ts ]]; then
-        err "vitest.perf.config.ts is missing."
+    if [[ ! -f web/vitest.perf.config.ts ]]; then
+        err "web/vitest.perf.config.ts is missing."
         return 1
     fi
-    report node_in . npx vitest run --config vitest.perf.config.ts "$@"
+    report node_in web npx vitest run --config vitest.perf.config.ts "$@"
 }
 
 # Browser suites: the scripts in tools/e2e, which run in the Playwright image
@@ -202,7 +202,7 @@ run() {
         lint)         suite_lint ;;
         bench)        suite_bench "$@" ;;
         bench-table)  step "Benchmark tables of the core code"
-                      need_modules && report node_in . npx vitest bench --run --config vitest.perf.config.ts "$@" ;;
+                      need_modules && report node_in web npx vitest bench --run --config vitest.perf.config.ts "$@" ;;
         smoke)        suite_browser smoke run-smoke.sh "Browser smoke test" ;;
         flows)        suite_browser flows run-flows.sh "Browser flows (local mode)" ;;
         server-flows) suite_browser server-flows run-server-flows.sh "Browser flows (server mode)" ;;

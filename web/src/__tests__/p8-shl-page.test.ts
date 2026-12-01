@@ -224,12 +224,12 @@ describe('what the first load contains (SHL-017)', () => {
 });
 
 describe('one image serves everything (SHL-115)', () => {
-    const docker = read('server/Dockerfile');
+    const docker = readFileSync(join(root, '../server/Dockerfile'), 'utf8');
 
     it('the image has the built editor, serves it with the API on port 3001 and compresses the files', () => {
         expect(docker).toMatch(/^EXPOSE 3001$/m);
         expect(docker).toMatch(/^\s*(ENV )?WEB_DIR=\/app\/web$/m);
-        expect(docker).toContain('tools/precompress-web.mjs dist');
+        expect(docker).toContain('scripts/precompress-web.mjs dist');
         expect(docker).toMatch(/COPY --from=web .*\/dist \/app\/web/);
         // the editor is told its API address at run time, never at build time
         expect(docker).not.toMatch(/VITE_QUBDI_BACKEND_URL/);

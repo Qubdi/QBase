@@ -13,10 +13,7 @@ coverage
 audit/
 design/
 docs/
-# tools/ holds the e2e and integration scripts; the editor build needs only these two
-tools/*
-!tools/third-party-licenses.mjs
-!tools/precompress-web.mjs
+tools/
 scripts/
 e2e/
 .github/

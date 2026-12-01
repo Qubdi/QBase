@@ -1,7 +1,7 @@
 """Port of node-reference:server/test/client-contract.test.ts (4 cases), black-box.
 
 The Node test checks real answers against the editor's zod schemas (src/lib/qubdi/api-schemas.ts). Python cannot run
-zod, so tools/api-schemas/export.mjs exports those schemas to JSON Schema (draft 2020-12) in
+zod, so web/scripts/api-schemas/export.mjs exports those schemas to JSON Schema (draft 2020-12) in
 tests/_spec/fixtures/api-schemas.json, and the answers are validated against that with `jsonschema`. The Node test
 also had a POST /admin/users shape check; it went with the local sign-in. Case names are the Node titles in snake_case.
 """

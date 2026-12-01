@@ -5,7 +5,7 @@
 ## Tests
 
 ```bash
-npx vitest run                          # editor and shared logic
+(cd web && npx vitest run)              # editor and shared logic
 bash python-server/lint.sh              # server: ruff and mypy (strict), in Docker
 bash python-server/run-tests.sh tests   # server: unit, migrations and the black-box suite, in Docker
 ```

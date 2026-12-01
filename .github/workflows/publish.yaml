@@ -54,7 +54,7 @@ jobs:
         with:
           node-version: 24.x
           cache: npm
-          cache-dependency-path: package-lock.json
+          cache-dependency-path: web/package-lock.json
 
       # A tag can be pushed on any branch, and a release comes from main: the
       # checkout above fetched every branch (fetch-depth 0), so the tagged
@@ -71,9 +71,9 @@ jobs:
       - name: Check the tag matches the package versions
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          editor="$(node -p "require('./package.json').version")"
+          editor="$(node -p "require('./web/package.json').version")"
           server="$(python3 -c "import tomllib;print(tomllib.load(open('python-server/pyproject.toml','rb'))['project']['version'])")"
-          for pair in "package.json:$editor" "python-server/pyproject.toml:$server"; do
+          for pair in "web/package.json:$editor" "python-server/pyproject.toml:$server"; do
             if [ "${pair#*:}" != "$tag" ]; then
               echo "::error::tag $GITHUB_REF_NAME does not match ${pair%%:*} version ${pair#*:}"
               exit 1
@@ -82,12 +82,15 @@ jobs:
 
       - name: Install editor dependencies
         run: npm ci
+        working-directory: web
 
       - name: Lint editor
         run: npm run lint
+        working-directory: web
 
       - name: Test editor
         run: npx tsc -b && npm run test:ci
+        working-directory: web
 
       - name: Lint and typecheck server
         run: bash python-server/lint.sh
@@ -102,6 +105,7 @@ jobs:
       # Fails on high and critical advisories in what ships.
       - name: Audit editor dependencies
         run: npm audit --omit=dev --audit-level=high
+        working-directory: web
 
       - name: Audit server dependencies
         run: bash python-server/audit.sh

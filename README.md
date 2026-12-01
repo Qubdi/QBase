@@ -108,11 +108,11 @@ docker compose pull && docker compose up -d   # update to the newest release
 
 QBase listens on `127.0.0.1` only; see [Run QBase](docs/install.md) to reach it from other machines or to pin a version.
 
-**Only want to try the editor?** With Node 24 (see `.nvmrc`) it runs on its own in your browser, with no server and no account. Diagrams stay in the browser.
+**Only want to try the editor?** With Node 24 (see `web/.nvmrc`) it runs on its own in your browser, with no server and no account. Diagrams stay in the browser.
 
 ```bash
 git clone https://github.com/Qubdi/QBase.git
-cd QBase
+cd QBase/web
 npm install
 npm run dev              # http://localhost:5173
 ```
@@ -134,9 +134,9 @@ More ways to run it, such as building the image from a clone, your own PostgreSQ
 
 | Part | Where | Stack |
 | --- | --- | --- |
-| Editor | `src/` | React 19, TypeScript, Vite, Tailwind, `@xyflow/react`, Dexie |
+| Editor | `web/` (`web/src/`) | React 19, TypeScript, Vite, Tailwind, `@xyflow/react`, Dexie |
 | Backend (optional; always in the Docker image) | `python-server/` (image build: `server/`) | Python 3.14, FastAPI, SQLAlchemy and Alembic, PostgreSQL |
-| Shared logic | `shared/` | Pure TypeScript with no dependencies: `reconcile`, drift classification, `lint` |
+| Shared logic | `web/shared/` | Pure TypeScript with no dependencies: `reconcile`, drift classification, `lint` |
 | Design references | `design/` | Decision records and screenshots of the interface options that were tried; not part of the app, and left out of the Docker image |
 | Agent skills | `.claude/skills/` | Third-party instruction packs for AI coding assistants such as Claude Code; not part of the app, left out of the Docker image, and not covered by QBase's licence (each has its own, see [NOTICE](NOTICE)) |
 

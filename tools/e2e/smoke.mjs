@@ -94,6 +94,7 @@ console.log(EXTERNAL ? `testing ${EXTERNAL}` : 'building...');
 let server;
 if (!EXTERNAL) {
     execSync('npx vite build', {
+        cwd: 'web', // the editor lives in web/
         stdio: 'ignore',
         env: { ...process.env, VITE_QUBDI_BACKEND_URL: '' },
     });
@@ -102,6 +103,7 @@ if (!EXTERNAL) {
         ['vite', 'preview', '--port', String(PORT), '--strictPort'],
         {
             stdio: 'ignore',
+            cwd: 'web',
         }
     );
 }

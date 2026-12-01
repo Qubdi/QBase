@@ -52,6 +52,8 @@ const isTemplateImage = (file: string) =>
 
 export default defineConfig({
     plugins,
+    // .env lives in the repository root, beside .env.example and docker-compose.yml
+    envDir: '..',
     resolve: { alias: { '@': srcDir } },
     build: {
         assetsInlineLimit: keepFontsAsFiles,

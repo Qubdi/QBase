@@ -1,4 +1,4 @@
-"""Port of shared/schema-desc.ts: the canonical description of a schema, from a QBase diagram or from an introspection,
+"""Port of web/shared/schema-desc.ts: the canonical description of a schema, from a QBase diagram or from an introspection,
 so the two can be compared (re-sync, drift) and linted by one set of code."""
 
 from __future__ import annotations

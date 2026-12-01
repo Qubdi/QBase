@@ -39,15 +39,17 @@ request with how; it takes one reply.
 
 ### Setting up
 
-You need Node 24 (see `.nvmrc`) and Docker. The steps in
+You need Node 24 (see `web/.nvmrc`) and Docker. The steps in
 [Run QBase](docs/install.md#option-c-from-source-for-development) start the
 database, the server and the editor.
 
 ### Running the tests
 
 ```bash
+cd web
 npm run lint && npx vitest run       # editor: lint and tests
 npm run build                        # editor: lint, type check and bundle
+cd ..
 bash python-server/lint.sh                      # server: ruff and mypy (Docker)
 bash python-server/run-tests.sh tests         # server: unit, migrations and black-box tests (Docker; starts its own PostgreSQL)
 ```

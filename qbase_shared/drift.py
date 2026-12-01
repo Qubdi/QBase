@@ -1,4 +1,4 @@
-"""Port of shared/drift.ts: what a set of changes between a diagram and its database means (category, severity), the
+"""Port of web/shared/drift.ts: what a set of changes between a diagram and its database means (category, severity), the
 drift items of a report and the signature that tells whether the same drift was found again."""
 
 from __future__ import annotations

@@ -40,6 +40,7 @@ let browser;
 if (!process.env.SKIP_BUILD) {
     console.log('building...');
     execSync('npx vite build', {
+        cwd: 'web', // the editor lives in web/
         stdio: 'ignore',
         env: { ...process.env, VITE_QUBDI_BACKEND_URL: '' },
     });
@@ -47,7 +48,7 @@ if (!process.env.SKIP_BUILD) {
 const server = spawn(
     'npx',
     ['vite', 'preview', '--port', String(PORT), '--strictPort'],
-    { stdio: 'ignore' }
+    { stdio: 'ignore', cwd: 'web' }
 );
 process.on('exit', () => server.kill());
 for (let i = 0; i < 40; i += 1) {

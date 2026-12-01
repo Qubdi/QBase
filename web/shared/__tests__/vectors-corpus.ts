@@ -385,7 +385,8 @@ function genDiagram(
 }
 
 // vitest runs from the repository root
-const REPO = process.cwd();
+// the repository root: vitest runs in web/, one level below it
+const REPO = resolve(process.cwd(), '..');
 const FIXTURE = JSON.parse(
     readFileSync(
         resolve(

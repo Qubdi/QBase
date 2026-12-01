@@ -3,7 +3,7 @@
 # would stop `docker compose up` for everyone else.
 #
 #   MSSQL_SA_PASSWORD='<a strong password>' docker compose -f docker-compose.mssql.yml up -d
-#   MSSQL_SA_PASSWORD='<the same>' npx vitest run   # in server/
+#   MSSQL_SA_PASSWORD='<the same>' bash python-server/run-tests.sh tests/unit/test_introspect_sqlserver.py
 #
 # SQL Server wants at least 8 characters from three of: upper, lower, digit, symbol.
 services:

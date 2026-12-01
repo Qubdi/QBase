@@ -1,2 +1,2 @@
 #!/bin/sh
-npm run lint || { echo "lint failed, please run \"npm run lint:fix\" to fix the errors." ; exit 1; }
+npm --prefix web run lint || { echo "lint failed, please run \"npm --prefix web run lint:fix\" to fix the errors." ; exit 1; }

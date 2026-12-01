@@ -1,4 +1,4 @@
-"""Port of shared/reconcile.ts: what has to change in a diagram for it to match the database (and the other way round).
+"""Port of web/shared/reconcile.ts: what has to change in a diagram for it to match the database (and the other way round).
 Pure, with no dependencies, so the re-sync and the drift detection share one implementation. Data is plain dicts with
 the TypeScript keys; the order of everything (changes, pairs, hints) is the TypeScript's, which the golden vectors pin."""
 

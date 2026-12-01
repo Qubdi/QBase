@@ -6,7 +6,7 @@
 
 # what builds, ships and guards the project
 /.github/ anri.tvalabeishvili1@gmail.com
-/Dockerfile anri.tvalabeishvili1@gmail.com
+/server/Dockerfile anri.tvalabeishvili1@gmail.com
 /docker-compose* anri.tvalabeishvili1@gmail.com
 /SECURITY.md anri.tvalabeishvili1@gmail.com
 /.gitleaks.toml anri.tvalabeishvili1@gmail.com

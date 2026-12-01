@@ -54,15 +54,7 @@ const ourRules = {
 
 export default [
     {
-        // .claude/ holds third-party agent skills (some ship their own .cjs scripts); scripts/load/ is k6 code,
-        // which runs in k6 with its own globals (__ENV, open), and Node helpers for it
-        ignores: [
-            '**/dist',
-            '**/coverage',
-            'tailwind.config.js',
-            '.claude/**',
-            'scripts/load/**',
-        ],
+        ignores: ['**/dist', '**/coverage', 'tailwind.config.js'],
     },
     ...presets,
     {

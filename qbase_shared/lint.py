@@ -1,4 +1,4 @@
-"""Port of shared/lint.ts: the lint rules over a diagram, the names helpers and the reporting the CLI and the server
+"""Port of web/shared/lint.ts: the lint rules over a diagram, the names helpers and the reporting the CLI and the server
 use. Data is plain dicts and lists with the TypeScript keys; the constants below are copied from the TypeScript."""
 
 from __future__ import annotations

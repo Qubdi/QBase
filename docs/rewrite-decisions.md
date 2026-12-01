@@ -41,7 +41,7 @@ Facts checked on 2026-11-30: Docker 29.9.3 is available; the host has Python 3.1
 | # | Question | Answer |
 |---|---|---|
 | 5 | Repository layout | New folder `python-server/` in the same repo, branch `python-version` (user, 2026-11-30). The spec manifest and fixtures already live there. |
-| 9 | Scope | Backend only; the editor in `src/` stays TypeScript (plan assumption, not contradicted). |
+| 9 | Scope | Backend only; the editor (now in `web/src/`) stays TypeScript (plan assumption, not contradicted). |
 | 11 | Docker available | Yes, 29.9.3. Throwaway PostgreSQL works through `bash test.sh server`. The SQL Server container is not yet tried. |
 | 12 | QAuth only, RBAC stays | Decided 2026-11-29. Done in Node: `5777b60`. |
 | 16 | Dead local UI in the editor | Leave for now, remove in a later change (plan decision). |
