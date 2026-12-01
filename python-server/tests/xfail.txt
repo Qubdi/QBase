@@ -3,5 +3,3 @@
 # fails it (XPASS strict): remove its line here in the same commit that made it pass.
 #
 # path                                   phase
-tests/unit/test_server_wiring_unit.py         2.2
-tests/unit/test_shutdown_unit.py 2.2
