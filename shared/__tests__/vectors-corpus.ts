@@ -818,6 +818,43 @@ export function buildVectors(): Record<string, VectorFile> {
         )
     );
 
+    // the string comparison the sorts of lint, drift and reconcile use (ICU); the Python side approximates it
+    const ids = [
+        ...names,
+        'column_added:public.customers.email',
+        'column_added:public.Customers.email',
+        'column_added:public.customers.Email',
+        'column_changed:public.order_items.price',
+        'column_changed:public.orderItems.price',
+        'table_added:public.a_b',
+        'table_added:public.a.b',
+        'table_added:public.ab',
+        'rename_table:public.a->public.b',
+        'index_added:public.t.idx_1',
+        'index_added:public.t.idx_10',
+        'index_added:public.t.idx_2',
+        'é',
+        'e\u0301',
+        'è',
+        'ss',
+        'ß',
+        'ST',
+        'st',
+    ];
+    const r6 = rng(77);
+    const comparePairs: unknown[][] = [];
+    for (let k = 0; k < 1500; k++)
+        comparePairs.push([r6.pick(ids), r6.pick(ids)]);
+    for (const a of ids.slice(0, 40)) comparePairs.push([a, a]);
+    add(
+        vector(
+            'js',
+            'localeCompare',
+            (a: string, b: string) => Math.sign(a.localeCompare(b)),
+            comparePairs
+        )
+    );
+
     // lint
     const r1 = rng(2024);
     const cases = diagrams(28, 1).flatMap((d) =>
