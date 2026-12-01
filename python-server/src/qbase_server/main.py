@@ -41,6 +41,8 @@ from qbase_server.lib.safe_error import safe_error
 from qbase_server.lib.security_headers import API_SECURITY_HEADERS, hsts_headers
 from qbase_server.members.routes import members_router
 from qbase_server.projects.routes import projects_router
+from qbase_server.share.routes import public_share_router, share_management_router
+from qbase_server.share.snapshot_cache import SnapshotCache, create_snapshot_cache
 from qbase_server.web import API_PREFIX, WEB_SECURITY_HEADERS, is_api_path, not_found, web_router
 
 Scope = MutableMapping[str, Any]
@@ -250,6 +252,8 @@ class QbaseApp(FastAPI):
     user_limit: RequestHook
     guards: Any
     step_up: Any
+    snapshots: SnapshotCache
+    open_streams: set[Any]
 
     def __await__(self) -> Any:
         """`await create_app(...)` works as well as `create_app(...)`: the app is ready when it is made."""
@@ -261,6 +265,7 @@ class QbaseApp(FastAPI):
 
     async def close(self) -> None:
         """Closes what the app opened (the QAuth client, the database pool unless the caller passed its own)."""
+        self.snapshots.close()
         closer = getattr(self.qauth, "close", None)
         if closer is not None:
             await closer()
@@ -304,6 +309,11 @@ def create_app(
     # one set of failure counters, so a lockout reached through one door holds at the others
     app.guards = create_auth_guards(config, app.counters)
     app.step_up = create_step_up(db=db, config=config, guards=app.guards, qauth=app.qauth)
+    # the latest snapshot of a diagram, shared for a moment by the live viewers of its links
+    app.snapshots = create_snapshot_cache(db)
+    # every open event stream's close, so shutting the app down ends them: an open stream would otherwise keep the server
+    # from closing for ever
+    app.open_streams = set()
     # every signed-in call draws on one allowance per user
     app.user_limit = shared_user_limit(user_rate_limit, 60_000, "user")
     # the values the HTTP server is started with (see __main__): uvicorn's timeout_keep_alive is the socket timeout
@@ -349,9 +359,9 @@ def create_app(
     api.include_router(auth_router(config.auth_rate_limit), prefix="/auth")
     api.include_router(admin_router(), prefix="/admin")
     api.include_router(projects_router(), prefix="/projects")
-    diagrams = diagrams_router(config)
-    api.include_router(diagrams, prefix="/diagrams")
-    app.open_streams = diagrams.open_streams  # type: ignore[attr-defined]
+    api.include_router(diagrams_router(config), prefix="/diagrams")
+    api.include_router(share_management_router(config), prefix="/diagrams")
+    api.include_router(public_share_router(config), prefix="/s")
     api.include_router(members_router(), prefix="/diagrams")
     app.include_router(api)
 

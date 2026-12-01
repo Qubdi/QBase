@@ -18,13 +18,21 @@ def counted_link_sql(alias: str = "l") -> str:
     return f"({alias}.revoked_at is null and ({alias}.expires_at is null or {alias}.expires_at > now()))"
 
 
-def link_status(link: dict[str, Any], now: datetime | None = None) -> str:
-    """What to call a link, for a list. A revoked link is revoked even if it also expired."""
+def _field(link: Any, snake: str, camel: str) -> Any:
+    if isinstance(link, dict):
+        return link.get(camel, link.get(snake))
+    return getattr(link, snake, None)
+
+
+def link_status(link: Any, now: datetime | None = None) -> str:
+    """What to call a link, for a list (a row dict with camelCase keys, or an object with snake_case attributes). A revoked
+    link is revoked even if it also expired; the instant of expiry already counts as expired."""
     now = now or datetime.now(UTC)
-    if link.get("revokedAt"):
+    if _field(link, "revoked_at", "revokedAt"):
         return "revoked"
-    if link.get("expiresAt") and link["expiresAt"] <= now:
+    expires = _field(link, "expires_at", "expiresAt")
+    if expires and expires <= now:
         return "expired"
-    if link.get("access") == "off":
+    if _field(link, "access", "access") == "off":
         return "off"
     return "active"

@@ -5,13 +5,6 @@
 # path                                   phase
 tests/unit/test_shared_counters.py       2.2
 tests/unit/test_audit_export_filters.py         2.2
-tests/unit/test_live_viewers_db.py 2.2
-tests/unit/test_share_active_status.py 2.2
-tests/unit/test_share_unit.py::TestCheckLinkUsable::test_allows_an_open_link_for_anonymous_visitors 2.2
-tests/unit/test_share_unit.py::TestCheckLinkUsable::test_hides_missing_revoked_expired_and_disabled_links_as_not_found 2.2
-tests/unit/test_share_unit.py::TestCheckLinkUsable::test_treats_the_expiry_instant_itself_as_expired_and_the_future_as_valid 2.2
-tests/unit/test_share_unit.py::TestCheckLinkUsable::test_asks_anonymous_visitors_to_sign_in_when_required 2.2
-tests/unit/test_snapshot_cache.py 2.2
 tests/unit/test_sse_write.py 2.2
 tests/unit/test_drift_unit.py 2.2
 tests/unit/test_lint_cli_shape.py 2.2

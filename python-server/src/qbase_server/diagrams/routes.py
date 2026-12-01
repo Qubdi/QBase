@@ -261,9 +261,6 @@ def diagrams_router(config: Config) -> APIRouter:
     # how many lock streams each user has open here: one tab holds one, so a person with many tabs has many, but not
     # without limit (a script could otherwise open thousands, each with its own heartbeat and queries)
     streams_of: dict[str, int] = {}
-    # every open lock stream's close, so shutting the app down ends them
-    open_streams: set[Any] = set()
-    router.open_streams = open_streams  # type: ignore[attr-defined]
 
     async def list_for(
         db: Db,
@@ -692,7 +689,7 @@ def diagrams_router(config: Config) -> APIRouter:
             if state.closed:
                 return
             state.closed = True
-            open_streams.discard(close)
+            app.open_streams.discard(close)
             left = streams_of.get(user["id"], 1) - 1
             if left > 0:
                 streams_of[user["id"]] = left
@@ -702,7 +699,7 @@ def diagrams_router(config: Config) -> APIRouter:
                 fn()
             queue.put_nowait(None)
 
-        open_streams.add(close)
+        app.open_streams.add(close)
 
         def send(chunk: str) -> None:
             # a viewer that cannot keep up is cut off instead of buffering for ever

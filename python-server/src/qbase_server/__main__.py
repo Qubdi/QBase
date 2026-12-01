@@ -7,18 +7,24 @@ from __future__ import annotations
 
 import os
 import sys
+from typing import Any
 
 import uvicorn
 
 from qbase_server.config import ConfigError, load_config, startup_warnings
 from qbase_server.db.migrate import run_migrations_sync
+from qbase_server.events import start_event_bridge
 from qbase_server.lib.env_file import load_env_file
 from qbase_server.main import CONNECTION_TIMEOUT_MS, create_app
 from qbase_server.startup import announce_first_administrator
 
 
 class Server(uvicorn.Server):
+    stop_bridge: Any = None
+
     async def shutdown(self, sockets: list | None = None) -> None:  # type: ignore[type-arg]
+        if self.stop_bridge is not None:
+            await self.stop_bridge()
         # closing the server waits for the requests being answered: an open live stream would keep it open for ever, so the
         # streams are ended first
         for close in list(getattr(self.config.app, "open_streams", [])):
@@ -26,6 +32,12 @@ class Server(uvicorn.Server):
         await super().shutdown(sockets=sockets)
 
     async def startup(self, sockets: list | None = None) -> None:  # type: ignore[type-arg]
+        app: Any = self.config.app
+        # the replicas tell each other about publishes, link changes and lock requests through the database
+        self.stop_bridge = await start_event_bridge(
+            database_url=app.config.database_url,
+            notify=lambda channel, payload: app.db.execute("select pg_notify(:c, :p)", {"c": channel, "p": payload}),
+        )
         await super().startup(sockets=sockets)
         if not self.should_exit:
             print(f"QBase server listening on :{self.config.port}", flush=True)
