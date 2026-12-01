@@ -2,7 +2,7 @@
 // budgets.perf.test.ts). Everything is deterministic: the same size always
 // gives the same SQL, design and ids, so runs are comparable.
 //
-// The shape follows tools/e2e/perf.mjs (8 columns, about one link per table)
+// The shape follows e2e/perf.mjs (8 columns, about one link per table)
 // with a secondary index per table and a unique column, so the importers, the
 // writers and the lint rules all have something to do.
 import { DATABASE_TYPES } from '@/core/model/database';

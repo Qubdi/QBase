@@ -32,7 +32,7 @@ Facts checked on 2026-11-30: Docker 29.9.3 is available; the host has Python 3.1
 - Owner: _undecided_
 
 ### 13. QAuth integration style: proposed REST only
-- REST is what the converted Node server, `tools/fake-qauth`, the recorded fixtures (`qauth-rest.json`) and the live check against `qubdi/qauth:1.0.1` all cover. OIDC redirect mode would be a new feature and a second test matrix.
+- REST is what the converted Node server, `tests/fake_qauth`, the recorded fixtures (`qauth-rest.json`) and the live check against `qubdi/qauth:1.0.1` all cover. OIDC redirect mode would be a new feature and a second test matrix.
 - Revisit after the rewrite ships.
 - Owner: _undecided_
 
@@ -40,9 +40,9 @@ Facts checked on 2026-11-30: Docker 29.9.3 is available; the host has Python 3.1
 
 | # | Question | Answer |
 |---|---|---|
-| 5 | Repository layout | New folder `python-server/` in the same repo, branch `python-version` (user, 2026-11-30). The spec manifest and fixtures already live there. |
+| 5 | Repository layout | New folder `python-server/` in the same repo, branch `python-version` (user, 2026-11-30). The spec manifest and fixtures already live there. **Superseded 2026-12-02 (user):** the layout follows QAuth's: the service is `src/qbase/` (with the editor's shared logic as `qbase.shared`), its tests are `tests/`, the image build is `server/`, the editor is `web/`; the Node server was removed from this branch (git tag `node-reference`). |
 | 9 | Scope | Backend only; the editor (now in `web/src/`) stays TypeScript (plan assumption, not contradicted). |
-| 11 | Docker available | Yes, 29.9.3. Throwaway PostgreSQL works through `bash test.sh server`. The SQL Server container is not yet tried. |
+| 11 | Docker available | Yes, 29.9.3. Throwaway PostgreSQL works through `bash scripts/test.sh server`. The SQL Server container is not yet tried. |
 | 12 | QAuth only, RBAC stays | Decided 2026-11-29. Done in Node: `5777b60`. |
 | 16 | Dead local UI in the editor | Leave for now, remove in a later change (plan decision). |
 
@@ -55,11 +55,11 @@ Facts checked on 2026-11-30: Docker 29.9.3 is available; the host has Python 3.1
 | 8 | Reviewer of security modules | Owner to name one for auth, crypto box, net guard, readonly guard. Not decidable by the agent. |
 | 10 | Node behaviour that looks like a bug | Pin as is during the port (the spec tests describe it); list each in a `known-quirks` note and fix after parity. Known so far: non-admins get 404 (not 403) on `/admin/*`. |
 | 14 | Existing local accounts | Link by verified email at first QAuth sign-in (the merged rule), keep the local columns one more release, then drop them in an Alembic migration. A person whose email QAuth has not verified cannot link and is refused. |
-| 15 | QAuth version pinned, who keeps the fake in step | Pin 1.0.1. Whoever bumps `QAUTH_VERSION` in `tools/qauth-integration/run.sh` re-runs the live check and updates `tools/fake-qauth` and `qauth-rest.json` in the same change. |
+| 15 | QAuth version pinned, who keeps the fake in step | Pin 1.0.1. Whoever bumps `QAUTH_VERSION` in `scripts/qauth-integration/run.sh` re-runs the live check and updates `tests/fake_qauth` and `qauth-rest.json` in the same change. |
 
 ## Owner approvals still outstanding (from the manifest)
 
-- The 14 files classified `removed` (local sign-in); reasons are in `python-server/tests/_spec/manifest.csv`.
+- The 14 files classified `removed` (local sign-in); reasons are in `tests/_spec/manifest.csv`.
 - The four `node-specific` candidates: `db-client`, `close-in-flight`, `server-wiring`, `shutdown`. Each needs a Python equivalent or an approved exclusion.
 - The `hash-async` event-loop case.
 - The 17 SQL Server cases count as spec only after they have run green against the container.

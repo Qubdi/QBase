@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { buildVectors, VECTOR_DIR } from './vectors-corpus';
 import type { VectorFile } from './vectors-corpus';
 
-// The golden vectors of the Python port (python-server/tests/_spec/vectors). Regenerated here and compared with the
+// The golden vectors of the Python port (tests/_spec/vectors). Regenerated here and compared with the
 // files on disk: the TypeScript cannot drift from them, and a stale file fails. To rewrite them after a change to
 // shared/ on purpose:  WRITE_VECTORS=1 npx vitest run shared/__tests__/vectors.test.ts
 const vectors = buildVectors();

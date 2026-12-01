@@ -6,12 +6,12 @@
 
 ```bash
 # in the QBase image (nothing to install; mount the folder that holds the diagram):
-docker run --rm -v "$PWD":/work qubdi/qbase python -m qbase_server.cli.lint /work/diagram.json --fail-on error
+docker run --rm -v "$PWD":/work qubdi/qbase python -m qbase.cli.lint /work/diagram.json --fail-on error
 # options: --config lint.json  --format json  --fail-on error|warning|info|never  --database-type <type>
 ```
 
 From a checkout, with the Python dependencies installed (see [Development](DEVELOPMENT.md)), the same command is
-`PYTHONPATH=python-server/src:. python -m qbase_server.cli.lint path/to/diagram.json --fail-on error`.
+`PYTHONPATH=src:. python -m qbase.cli.lint path/to/diagram.json --fail-on error`.
 
 Exit code `0` means nothing at or above `--fail-on`, `1` means findings, `2` means bad input.
 The same engine is available as `POST /lint` and `GET /diagrams/:id/lint`; `GET /lint/rules` lists the rules and their defaults.

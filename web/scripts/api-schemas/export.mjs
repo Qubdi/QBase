@@ -1,10 +1,10 @@
 // Exports the editor's response schemas (src/lib/qubdi/api-schemas.ts, zod 4) to JSON Schema (draft 2020-12),
-// for the black-box contract test python-server/tests/blackbox/test_client_contract.py, which cannot run zod.
+// for the black-box contract test tests/blackbox/test_client_contract.py, which cannot run zod.
 //
 // Re-run after any change to api-schemas.ts, from web/, and commit the output:
 //   cd web && node scripts/api-schemas/export.mjs        (Node 24 runs the TypeScript it imports as it is)
 //
-// Output: python-server/tests/_spec/fixtures/api-schemas.json (sorted keys, stable: the same input gives the same bytes).
+// Output: tests/_spec/fixtures/api-schemas.json (sorted keys, stable: the same input gives the same bytes).
 // The schemas have no transforms or refinements, so nothing is lost: loose objects stay open (additionalProperties
 // allowed), optional fields are left out of `required`, nullable ones are anyOf [type, null], unions are anyOf.
 // `throws` below makes this script fail loudly if a schema ever gets something JSON Schema cannot express.
@@ -60,7 +60,7 @@ for (const name of Object.keys(used).sort()) {
     });
 }
 const file = new URL(
-    '../../../python-server/tests/_spec/fixtures/api-schemas.json',
+    '../../../tests/_spec/fixtures/api-schemas.json',
     import.meta.url
 );
 writeFileSync(file, JSON.stringify(out, null, 2) + '\n');

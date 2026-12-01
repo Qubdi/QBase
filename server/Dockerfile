@@ -1,4 +1,4 @@
-# The QBase image: the API serves the built editor itself (see python-server/src/qbase_server/web.py), so there is one
+# The QBase image: the API serves the built editor itself (see src/qbase/web.py), so there is one
 # container, one port and no CORS to set up.
 # Build from the repo root: docker build -f server/Dockerfile -t qubdi/qbase .
 # (the ignore rules for this build are in Dockerfile.dockerignore beside this file)
@@ -24,15 +24,15 @@ RUN node scripts/precompress-web.mjs dist
 FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS deps
 RUN pip install --no-cache-dir uv
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
-WORKDIR /app/python-server
-COPY python-server/pyproject.toml python-server/uv.lock ./
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
 # package = false: only the dependencies are installed, the code runs from src/
 RUN uv sync --frozen --no-dev --no-install-project
 
 # --- the image ---
 FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
 ENV PATH=/opt/venv/bin:$PATH \
-    PYTHONPATH=/app/python-server/src:/app \
+    PYTHONPATH=/app/src \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     # the image is reached through the container network, so it listens on every interface
@@ -51,11 +51,10 @@ RUN apt-get update \
     && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18=18.7.2.1-1 libgssapi-krb5-2 \
     && apt-get purge -y --auto-remove curl gpg \
     && rm -rf /var/lib/apt/lists/* /tmp/microsoft.asc /etc/apt/sources.list.d/mssql-release.list
-WORKDIR /app/python-server
+WORKDIR /app
 COPY --from=deps /opt/venv /opt/venv
-COPY python-server/src ./src
-# the Python port of shared/ (lint, drift, reconcile, schema descriptions): on PYTHONPATH as /app/qbase_shared
-COPY qbase_shared /app/qbase_shared
+# the code, with the Python port of the editor's shared logic (lint, drift, reconcile) in qbase/shared
+COPY src ./src
 COPY --from=web /usr/src/app/dist /app/web
 # the licence and notice go with every copy of the image (Apache 2.0, section 4)
 COPY LICENSE NOTICE /app/
@@ -67,4 +66,4 @@ EXPOSE 3001
 # the server answers /health once it is listening; a hung process shows as unhealthy
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD ["python", "-c", "import os,sys,urllib.request as u\ntry:\n u.urlopen('http://127.0.0.1:'+os.environ.get('PORT','3001')+'/health',timeout=4)\nexcept Exception:\n sys.exit(1)"]
-CMD ["python", "-m", "qbase_server"]
+CMD ["python", "-m", "qbase"]

@@ -1,4 +1,4 @@
-// Golden vectors for the Python port of shared/ (see rewrite plan 06 and python-server/tests/_spec/vectors/README.md).
+// Golden vectors for the Python port of shared/ (see rewrite plan 06 and tests/_spec/vectors/README.md).
 //
 // A vector is one call: the function, its positional arguments and what it returned, all as JSON. The inputs are
 // built here from a seeded random generator plus hand-picked edge cases, so the file is the same on every run; the
@@ -49,7 +49,7 @@ export interface VectorCase {
     output: unknown;
 }
 export interface VectorFile {
-    /** the TypeScript module the function lives in, e.g. "lint" (Python: qbase_shared.lint) */
+    /** the TypeScript module the function lives in, e.g. "lint" (Python: qbase.shared.lint) */
     module: string;
     /** the exported TypeScript name, e.g. "toSnakeCase" (Python: to_snake_case) */
     function: string;
@@ -389,10 +389,7 @@ function genDiagram(
 const REPO = resolve(process.cwd(), '..');
 const FIXTURE = JSON.parse(
     readFileSync(
-        resolve(
-            REPO,
-            'python-server/tests/_spec/fixtures/postgres-diagram.json'
-        ),
+        resolve(REPO, 'tests/_spec/fixtures/postgres-diagram.json'),
         'utf8'
     )
 ) as { content: DiagramLike & { databaseType?: string } };
@@ -1264,4 +1261,4 @@ export function buildVectors(): Record<string, VectorFile> {
     return Object.fromEntries(files);
 }
 
-export const VECTOR_DIR = `${resolve(REPO, 'python-server/tests/_spec/vectors')}/`;
+export const VECTOR_DIR = `${resolve(REPO, 'tests/_spec/vectors')}/`;

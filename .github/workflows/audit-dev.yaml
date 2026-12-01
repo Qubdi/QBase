@@ -37,4 +37,4 @@ jobs:
 
       # the Python server's locked dependencies, the dev and test tools included
       - name: Audit server dependencies, dev included
-        run: AUDIT_ALL_GROUPS=1 bash python-server/audit.sh
+        run: AUDIT_ALL_GROUPS=1 bash scripts/audit.sh

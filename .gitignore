@@ -131,6 +131,10 @@ scripts/load/results/
 # a generated comparison page, not one of the audit files
 audit/audit-ui-differences.html
 
-# Python bytecode
+# Python: bytecode, the virtual environment and the tools' caches
 __pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 *.pyc

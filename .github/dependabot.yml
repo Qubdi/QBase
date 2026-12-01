@@ -17,7 +17,7 @@ updates:
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: uv
-    directory: /python-server
+    directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 0

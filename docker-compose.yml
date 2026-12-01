@@ -82,7 +82,7 @@ services:
       INTROSPECT_ALLOW_PRIVILEGED: ${INTROSPECT_ALLOW_PRIVILEGED:-}
       WEBHOOK_ALLOW_HOSTS: ${WEBHOOK_ALLOW_HOSTS:-}
       PORT: "3001"
-      # the rest of the server's settings (see python-server/.env.example); the
+      # the rest of the server's settings (see server/.env.example); the
       # defaults here are the server's own
       SESSION_DAYS: ${SESSION_DAYS:-30}
       SESSION_IDLE_DAYS: ${SESSION_IDLE_DAYS:-14}

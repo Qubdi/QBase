@@ -27,7 +27,7 @@
     --accent-foreground: 173 80% 20%;
 
     /* brand and state: the old editor's measured values, each one darkened by the
-       smallest step that reaches WCAG AA text contrast (axe: tools/e2e/a11y.mjs) */
+       smallest step that reaches WCAG AA text contrast (axe: e2e/a11y.mjs) */
     --primary: 173 82% 27%;
     --primary-foreground: 0 0% 100%;
     --destructive: 0 84% 48%;

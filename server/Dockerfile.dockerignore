@@ -56,4 +56,4 @@ qbase-*.dump
 **/.mypy_cache/
 **/.ruff_cache/
 **/.venv/
-python-server/tests/
+tests/

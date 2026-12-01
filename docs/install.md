@@ -150,7 +150,7 @@ The Docker setup cannot ask PostgreSQL for SSL, because Compose builds the conne
 
 ## Option C: from source, for development
 
-1. **Check the tools:** Node 24 for the editor (`node -v`; `nvm use` reads `web/.nvmrc`), and for the server Python 3.14 with [uv](https://docs.astral.sh/uv/) (`uv sync` installs what `python-server/uv.lock` pins).
+1. **Check the tools:** Node 24 for the editor (`node -v`; `nvm use` reads `web/.nvmrc`), and for the server Python 3.14 with [uv](https://docs.astral.sh/uv/) (`uv sync` installs what `uv.lock` pins).
 
 2. **Get a database.** Either start the bundled one:
 
@@ -163,27 +163,23 @@ The Docker setup cannot ask PostgreSQL for SSL, because Compose builds the conne
 
    or use your own, created as in step 1 of Option B.
 
-3. **Start the server.**
+3. **Start the server.** From the repository root:
 
    ```bash
-   cd python-server
-   uv sync                           # the dependencies, from uv.lock
-   cp .env.example .env
+   uv sync                           # once: the dependencies, from uv.lock (Python 3.14)
    ```
 
-   Edit `python-server/.env`:
+   Add these to the `.env` in the repository root (the server reads the `.env` of the directory it starts in; a variable set in your shell wins over the file; `server/.env.example` lists every setting):
 
    - `DATABASE_URL`: for the bundled database `postgres://qbase:<POSTGRES_PASSWORD>@localhost:5433/qbase`; for yours, its own address. Write special characters in the password as `%`-escapes, and add `?sslmode=require` if it needs SSL.
-   - `CONNECTION_KEY`: a secret of at least 32 characters, e.g. `openssl rand -hex 24` (needed to save database connections).
+   - `CONNECTION_KEY`: a secret of at least 32 characters, e.g. `openssl rand -hex 24` (needed to save database connections; already in `.env` from step 2).
    - `QAUTH_URL` and `QAUTH_CLIENT_ID`: where QAuth is and the id it gave QBase; `SECRETS_KEY`: another secret of at least 32 characters.
-   - leave `CORS_ORIGIN=http://localhost:5173`: that is where the editor runs in the next step.
+   - `CORS_ORIGIN=http://localhost:5173`: that is where the editor runs in the next step.
 
    ```bash
-   PYTHONPATH=src:.. uv run python -m qbase_server
+   PYTHONPATH=src uv run python -m qbase
    curl http://localhost:3001/health # {"ok":true}
    ```
-
-   The server reads `python-server/.env` itself; a variable set in your shell wins over the file.
 
 4. **Start the editor**, in a second terminal:
 
@@ -195,4 +191,4 @@ The Docker setup cannot ask PostgreSQL for SSL, because Compose builds the conne
 
    `.env` from step 2 already has `VITE_QUBDI_BACKEND_URL=http://localhost:3001`. Without that setting the editor runs in local-only mode: it shows no account screens, the diagrams stay in your browser, and accounts, projects, share links and live-database import are not available (schema lint works either way).
 
-5. **Open <http://localhost:5173>** and sign in through QAuth (`QAUTH_URL` and `QAUTH_CLIENT_ID` in `python-server/.env`): the first person to sign in becomes the administrator.
+5. **Open <http://localhost:5173>** and sign in through QAuth (`QAUTH_URL` and `QAUTH_CLIENT_ID` in `.env`): the first person to sign in becomes the administrator.

@@ -50,8 +50,8 @@ cd web
 npm run lint && npx vitest run       # editor: lint and tests
 npm run build                        # editor: lint, type check and bundle
 cd ..
-bash python-server/lint.sh                      # server: ruff and mypy (Docker)
-bash python-server/run-tests.sh tests         # server: unit, migrations and black-box tests (Docker; starts its own PostgreSQL)
+bash scripts/lint.sh                      # server: ruff and mypy (Docker)
+bash scripts/run-tests.sh tests         # server: unit, migrations and black-box tests (Docker; starts its own PostgreSQL)
 ```
 
 The server tests run in a Docker image with a throwaway PostgreSQL that the script starts itself. To use a database of your own, set `TEST_PG_PORT`, `TEST_PG_USER` and `TEST_PG_PASSWORD` (default `localhost:5433`, `qbase`/`qbase`).

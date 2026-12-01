@@ -72,8 +72,8 @@ jobs:
         run: |
           tag="${GITHUB_REF_NAME#v}"
           editor="$(node -p "require('./web/package.json').version")"
-          server="$(python3 -c "import tomllib;print(tomllib.load(open('python-server/pyproject.toml','rb'))['project']['version'])")"
-          for pair in "web/package.json:$editor" "python-server/pyproject.toml:$server"; do
+          server="$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")"
+          for pair in "web/package.json:$editor" "pyproject.toml:$server"; do
             if [ "${pair#*:}" != "$tag" ]; then
               echo "::error::tag $GITHUB_REF_NAME does not match ${pair%%:*} version ${pair#*:}"
               exit 1
@@ -93,10 +93,10 @@ jobs:
         working-directory: web
 
       - name: Lint and typecheck server
-        run: bash python-server/lint.sh
+        run: bash scripts/lint.sh
 
       - name: Test server
-        run: bash python-server/run-tests.sh tests -q
+        run: bash scripts/run-tests.sh tests -q
         env:
           TEST_PG_PORT: "5433"
           TEST_PG_USER: qbase
@@ -108,7 +108,7 @@ jobs:
         working-directory: web
 
       - name: Audit server dependencies
-        run: bash python-server/audit.sh
+        run: bash scripts/audit.sh
 
       - name: Scan for committed secrets
         run: >-

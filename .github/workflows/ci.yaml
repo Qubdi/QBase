@@ -100,10 +100,10 @@ jobs:
 
       # Python 3.14 and uv come from the test image, built by these scripts
       - name: Lint and typecheck
-        run: bash python-server/lint.sh
+        run: bash scripts/lint.sh
 
       - name: Run tests (unit, migrations and the black-box suite against the server)
-        run: bash python-server/run-tests.sh tests -q
+        run: bash scripts/run-tests.sh tests -q
         env:
           TEST_PG_PORT: "5433"
           TEST_PG_USER: qbase
@@ -136,7 +136,7 @@ jobs:
           --health-interval 3s
           --health-timeout 3s
           --health-retries 20
-      # the same pinned image as docker-compose.mssql.yml, on the port the tests use
+      # the same pinned image as deploy/docker-compose.mssql.yml, on the port the tests use
       mssql:
         image: mcr.microsoft.com/mssql/server:2025-latest@sha256:742481d1b1186cccc81220a1eaacef244ca8d0f7d19c8e5c70df8ae541ffbab2
         env:
@@ -162,7 +162,7 @@ jobs:
           node-version: 24.x
 
       - name: Run the SQL Server introspection tests
-        run: bash python-server/run-tests.sh tests/unit/test_introspect_sqlserver.py tests/unit/test_introspect_mssql_required.py -q
+        run: bash scripts/run-tests.sh tests/unit/test_introspect_sqlserver.py tests/unit/test_introspect_mssql_required.py -q
 
   audit:
     name: Dependency audit and secret scan
@@ -188,7 +188,7 @@ jobs:
         working-directory: web
 
       - name: Audit server dependencies
-        run: bash python-server/audit.sh
+        run: bash scripts/audit.sh
 
       - name: Scan for committed secrets
         run: >-

@@ -112,7 +112,7 @@ set_env() {
 
 # The dummy secrets .env.example ships, so that QBase starts straight away. They are
 # public: the server warns while it runs on one, and a test keeps these in step with
-# .env.example and python-server/src/qbase_server/config.py.
+# .env.example and src/qbase/config.py.
 DUMMY_POSTGRES_PASSWORD=dummy-db-password-change-me
 DUMMY_CONNECTION_KEY=dummy-connection-key-change-me-0123456789
 
