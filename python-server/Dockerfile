@@ -1,0 +1,52 @@
+# The Python server image: the API serves the built editor itself (see src/qbase_server/web.py), so there is one
+# container, one port and no CORS to set up. Same shape as the Node image in ../Dockerfile.
+# Build from the repo root: docker build -f python-server/Dockerfile -t qubdi/qbase .
+# (the ignore rules for this build are in Dockerfile.dockerignore beside this file; the root .dockerignore is not used)
+
+# --- the editor ---
+# Identical to the Node image: plain JavaScript, built once on the build machine and copied into each platform's image.
+FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:44fce696f38ba8c987c4db89954051000bbd05ffd8d8659ba15ed4a8602e937f AS web
+WORKDIR /usr/src/app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npx tsc -p tsconfig.image.json && npx vite build
+RUN node server/scripts/third-party-licenses.mjs . > dist/THIRD-PARTY-LICENSES.txt
+RUN node server/scripts/precompress-web.mjs dist
+
+# --- the Python packages ---
+# Installed from uv.lock into a virtual environment that is copied as it is: the final image has no uv, pip or compiler.
+FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS deps
+RUN pip install --no-cache-dir uv
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
+WORKDIR /app/python-server
+COPY python-server/pyproject.toml python-server/uv.lock ./
+# package = false: only the dependencies are installed, the code runs from src/
+RUN uv sync --frozen --no-dev --no-install-project
+
+# --- the image ---
+FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+ENV PATH=/opt/venv/bin:$PATH \
+    PYTHONPATH=/app/python-server/src:/app \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    # the image is reached through the container network, so it listens on every interface
+    HOST=0.0.0.0 \
+    # the built editor the server serves; with it set, the API is under /api
+    WEB_DIR=/app/web
+WORKDIR /app/python-server
+COPY --from=deps /opt/venv /opt/venv
+COPY python-server/src ./src
+# the logic shared with the editor tests (qbase_shared, step 3.1) goes here when it exists
+COPY --from=web /usr/src/app/dist /app/web
+# the licence and notice go with every copy of the image (Apache 2.0, section 4)
+COPY LICENSE NOTICE /app/
+LABEL org.opencontainers.image.licenses="Apache-2.0"
+# nothing here writes to disk: run as an unprivileged user
+RUN useradd --no-create-home --shell /usr/sbin/nologin --uid 10001 qbase
+USER qbase
+EXPOSE 3001
+# the server answers /health once it is listening; a hung process shows as unhealthy
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD ["python", "-c", "import os,sys,urllib.request as u\ntry:\n u.urlopen('http://127.0.0.1:'+os.environ.get('PORT','3001')+'/health',timeout=4)\nexcept Exception:\n sys.exit(1)"]
+CMD ["python", "-m", "qbase_server"]
