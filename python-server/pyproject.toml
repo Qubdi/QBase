@@ -12,6 +12,7 @@ dependencies = [
     "psycopg[binary,pool]>=3.2",
     "httpx>=0.28",
     "cryptography>=44",
+    "pyodbc>=5.2",
 ]
 
 [dependency-groups]
@@ -58,3 +59,8 @@ strict = true
 mypy_path = "src:.."
 packages = ["qbase_server", "qbase_shared"]
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# pyodbc ships a stub (pyodbc.pyi) but no py.typed marker, so mypy does not read it
+module = "pyodbc"
+ignore_missing_imports = true

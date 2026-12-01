@@ -20,7 +20,7 @@ from qbase_server.introspect.filter import filter_metadata, safe_message
 from qbase_server.introspect.net_guard import ForbiddenTargetError, resolve_allowed_target
 from qbase_server.introspect.postgres import connect_postgres
 from qbase_server.introspect.readonly_guard import UnsafeSqlError
-from qbase_server.introspect.sqlserver import PrivilegedLoginError, connect_sqlserver
+from qbase_server.introspect.sqlserver import PrivilegedLoginError, connect_sql_server
 from qbase_server.introspect.types import DEFAULT_PORTS, Introspector, IntrospectorFactory
 from qbase_server.lib.limits import MAX_UNPAGED_ROWS
 from qbase_server.lib.pg_errors import is_unique_violation
@@ -35,7 +35,7 @@ def create_introspector_factory(config: Config) -> IntrospectorFactory:
     async def factory(params: Mapping[str, Any], target: Mapping[str, Any]) -> Introspector:
         if params["dialect"] == "postgresql":
             return await connect_postgres(params, target)
-        return await connect_sqlserver(params, target, config.introspect_allow_privileged)  # type: ignore[no-any-return]
+        return await connect_sql_server(params, target, config.introspect_allow_privileged)
 
     return factory
 

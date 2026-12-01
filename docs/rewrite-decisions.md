@@ -12,7 +12,10 @@ Facts checked on 2026-11-30: Docker 29.9.3 is available; the host has Python 3.1
 - Check at step 1: wheels exist for `psycopg`, `pyodbc`, `cryptography` and `httpx` on 3.13 (all have them as of now; confirm with the first `uv sync`).
 - Owner: _undecided_
 
-### 2. SQL Server driver: proposed `pyodbc` with Microsoft's ODBC driver 18
+### 2. SQL Server driver: `pyodbc` with Microsoft's ODBC driver 18. DECIDED by the owner, 2026-12-01
+- Done: `introspect/sqlserver.py`; the 17 `introspect-sqlserver` cases run green against SQL Server 2025, with the 37 unit, 2 redirect and 5 connection-lost cases. The image carries `msodbcsql18` (version pinned, key fingerprint checked) and `libgssapi-krb5-2`.
+- The driver opens its own socket, so the wire goes through the one-shot loopback relay PostgreSQL uses. The relay dials only the vetted address, counts bytes, and reads the login answer while it is in the clear to refuse a routing redirect. **Known weaker point:** with TLS the login answer is encrypted and cannot be read, so a redirect is noticed only after the driver has followed it (the connection is then refused, but the other address may have been dialled). Node's tedious connector never dialled it. Keep egress filtered if that matters.
+(proposal text kept below)
 - The Node server only uses SQL Server for introspection (`introspect/sqlserver.ts`), read only, with `encrypt` and `trustServerCertificate` options. ODBC Driver 18 covers both and is Microsoft's supported path. `pymssql` (FreeTDS) avoids installing a Microsoft package but handles TLS options less completely.
 - Cost: the image needs the Microsoft apt repository and its licence acceptance (`ACCEPT_EULA=Y`); `pyodbc` is blocking, so calls run in a thread pool.
 - Decide by evidence: the 17 `introspect-sqlserver` cases are skipped on Node (no container here). Run them against a SQL Server container first, port them (batch with `needs: mssql`), and keep the driver that passes them. Fall back to `pymssql` only if the ODBC package cannot be accepted.
@@ -69,7 +72,7 @@ Made without asking; change any of them by editing this list and the code it nam
 | --- | --- | --- |
 | Python version | 3.14 (owner) | `requires-python = ">=3.14,<3.15"`, image `qbase-pytest:3.14` |
 | Project tooling | `uv`, `package = false`; ruff (E501 off, the formatter wraps code), mypy strict | the code runs from `src/`, nothing is installed |
-| Database driver and layer | psycopg 3 under SQLAlchemy 2.x async (`db/client.py`); the SQL Server driver is still open (introspection phase) | one engine for the app, a sync one for migrations |
+| Database driver and layer | psycopg 3 under SQLAlchemy 2.x async (`db/client.py`); `pyodbc` over ODBC Driver 18 for SQL Server (`introspect/sqlserver.py`), calls run in worker threads | one engine for the app, a sync one for migrations |
 | Config | hand-written parsing in `config.py`, not pydantic-settings | the Node error messages (and the 40 config cases) stay exact |
 | Config object | frozen dataclass that also reads like a mapping (`{**config}`), snake_case fields | tests build changed copies |
 | App construction | `create_app(config, db=None, *, log_stream, qauth, user_rate_limit)` is synchronous and returns a FastAPI app with `await app.close()` | the white-box tests' earlier "async create_app" guess was dropped (`request-timeout` test adjusted) |

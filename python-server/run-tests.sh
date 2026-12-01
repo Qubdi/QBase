@@ -42,7 +42,7 @@ docker run --rm --network host --user "$(id -u):$(id -g)" \
     -e HOME=/tmp/home -e UV_CACHE_DIR=/tmp/home/.cache/uv \
     -e UV_PROJECT_ENVIRONMENT=/tmp/home/venv \
     -e NODE=/opt/node/bin/node -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/work/python-server/src:/work \
-    -e TEST_PG_PORT -e TEST_PG_USER -e TEST_PG_PASSWORD -e TEST_PG_HOST -e QBASE_URL -e QBASE_START_CMD -e QBASE_START_CWD \
+    -e MSSQL_SA_PASSWORD -e MSSQL_PORT -e REQUIRE_MSSQL -e TEST_PG_PORT -e TEST_PG_USER -e TEST_PG_PASSWORD -e TEST_PG_HOST -e QBASE_URL -e QBASE_START_CMD -e QBASE_START_CWD \
     -v "$ROOT:/work" -v "$NODE_HOME:/opt/node:ro" -v "$CACHE:/tmp/home" \
     -w /work/python-server "$IMAGE" \
     sh -c 'uv sync --quiet --group test && uv run --quiet pytest "$@"' sh "$@"

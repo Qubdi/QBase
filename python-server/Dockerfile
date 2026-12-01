@@ -34,6 +34,18 @@ ENV PATH=/opt/venv/bin:$PATH \
     HOST=0.0.0.0 \
     # the built editor the server serves; with it set, the API is under /api
     WEB_DIR=/app/web
+# Microsoft ODBC Driver 18 for SQL Server: pyodbc reads SQL Server catalogs through it (the key's fingerprint is checked,
+# the package version is pinned; the build tools are removed again). Needed at run time, not only at build time.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl gpg \
+    && curl -fsSL https://packages.microsoft.com/keys/microsoft-2025.asc -o /tmp/microsoft.asc \
+    && gpg --show-keys --with-colons /tmp/microsoft.asc | grep -q 'fpr:::::::::AA86F75E427A19DD33346403EE4D7792F748182B:' \
+    && gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg /tmp/microsoft.asc \
+    && echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/debian/13/prod trixie main" > /etc/apt/sources.list.d/mssql-release.list \
+    && apt-get update \
+    && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18=18.7.2.1-1 libgssapi-krb5-2 \
+    && apt-get purge -y --auto-remove curl gpg \
+    && rm -rf /var/lib/apt/lists/* /tmp/microsoft.asc /etc/apt/sources.list.d/mssql-release.list
 WORKDIR /app/python-server
 COPY --from=deps /opt/venv /opt/venv
 COPY python-server/src ./src

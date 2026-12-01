@@ -419,19 +419,42 @@ def postgres_ssl(*, ssl: bool, trust_server_certificate: bool, host: str) -> dic
     return {**({} if is_ip else {"server_name": host}), "verify": not trust_server_certificate}
 
 
-class _Relay:
-    """One-shot loopback relay between libpq and the vetted address. libpq opens its own socket, so this is where the bytes
-    the server sends are counted and cut off; TLS (if any) runs end to end through it."""
+class RelayRefusedError(Exception):
+    """What a relay's `inspect` hook raises to cut the connection off (the message is what the caller is told)."""
 
-    def __init__(self, address: str, port: int, limit: int) -> None:
+
+Dial = Callable[[], Awaitable[tuple[asyncio.StreamReader, asyncio.StreamWriter]]]
+
+
+class _Relay:
+    """One-shot loopback relay between a driver and the vetted address. The driver opens its own socket, so this is where
+    the bytes the server sends are counted and cut off; TLS (if any) runs end to end through it. `dial` opens the upstream
+    connection (default: the vetted address and port), `inspect` sees every chunk the server sends before the driver does
+    and may raise RelayRefusedError to close both sides."""
+
+    def __init__(
+        self,
+        address: str,
+        port: int,
+        limit: int,
+        *,
+        dial: Dial | None = None,
+        inspect: Callable[[bytes], None] | None = None,
+    ) -> None:
         self._address = address
         self._port = port
         self._limit = limit
+        self._dial = dial
+        self._inspect = inspect
+        self.finished = asyncio.Event()
         self.error: Exception | None = None
         self.local_port = 0
         self._server: asyncio.Server | None = None
         self._tasks: set[asyncio.Task[None]] = set()
         self._writers: list[asyncio.StreamWriter] = []
+
+    async def _open(self) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        return await asyncio.open_connection(self._address, self._port)
 
     async def start(self) -> None:
         self._server = await asyncio.start_server(self._on_client, "127.0.0.1", 0)
@@ -444,7 +467,7 @@ class _Relay:
         self._writers.append(writer)
         try:
             async with asyncio.timeout(10):
-                up_reader, up_writer = await asyncio.open_connection(self._address, self._port)
+                up_reader, up_writer = await (self._dial or self._open)()
         except (OSError, TimeoutError) as err:
             self.error = err if isinstance(err, OSError) else ConnectionError("connection timed out")
             writer.close()
@@ -452,20 +475,27 @@ class _Relay:
         self._writers.append(up_writer)
         limited = limit_received_bytes(up_reader, up_writer, self._limit)
 
+        async def read_server(n: int) -> bytes:
+            chunk = await limited.read(n)
+            if self._inspect is not None and chunk:
+                self._inspect(chunk)
+            return chunk
+
         async def pump(read: Callable[[int], Awaitable[bytes]], out: asyncio.StreamWriter) -> None:
             try:
                 while chunk := await read(65536):
                     out.write(chunk)
                     await out.drain()
-            except ResponseTooLargeError as err:
+            except (ResponseTooLargeError, RelayRefusedError) as err:
                 self.error = err
             except OSError, asyncio.IncompleteReadError:
                 pass
             finally:
                 for w in (writer, up_writer):
                     w.close()
+                self.finished.set()
 
-        for coro in (pump(reader.read, up_writer), pump(limited.read, writer)):
+        for coro in (pump(reader.read, up_writer), pump(read_server, writer)):
             task = asyncio.ensure_future(coro)
             self._tasks.add(task)
             task.add_done_callback(self._tasks.discard)
@@ -529,6 +559,7 @@ __all__ = [
     "POSTGRES_QUERIES",
     "PgClient",
     "PostgresIntrospector",
+    "RelayRefusedError",
     "connect_postgres",
     "postgres_ssl",
     "with_read_only_transaction",

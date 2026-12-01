@@ -1,6 +1,5 @@
 """Port of server/test/introspect-sqlserver.test.ts (17 cases). White-box and needing a real SQL Server:
-qbase_server.introspect.sqlserver (module not built yet). NOT RUN HERE: no SQL Server is available in this
-environment, so these cases have never run against anything; they are checked only by reading them against Node's.
+qbase_server.introspect.sqlserver. They skip when no SQL Server answers (see below).
 
 Environment, as in Node (docker-compose.mssql.yml): MSSQL_SA_PASSWORD (without it the cases skip), MSSQL_PORT
 (default 14333), host 127.0.0.1, user sa, database qubdi_sample. REQUIRE_MSSQL=1, or CI with the password set, turns
@@ -14,7 +13,7 @@ Contract chosen for the Python module:
       with the snake_case keys of the Node test (character_maximum_length is a string, precision a dict)  (coroutine)
   introspector.sent_statements: list[str] - the text of every statement it has run (the Node test wrapped the pool)
   introspector.close()                                                                                   (coroutine)
-  open_admin(params: dict) -> raw connection with `await batch(text)` and `await close()`, for test setup only
+  open_admin (tests/mssql_admin.py, not the server): raw connection with `await batch(text)` and `await close()`
   readonly_guard.assert_read_only_sql(text) raises UnsafeSqlError for a write
   PrivilegedLoginError is raised for a sysadmin login unless allow_privileged is true.
 Each case imports the module first, so a missing module fails (an expected xfail) and is never taken for a skip.
@@ -30,6 +29,7 @@ import socket
 import pytest
 
 from helpers import impl
+from mssql_admin import open_admin
 
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("MSSQL_PORT", "14333"))
@@ -130,13 +130,13 @@ def world():
     w.loop, w.m = loop, sqlserver
 
     async def setup():
-        master = await sqlserver.open_admin(params("master"))
+        master = await open_admin(params("master"))
         await master.batch(
             f"IF DB_ID('{DB}') IS NOT NULL BEGIN ALTER DATABASE {DB} SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE {DB}; END"
         )
         await master.batch(f"CREATE DATABASE {DB}")
         await master.close()
-        admin = await sqlserver.open_admin(params())
+        admin = await open_admin(params())
         for statement in DDL:
             await admin.batch(statement)
         await admin.close()
@@ -290,7 +290,7 @@ def test_sent_only_read_only_statements(world):
 
 def test_leaves_the_database_untouched(world):
     async def count() -> int:
-        admin = await world.m.open_admin(params())
+        admin = await open_admin(params())
         try:
             rows = await admin.batch("SELECT COUNT(*) AS n FROM sys.objects WHERE is_ms_shipped = 0")
             return rows[0]["n"]
