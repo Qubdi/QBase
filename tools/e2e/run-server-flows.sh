@@ -105,13 +105,10 @@ docker run -d --name "$APP" --network "$NET" \
     -e QAUTH_URL="http://$QA:8080" -e QAUTH_CLIENT_ID="$CLIENT_ID" -e COOKIE_SECURE=false \
     -e AUTH_RATE_LIMIT=1000 -e LOG_LEVEL=warn -e PORT=3001 \
     "$IMG" >/dev/null || exit 1
-if [ -n "${APP_IMAGE:-}" ]; then
-    HEALTH="python -c \"import urllib.request as u;u.urlopen('http://127.0.0.1:3001/health',timeout=3)\""
-else
-    HEALTH="node -e \"fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))\""
-fi
+# the image has either Python (the Python server) or Node (the Node server): ask whichever it has
+HEALTH='if command -v python >/dev/null 2>&1; then python -c "import urllib.request as u;u.urlopen(\"http://127.0.0.1:3001/health\",timeout=3)"; else node -e "fetch(\"http://127.0.0.1:3001/health\").then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"; fi'
 i=0
-until sh -c "docker exec $APP $HEALTH" >/dev/null 2>&1; do
+until docker exec "$APP" sh -c "$HEALTH" >/dev/null 2>&1; do
     i=$((i + 1))
     [ "$i" -gt 60 ] && { echo "app did not start"; docker logs "$APP" | tail -20; exit 1; }
     sleep 1
