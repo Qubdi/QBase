@@ -1,10 +1,11 @@
 // Real-browser flows of SERVER mode: the Docker image of this checkout with a
-// throwaway PostgreSQL backend, a second PostgreSQL as the "live source
-// database", Chromium from the Playwright image. Run it with
+// throwaway PostgreSQL backend, a real QAuth (the only sign-in: people are made there
+// by run-server-flows.sh, QBase makes their account when they first sign in), a second
+// PostgreSQL as the "live source database", Chromium from the Playwright image. Run it with
 // tools/e2e/run-server-flows.sh (which starts and removes everything).
 //
 // Env: BASE_URL, SRC_HOST/SRC_USER/SRC_PASSWORD/SRC_DB (source database),
-// ADMIN_PASSWORD, SHOTS (screenshot dir), ONLY=S1,S4 (run some sections).
+// ADMIN_PASSWORD (the password all three people registered with at QAuth), SHOTS (screenshot dir), ONLY=S1,S4 (run some sections).
 // Every step prints PASS/FAIL; every section ends with a "no console error,
 // page error or failed request" check. Expected 4xx answers (a wrong password,
 // a revoked link, a viewer's refused save) are allowed inside steps that say so.
@@ -25,9 +26,8 @@ const ADMIN = 'admin@example.com';
 const ADMIN_PW = E.ADMIN_PASSWORD;
 const EDITOR = 'editor@example.com';
 const VIEWER = 'viewer@example.com';
-// a password that passes the rules, different from the temporary one
-const TEMP_PW = 'Tt7#' + ADMIN_PW.slice(4);
-const OWN_PW = 'Oo5$' + ADMIN_PW.slice(4);
+// all three people registered at QAuth with this password (run-server-flows.sh)
+const PW = ADMIN_PW;
 
 const results = [];
 let problems = [];
@@ -148,20 +148,14 @@ const accountMenu = async (item) => {
     await page.getByRole('button', { name: /@example\.com/ }).click();
     await page.getByRole('menuitem', { name: item }).click();
 };
-/** Signs in through the dialog; completes the forced password change. */
-async function signIn(p, email, pw, { newPw } = {}) {
+/** Signs in through the dialog (QAuth checks the password). */
+async function signIn(p, email, pw) {
     await p.goto(BASE + '/');
     await p.getByRole('button', { name: 'Sign in' }).first().click();
     const d = p.getByRole('dialog');
     await d.getByPlaceholder('Email', { exact: true }).fill(email);
     await d.getByPlaceholder('Password', { exact: true }).fill(pw);
     await d.getByRole('button', { name: 'Sign in' }).click();
-    if (newPw) {
-        const c = p.getByRole('dialog');
-        await c.getByPlaceholder('Current password').fill(pw);
-        await c.getByPlaceholder('New password').fill(newPw);
-        await c.getByRole('button', { name: 'Change password' }).click();
-    }
     await p.getByRole('dialog').waitFor({ state: 'detached' });
 }
 const tables = () => page.locator('[data-testid^="entity-"]');
@@ -227,43 +221,29 @@ await section('S1', 'sign-in, first admin, sign out and in', async () => {
     watch(page, 'admin');
 
     await step(
-        'S1.01 signed out, an empty server offers to create the admin',
+        'S1.01 signed out: the server offers to sign in and has no sign-up or setup form',
         async () => {
             await page.goto(BASE + '/');
-            await page
-                .getByRole('button', { name: 'Create admin account' })
-                .waitFor();
-            check(/no users yet/.test(await txt()), 'setup prompt missing');
-            await shot('s1-setup-prompt');
+            await page.getByRole('button', { name: 'Sign in' }).first().waitFor();
+            const t = await txt();
+            check(
+                !/Create admin account|no users yet/.test(t),
+                'a setup prompt is offered: QAuth is the only way to make people'
+            );
+            await shot('s1-signed-out-prompt');
             await noRawKeys();
         }
     );
 
     await step(
-        'S1.02 the first account becomes admin and lands on the admin panel',
+        'S1.02 the first person to sign in through QAuth becomes admin and lands on the admin panel',
         async () => {
-            await page
-                .getByRole('button', { name: 'Create admin account' })
-                .click();
+            await page.getByRole('button', { name: 'Sign in' }).first().click();
             const d = page.getByRole('dialog');
             await d.getByPlaceholder('Email', { exact: true }).fill(ADMIN);
-            await d.getByPlaceholder('Password', { exact: true }).fill('abc');
-            check(
-                /not met/.test(await d.innerText()),
-                'rules should show as not met'
-            );
-            await shot('s1-password-rules');
-            await d
-                .getByPlaceholder('Password', { exact: true })
-                .fill(ADMIN_PW);
-            // an empty server wants its setup token before it makes the first admin
-            if (process.env.SETUP_TOKEN)
-                await d
-                    .getByPlaceholder('Setup token')
-                    .fill(process.env.SETUP_TOKEN);
-            await d
-                .getByRole('button', { name: 'Create admin account' })
-                .click();
+            await d.getByPlaceholder('Password', { exact: true }).fill(PW);
+            await shot('s1-signin-dialog');
+            await d.getByRole('button', { name: 'Sign in' }).click();
             await page.waitForURL(/\/admin\/overview/);
             await page.getByText('Totals for users').waitFor();
             await shot('s1-admin-overview');
@@ -328,7 +308,7 @@ await section('S1', 'sign-in, first admin, sign out and in', async () => {
     );
 
     await step('S1.06 the right password signs in again', async () => {
-        await signIn(page, ADMIN, ADMIN_PW);
+        await signIn(page, ADMIN, PW);
         await page.waitForURL(/\/(admin\/overview)?$/);
         check(!/Sign in to see/.test(await txt()), 'still signed out');
     });
@@ -338,22 +318,30 @@ await section('S1', 'sign-in, first admin, sign out and in', async () => {
 await section('S2', 'admin: users, project, roles', async () => {
     page = A.p;
     await step(
-        'S2.01 users page lists the admin; New user creates an editor and a viewer',
+        'S2.01 people are made at QAuth: a new user is refused here, and appears once signed in',
         async () => {
             await page.goto(BASE + '/admin/users');
             await page.getByRole('heading', { name: 'Users' }).waitFor();
+            const refused = await api(page, 'POST', '/admin/users', {
+                email: 'nobody@example.com',
+                password: 'Zz9#unused-Password',
+            });
+            check(
+                refused.status === 409 && refused.json?.error === 'managed_by_qauth',
+                `POST /admin/users answered ${refused.status} ${JSON.stringify(refused.json)}`
+            );
+            // the editor and the viewer exist at QAuth; QBase makes their account at the first sign-in
             for (const email of [EDITOR, VIEWER]) {
-                await page.getByRole('button', { name: 'New user' }).click();
-                const d = page.getByRole('dialog');
-                await d.getByLabel('Email').fill(email);
-                await d.getByLabel('Temporary password').fill(TEMP_PW);
-                await d.getByRole('button', { name: 'Create user' }).click();
-                await page.getByRole('dialog').waitFor({ state: 'detached' });
+                const c = await newContext();
+                await signIn(c.p, email, PW);
+                await c.ctx.close();
             }
+            await page.reload();
             await page.getByText(EDITOR).first().waitFor();
             await page.getByText(VIEWER).first().waitFor();
             await shot('s2-users');
-        }
+        },
+        { expect4xx: true }
     );
 
     await step('S2.02 project members: assign editor and viewer', async () => {
@@ -601,29 +589,11 @@ await section('S5', 'roles: editor edits, viewer is read-only', async () => {
     watch(E_.p, 'editor');
     watch(V_.p, 'viewer');
     await step(
-        'S5.01 admin-created users must choose their own password',
+        'S5.01 the editor and the viewer sign in with the password they registered at QAuth',
         async () => {
-            const p = E_.p;
-            await p.goto(BASE + '/');
-            await p.getByRole('button', { name: 'Sign in' }).first().click();
-            const d = p.getByRole('dialog');
-            await d.getByPlaceholder('Email', { exact: true }).fill(EDITOR);
-            await d.getByPlaceholder('Password', { exact: true }).fill(TEMP_PW);
-            await d.getByRole('button', { name: 'Sign in' }).click();
-            await p
-                .getByRole('dialog')
-                .getByText('Choose your own password')
-                .first()
-                .waitFor();
-            await shot('s5-forced-password-change', p);
-            const c = p.getByRole('dialog');
-            await c.getByPlaceholder('Current password').fill(TEMP_PW);
-            await c.getByPlaceholder('New password').fill(OWN_PW);
-            await c.getByRole('button', { name: 'Change password' }).click();
-            await p.getByRole('dialog').waitFor({ state: 'detached' });
-            await signIn(V_.p, VIEWER, TEMP_PW, { newPw: OWN_PW });
-        },
-        { expect4xx: true }
+            await signIn(E_.p, EDITOR, PW);
+            await signIn(V_.p, VIEWER, PW);
+        }
     );
     await step(
         'S5.02 the editor sees the project, opens the diagram, can add a table and publish',
@@ -693,29 +663,8 @@ await section('S5', 'roles: editor edits, viewer is read-only', async () => {
     await V_.ctx.close();
 });
 
-// =====================================================================  S6
-await section('S6', '2FA setup dialog', async () => {
-    page = A.p;
-    await step(
-        'S6.01 the two-factor dialog shows a QR code and asks for a code',
-        async () => {
-            await openProject();
-            await page.getByRole('button', { name: 'New diagram' }).click();
-            await page
-                .getByRole('dialog')
-                .getByLabel('Diagram name')
-                .fill('Scratch');
-            await page.getByRole('button', { name: 'Create diagram' }).click();
-            await page.locator('.react-flow').waitFor();
-            await accountMenu('Two-factor authentication');
-            await page.getByRole('button', { name: 'Set up' }).click();
-            await page.getByRole('img', { name: /QR code/ }).waitFor();
-            await shot('s6-2fa-setup');
-            await noRawKeys();
-            await page.keyboard.press('Escape');
-        }
-    );
-});
+// S6 (the two-factor set-up dialog) is gone: two-step sign-in belongs to QAuth, which the QAuth live check
+// (tools/qauth-integration) covers.
 
 // =====================================================================  S7
 const IMPORTED = 'Shop DB';
@@ -1254,7 +1203,7 @@ await section('S9', 'phone viewport 390x844', async () => {
     await step('S9.02 phone: editor opens after sign-in', async () => {
         const d = page.getByRole('dialog');
         await d.getByPlaceholder('Email', { exact: true }).fill(ADMIN);
-        await d.getByPlaceholder('Password', { exact: true }).fill(ADMIN_PW);
+        await d.getByPlaceholder('Password', { exact: true }).fill(PW);
         await d.getByRole('button', { name: 'Sign in' }).click();
         await page.getByRole('dialog').waitFor({ state: 'detached' });
         await page.goto(`${BASE}/Test/diagrams`);
