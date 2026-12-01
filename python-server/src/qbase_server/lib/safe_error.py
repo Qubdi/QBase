@@ -23,10 +23,11 @@ def _is_query_error(err: BaseException) -> bool:
 
 
 def _frames_of(err: BaseException) -> str | None:
-    """The frames of the traceback, without the lines that repeat the message."""
+    """Where it failed: file, line and function of each frame, never the source line (it can hold a statement)."""
     if err.__traceback__ is None:
         return None
-    return "".join(traceback.format_tb(err.__traceback__)).rstrip() or None
+    frames = traceback.extract_tb(err.__traceback__)
+    return "\n".join(f'  File "{f.filename}", line {f.lineno}, in {f.name}' for f in frames) or None
 
 
 def safe_error(err: object) -> dict[str, Any]:

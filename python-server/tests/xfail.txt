@@ -6,15 +6,11 @@
 tests/unit/test_audit_export_filters.py         2.2
 tests/unit/test_sse_write.py 2.2
 tests/unit/test_drift_unit.py 2.2
-tests/unit/test_lint_cli_shape.py 2.2
-tests/unit/test_lint_cli.py 2.2
 tests/unit/test_introspect_sqlserver_unit.py 2.2
 tests/unit/test_introspect_sqlserver_redirect.py 2.2
 tests/unit/test_introspect_sqlserver.py 2.2
-tests/unit/test_maintenance_unit.py           2.2
 tests/unit/test_db_scale_unit.py              2.2
 tests/unit/test_db_client.py                  2.2
 tests/unit/test_server_wiring_unit.py         2.2
 tests/unit/test_shutdown_unit.py 2.2
-tests/unit/test_shared_counters.py::TestCounterStore::test_deletes_the_windows_that_have_closed_and_keeps_the_open_ones 3.11
 tests/unit/test_introspect_connection_lost.py::TestADroppedIntrospectionConnection::test_makes_the_next_sql_server_step_fail_plainly_instead_of_using_the_dead_pool 2.2

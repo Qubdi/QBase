@@ -16,13 +16,17 @@ from qbase_server.db.migrate import run_migrations_sync
 from qbase_server.events import start_event_bridge
 from qbase_server.lib.env_file import load_env_file
 from qbase_server.main import CONNECTION_TIMEOUT_MS, create_app
+from qbase_server.maintenance import start_maintenance
 from qbase_server.startup import run_startup_tasks
 
 
 class Server(uvicorn.Server):
     stop_bridge: Any = None
+    stop_maintenance: Any = None
 
     async def shutdown(self, sockets: list | None = None) -> None:  # type: ignore[type-arg]
+        if self.stop_maintenance is not None:
+            await self.stop_maintenance()
         if self.stop_bridge is not None:
             await self.stop_bridge()
         # closing the server waits for the requests being answered: an open live stream would keep it open for ever, so the
@@ -40,6 +44,8 @@ class Server(uvicorn.Server):
             database_url=app.config.database_url,
             notify=lambda channel, payload: app.db.execute("select pg_notify(:c, :p)", {"c": channel, "p": payload}),
         )
+        # old rows are cleaned out now and then every hour, by one replica at a time
+        self.stop_maintenance = start_maintenance(app.db, app.config)
         await super().startup(sockets=sockets)
         if not self.should_exit:
             print(f"QBase server listening on :{self.config.port}", flush=True)
