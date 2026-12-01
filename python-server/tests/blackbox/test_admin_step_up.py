@@ -1,4 +1,4 @@
-"""Port of server/test/admin-step-up.test.ts (7 cases): promoting an account, the acting admin proves who they are.
+"""Port of node-reference:server/test/admin-step-up.test.ts (7 cases): promoting an account, the acting admin proves who they are.
 Black-box.
 
 Config: AUTH_MAX_FAILURES=4 for the whole file (a small lockout so the shared counter can be reached). Node ran the

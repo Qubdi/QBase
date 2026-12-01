@@ -1,11 +1,11 @@
-"""Port of server/test/maintenance.test.ts, route half (11 of 13 cases; the 2 `startMaintenance` cases are white-box
+"""Port of node-reference:server/test/maintenance.test.ts, route half (11 of 13 cases; the 2 `startMaintenance` cases are white-box
 in tests/unit/test_maintenance_unit.py). Black-box.
 
 The clean-up is not reachable over HTTP: it runs once when the server starts and then every hour (interval fixed). So
 every case seeds rows with SQL, starts the server again (a settings group the harness has not just used, hence the
 LOG_LEVEL values) and reads the effect back with SQL. Node passed its own `now` (2026-06-01) and the retention it wanted
 to the functions; here the ages are relative to the database's now() and the retention comes from the environment
-(AUDIT_RETENTION_DAYS, DRIFT_REPORT_KEEP, DEAD_LINK_KEEP_DAYS, server/src/config.ts).
+(AUDIT_RETENTION_DAYS, DRIFT_REPORT_KEEP, DEAD_LINK_KEEP_DAYS, node-reference:server/src/config.ts).
 
 How to know a run is over: the stats step is the last one of the run (fillStoredStats), so a diagram whose stored size
 was cleared is filled again exactly when everything before it is done (`run_maintenance`).

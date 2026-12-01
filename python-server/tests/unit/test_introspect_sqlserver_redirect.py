@@ -1,4 +1,4 @@
-"""Port of server/test/introspect-sqlserver-redirect.test.ts (2 cases). White-box:
+"""Port of node-reference:server/test/introspect-sqlserver-redirect.test.ts (2 cases). White-box:
 qbase_server.introspect.sqlserver.connect_sql_server (module not built yet).
 
 A SQL Server may answer a login with "connect to this host and port instead" (Azure does, for its gateways). The

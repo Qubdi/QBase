@@ -1,4 +1,4 @@
-"""Port of server/test/drift-reseal.test.ts (3 cases), black-box.
+"""Port of node-reference:server/test/drift-reseal.test.ts (3 cases), black-box.
 
 resealPlaintextWebhooks runs when the server starts (runStartupTasks) and logs "Encrypted N saved webhook URL(s)" when it
 changed N > 0. So each case seeds drift_settings with SQL and starts another server process on the same database

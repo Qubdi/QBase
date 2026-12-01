@@ -1,4 +1,4 @@
-"""Port of server/src/introspect/postgres.ts: reads a PostgreSQL catalog into the metadata the importer expects.
+"""Port of node-reference:server/src/introspect/postgres.ts: reads a PostgreSQL catalog into the metadata the importer expects.
 
 Every query is one of the fixed texts below (checked by the allowlist and the denylist before it leaves), runs inside a
 READ ONLY transaction with a statement timeout, and is rolled back. The wire bytes go through a one-shot local relay that

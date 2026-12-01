@@ -1,4 +1,4 @@
-"""Port of server/src/admin/diagrams.ts: every diagram, and one diagram's share links, for the admin pages."""
+"""Port of node-reference:server/src/admin/diagrams.ts: every diagram, and one diagram's share links, for the admin pages."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Port of server/src/share/tokens.ts: random URL-safe tokens and the hash that is what the database keeps of one."""
+"""Port of node-reference:server/src/share/tokens.ts: random URL-safe tokens and the hash that is what the database keeps of one."""
 
 from __future__ import annotations
 

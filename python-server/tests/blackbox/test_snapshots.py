@@ -1,14 +1,14 @@
-"""Port of server/test/snapshots.test.ts (20 cases), black-box.
+"""Port of node-reference:server/test/snapshots.test.ts (20 cases), black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks. The first two blocks
 each had their own app in a `beforeAll`; here they share the file's `module_session`, and the second block wipes
 the tables and the helper state again first (what a second `createTestApp()` did).
 
 Replacements:
-  - `createTestApp({ snapshotKeep: N })` -> `@pytest.mark.config(SNAPSHOT_KEEP="N")` (server/src/config.ts).
+  - `createTestApp({ snapshotKeep: N })` -> `@pytest.mark.config(SNAPSHOT_KEEP="N")` (node-reference:server/src/config.ts).
   - the audit rows were read through drizzle (`ctx.db.select().from(auditLog)`) -> SQL through `database_url`.
   - "the maintenance job trims diagrams published before the limit existed" called `pruneSnapshots(db, 0)` and
-    `pruneSnapshots(db, 2)` directly. The job runs once when the server starts (server/src/maintenance.ts,
+    `pruneSnapshots(db, 2)` directly. The job runs once when the server starts (node-reference:server/src/maintenance.ts,
     startMaintenance, then hourly), so the test publishes under SNAPSHOT_KEEP=0, then starts the target again
     on the same database with SNAPSHOT_KEEP=0 (nothing may go) and with SNAPSHOT_KEEP=2 (the run removes 4), and
     reads the row counts back. The first start is told apart from the running one by an extra LOG_LEVEL setting
@@ -27,7 +27,7 @@ import pytest
 
 from helpers import SAMPLE_CONTENT, Session, TestUser
 
-TRUNCATE = (  # server/test/helpers.ts
+TRUNCATE = (  # node-reference:server/test/helpers.ts
     "truncate table audit_log, sessions, project_members, projects, diagrams, saved_connections, "
     "drift_settings, drift_reports, users restart identity cascade"
 )

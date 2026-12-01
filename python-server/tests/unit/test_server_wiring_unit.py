@@ -1,4 +1,4 @@
-"""White-box part of server/test/server-wiring.test.ts (1 of 6 cases; the other 5 are black-box in
+"""White-box part of node-reference:server/test/server-wiring.test.ts (1 of 6 cases; the other 5 are black-box in
 tests/blackbox/test_server_wiring.py). Module not built yet.
 
 OWNER: an unhandled error cannot be raised from outside the process, so this case needs a contract for the Python

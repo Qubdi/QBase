@@ -1,4 +1,4 @@
-"""The lock-release case of server/test/db-scale.test.ts (1 of 13 cases). White-box: qbase_server.db.client.
+"""The lock-release case of node-reference:server/test/db-scale.test.ts (1 of 13 cases). White-box: qbase_server.db.client.
 
 Contract chosen: `with_advisory_lock(db, key, fn, wait=bool)` is a coroutine: it runs `fn` (a coroutine function) while
 this process holds the Postgres advisory lock `key` on a connection of its own and returns {"ran": True, "value": v};

@@ -1,4 +1,4 @@
-"""Port of server/src/auth/guards.ts: the failure counters of what still asks for a password in QBase: the admin step-up
+"""Port of node-reference:server/src/auth/guards.ts: the failure counters of what still asks for a password in QBase: the admin step-up
 (QAuth checks the password; QBase counts the wrong ones). Signing in is throttled by QAuth."""
 
 from __future__ import annotations

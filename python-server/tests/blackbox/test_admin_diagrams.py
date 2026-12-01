@@ -1,4 +1,4 @@
-"""Port of server/test/admin-diagrams.test.ts (28 cases): admin diagrams and their share links. Black-box.
+"""Port of node-reference:server/test/admin-diagrams.test.ts (28 cases): admin diagrams and their share links. Black-box.
 
 Node ran the cases in order over one shared fixture (three diagrams, links in four states); the classes keep that order.
 Replacements:

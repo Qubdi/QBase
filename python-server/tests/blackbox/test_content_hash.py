@@ -1,4 +1,4 @@
-"""Port of server/test/content-hash.test.ts (9 cases), black-box.
+"""Port of node-reference:server/test/content-hash.test.ts (9 cases), black-box.
 
 The stored content hash: sha256 of the stable JSON of {title, content} (keys sorted, the content's top-level
 updatedAt left out), kept in diagrams.content_hash and copied into each snapshot.
@@ -11,7 +11,7 @@ That is white-box; over HTTP and SQL the same facts are checked through the stor
   - "not worked out again by a read / by the publish": the column is set to a sentinel (a valid-looking hash that is
     wrong), the call is made, and the sentinel must come back untouched (a read or publish that hashed again would
     store or copy the real one). The real hash is put back afterwards, so the next case sees what Node's saw.
-The reference hash is computed here the way server/src/lib/hash.ts (diagramHash) does it.
+The reference hash is computed here the way node-reference:server/src/lib/hash.ts (diagramHash) does it.
 One app for the file (beforeAll -> module_session).
 """
 

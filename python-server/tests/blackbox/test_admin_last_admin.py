@@ -1,4 +1,4 @@
-"""Port of server/test/admin-last-admin.test.ts (6 cases): protecting the last admin. Black-box.
+"""Port of node-reference:server/test/admin-last-admin.test.ts (6 cases): protecting the last admin. Black-box.
 
 Replacement: the Node case imported ADMIN_SET_LOCK from admin/routes (748201, a literal here) and held it in a
 transaction while the request ran. The same is done over SQL: a connection takes pg_advisory_xact_lock(748201), the
@@ -17,7 +17,7 @@ import pytest
 
 from helpers import Session
 
-ADMIN_SET_LOCK = 748_201  # server/src/admin/routes.ts
+ADMIN_SET_LOCK = 748_201  # node-reference:server/src/admin/routes.ts
 
 
 class TestProtectingTheLastAdmin:

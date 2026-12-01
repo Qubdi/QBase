@@ -1,4 +1,4 @@
-"""Port of server/test/admin-access-matrix.test.ts (8 cases): the admin API, route by route. Black-box.
+"""Port of node-reference:server/test/admin-access-matrix.test.ts (8 cases): the admin API, route by route. Black-box.
 
 The route list is the Node one (the note in the manifest: POST /admin/users/:id/mfa/reset is gone and was never in the
 list of this file). One app for the file (beforeAll -> module_session); the snapshot Node took with drizzle is read

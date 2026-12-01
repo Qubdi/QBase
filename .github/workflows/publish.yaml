@@ -48,15 +48,13 @@ jobs:
           # the secret scan reads the whole history
           fetch-depth: 0
 
+      # editor build and tests; the server tests start a small fake of QAuth, a Node script without dependencies
       - name: Use Node.js 24.x
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.x
           cache: npm
-          # both packages install in this job
-          cache-dependency-path: |
-            package-lock.json
-            server/package-lock.json
+          cache-dependency-path: package-lock.json
 
       # A tag can be pushed on any branch, and a release comes from main: the
       # checkout above fetched every branch (fetch-depth 0), so the tagged
@@ -73,10 +71,11 @@ jobs:
       - name: Check the tag matches the package versions
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          for file in package.json server/package.json; do
-            version="$(node -p "require('./$file').version")"
-            if [ "$version" != "$tag" ]; then
-              echo "::error::tag $GITHUB_REF_NAME does not match $file version $version"
+          editor="$(node -p "require('./package.json').version")"
+          server="$(python3 -c "import tomllib;print(tomllib.load(open('python-server/pyproject.toml','rb'))['project']['version'])")"
+          for pair in "package.json:$editor" "python-server/pyproject.toml:$server"; do
+            if [ "${pair#*:}" != "$tag" ]; then
+              echo "::error::tag $GITHUB_REF_NAME does not match ${pair%%:*} version ${pair#*:}"
               exit 1
             fi
           done
@@ -90,25 +89,22 @@ jobs:
       - name: Test editor
         run: npx tsc -b && npm run test:ci
 
-      - name: Install server dependencies
-        run: npm ci
-        working-directory: server
-
       - name: Lint and typecheck server
-        run: npm run lint && npm run typecheck
-        working-directory: server
+        run: bash python-server/lint.sh
 
       - name: Test server
-        run: npx vitest run
-        working-directory: server
+        run: bash python-server/run-tests.sh tests -q
+        env:
+          TEST_PG_PORT: "5433"
+          TEST_PG_USER: qbase
+          TEST_PG_PASSWORD: qbase
 
       # Fails on high and critical advisories in what ships.
       - name: Audit editor dependencies
         run: npm audit --omit=dev --audit-level=high
 
       - name: Audit server dependencies
-        run: npm audit --omit=dev --audit-level=high
-        working-directory: server
+        run: bash python-server/audit.sh
 
       - name: Scan for committed secrets
         run: >-
@@ -176,6 +172,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
+          file: server/Dockerfile
           push: true
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.meta.outputs.tags }}

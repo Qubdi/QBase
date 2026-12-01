@@ -1,4 +1,4 @@
-"""Port of server/src/lib/rate-limit-store.ts: a store for a per-address rate limiter that keeps its counts in the
+"""Port of node-reference:server/src/lib/rate-limit-store.ts: a store for a per-address rate limiter that keeps its counts in the
 shared counters, so the limit holds across every server process.
 
 The limiter's contract is callback-style (`incr(key, cb, time_window)`, `read(key, cb)`, `child(params)`), kept as the

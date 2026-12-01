@@ -1,6 +1,6 @@
 """Runs the server's SQL migrations step by step against a throwaway database, for the migration tests.
 
-The migrations are the drizzle folder of the Node server (`server/src/db/migrations`: `meta/_journal.json` and one
+The migrations are the drizzle folder of the Node server (`node-reference:server/src/db/migrations`: `meta/_journal.json` and one
 `NNNN_name.sql` per entry, statements separated by `--> statement-breakpoint`), or the folder named by the environment
 variable QBASE_MIGRATIONS_DIR (same layout). Like drizzle's migrator, all the pending migrations of one call run in one
 transaction: a migration that fails leaves the database as it was.
@@ -26,7 +26,7 @@ from psycopg.rows import dict_row
 from conftest import pg_url
 
 REPO = Path(__file__).resolve().parents[3]
-MIGRATIONS_DIR = Path(os.environ.get("QBASE_MIGRATIONS_DIR") or REPO / "server" / "src" / "db" / "migrations")
+MIGRATIONS_DIR = Path(os.environ.get("QBASE_MIGRATIONS_DIR") or Path(__file__).resolve().parents[1] / "_spec" / "drizzle")
 BREAKPOINT = "--> statement-breakpoint"
 
 

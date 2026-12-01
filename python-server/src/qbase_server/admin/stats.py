@@ -1,4 +1,4 @@
-"""Port of server/src/admin/stats.ts: the figures on the admin Overview."""
+"""Port of node-reference:server/src/admin/stats.ts: the figures on the admin Overview."""
 
 from __future__ import annotations
 

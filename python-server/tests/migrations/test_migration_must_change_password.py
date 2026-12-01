@@ -1,4 +1,4 @@
-"""Port of server/test/migration-must-change-password.test.ts (4 cases): migration 0017 (users.must_change_password)
+"""Port of node-reference:server/test/migration-must-change-password.test.ts (4 cases): migration 0017 (users.must_change_password)
 run against a database that already holds users in the old shape, in its own throwaway database. It stops after 0017.
 The migrations are applied by migration_runner.py (the drizzle SQL files, one transaction)."""
 

@@ -1,0 +1,62 @@
+# Dependencies and build output, at any depth
+**/node_modules
+**/dist
+**/build
+coverage
+
+# Environment files at any depth: they hold secrets
+**/.env
+**/.env.*
+
+# Not read by the image: audit notes, dev tools, load tests, CI,
+# git hooks, version control
+audit/
+design/
+docs/
+# tools/ holds the e2e and integration scripts; the editor build needs only these two
+tools/*
+!tools/third-party-licenses.mjs
+!tools/precompress-web.mjs
+scripts/
+e2e/
+.github/
+.husky/
+.claude/
+.git
+.gitignore
+
+# The image build does not need the build files themselves
+server/
+docker-compose*.yml
+docker-compose*.yaml
+
+# Editors
+.vscode/
+.idea/
+
+# Tests and documents
+**/__tests__/
+**/test/
+**/tests/
+**/*.test.ts
+**/*.test.tsx
+**/spec/
+
+# Scratch files
+*.log
+*.tmp
+*.swp
+*.swo
+*.DS_Store
+
+# Dumps written by the upgrade guide: they contain roles and password hashes
+qbase-backup*.sql
+qbase-*.dump
+
+# Python: caches and the test suite stay out of the image
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.venv/
+python-server/tests/

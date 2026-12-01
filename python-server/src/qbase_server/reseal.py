@@ -1,4 +1,4 @@
-"""Port of server/src/reseal.ts: writes every encrypted value the server keeps in the current format, under the key of its own
+"""Port of node-reference:server/src/reseal.ts: writes every encrypted value the server keeps in the current format, under the key of its own
 purpose (all but the MFA secrets bound to their row's id):
 - authenticator secrets (`users.mfa_secret_enc`, purpose `mfa`)
 - drift webhook URLs (`drift_settings.webhook_url`, purpose `webhook`)

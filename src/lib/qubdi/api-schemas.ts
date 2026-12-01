@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /**
  * Runtime checks for what the server answers (CLI-006). They are written
- * against the server's own presenters (`server/src/**`), and match what the
+ * against the server's own presenters (`node-reference:server/src/**`), and match what the
  * client reads:
  *
  * - every object is loose, so a field the server adds later is kept;

@@ -1,4 +1,4 @@
-"""Port of server/src/diagrams/lock.ts: one editor at a time. A diagram's edit lock lasts while its editor renews it."""
+"""Port of node-reference:server/src/diagrams/lock.ts: one editor at a time. A diagram's edit lock lasts while its editor renews it."""
 
 from __future__ import annotations
 

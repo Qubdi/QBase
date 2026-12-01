@@ -1,4 +1,4 @@
-"""Port of server/test/nul-text-unit.test.ts (6 cases). White-box: qbase_server.lib.depth and qbase_server.lib.pg_errors
+"""Port of node-reference:server/test/nul-text-unit.test.ts (6 cases). White-box: qbase_server.lib.depth and qbase_server.lib.pg_errors
 (modules not built yet).
 
 Contract chosen: `contains_nul(value) -> bool` over parsed JSON (str, int, float, bool, None, list, dict; keys are

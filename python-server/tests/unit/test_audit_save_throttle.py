@@ -1,4 +1,4 @@
-"""Port of server/test/audit-save-throttle.test.ts (2 cases). White-box: qbase_server.audit.audit (module not built yet).
+"""Port of node-reference:server/test/audit-save-throttle.test.ts (2 cases). White-box: qbase_server.audit.audit (module not built yet).
 
 Contract chosen: `audit_diagram_save(db, user_id=..., diagram_id=..., interval_minutes=...)` is a coroutine; at most one
 'diagram.update' row per diagram per interval, however many calls arrive at the same moment; interval 0 writes every one.

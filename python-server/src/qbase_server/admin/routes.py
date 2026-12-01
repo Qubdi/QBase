@@ -1,4 +1,4 @@
-"""Port of server/src/admin/routes.ts: everything under /admin, which is admin-only (a non-admin gets a 404, not a 403).
+"""Port of node-reference:server/src/admin/routes.ts: everything under /admin, which is admin-only (a non-admin gets a 404, not a 403).
 
 This file holds the projects and their members so far; users, statistics, activity and the rest of the admin come in step
 3.7."""

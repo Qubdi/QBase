@@ -84,4 +84,4 @@ Made without asking; change any of them by editing this list and the code it nam
 | Models | `db/models.py`: 17 tables with the database's own constraint and index names | checked by `test_schema_equality.py` against the migrated database |
 
 Not done yet (next): 2.4 Dockerfile; the diagram body limit per route (the global limit is not enforced yet); the session lookup in the request path
-(phase 3.2); first-administrator note and `server/.env` loading (`lib/env_file`) at start.
+(phase 3.2); first-administrator note and `.env` loading (`lib/env_file`) at start.

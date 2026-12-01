@@ -1,9 +1,0 @@
-# Runs the Python server in place of the Node one: same service name (app), same image name, same port and settings.
-# Use it on top of docker-compose.yml, from the repo root:
-#
-#   docker compose -f docker-compose.yml -f python-server/docker-compose.python.yml up -d --build
-services:
-  app:
-    build:
-      context: .
-      dockerfile: python-server/Dockerfile

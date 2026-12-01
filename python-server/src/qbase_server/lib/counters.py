@@ -1,4 +1,4 @@
-"""Port of server/src/lib/counters.ts: counters inside a fixed window, for the rate limits and the lockouts.
+"""Port of node-reference:server/src/lib/counters.ts: counters inside a fixed window, for the rate limits and the lockouts.
 
 A window opens at the first hit on a key and closes `window_ms` later; the count starts again after that. The store is
 an object with async `hit(key, window_ms)` -> {"count", "resetInMs"}, `peek(key)` -> the same or None, `clear(key)`."""

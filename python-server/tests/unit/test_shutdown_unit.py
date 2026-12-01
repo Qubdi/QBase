@@ -1,4 +1,4 @@
-"""Port of server/test/shutdown.test.ts (6 cases). White-box: qbase_server.shutdown (module not built yet).
+"""Port of node-reference:server/test/shutdown.test.ts (6 cases). White-box: qbase_server.shutdown (module not built yet).
 
 The manifest marks this node-specific and the owner decides whether Python keeps it; this port takes createShutdown's
 order and forced exit literally.

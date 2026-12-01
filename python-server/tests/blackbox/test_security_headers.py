@@ -1,4 +1,4 @@
-"""Port of server/test/security-headers.test.ts (6 cases), black-box.
+"""Port of node-reference:server/test/security-headers.test.ts (6 cases), black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks. 'HSTS and caching' built
 its app with trustProxy: true (TRUST_PROXY); the server refuses the value `true` (it trusts any X-Forwarded-For), so

@@ -1,4 +1,4 @@
-"""Port of server/test/user-rate-limit.test.ts (4 cases). White-box: qbase_server.main (module not built yet).
+"""Port of node-reference:server/test/user-rate-limit.test.ts (4 cases). White-box: qbase_server.main (module not built yet).
 
 The all-routes allowance per user. Node's createTestApp(..., 5) passes the allowance straight to buildApp; Node has no
 environment variable for it.

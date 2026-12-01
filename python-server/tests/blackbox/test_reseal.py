@@ -1,4 +1,4 @@
-"""Black-box half of server/test/reseal.test.ts (2 of 4 cases; the other 2 are in tests/unit/test_reseal_unit.py).
+"""Black-box half of node-reference:server/test/reseal.test.ts (2 of 4 cases; the other 2 are in tests/unit/test_reseal_unit.py).
 
 resealStoredSecrets runs when the server starts (runStartupTasks, before it listens), so each case seeds the rows with
 SQL, starts a second server process on the same database (start_target.extra: the harness waits until it answers, which

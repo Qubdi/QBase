@@ -1,8 +1,8 @@
-"""The "bulk actions by two admins at once" half of server/test/admin-user-management.test.ts (4 of 38 cases; the other
+"""The "bulk actions by two admins at once" half of node-reference:server/test/admin-user-management.test.ts (4 of 38 cases; the other
 34 are in tests/blackbox/test_admin_user_management.py). Black-box.
 
 Node built a new app per case (beforeEach); here the function-scoped `session` resets the tables per case.
-The admin-set lock is the advisory lock number ADMIN_SET_LOCK = 748_201 (server/src/admin/routes.ts), taken from SQL.
+The admin-set lock is the advisory lock number ADMIN_SET_LOCK = 748_201 (node-reference:server/src/admin/routes.ts), taken from SQL.
 """
 
 from __future__ import annotations

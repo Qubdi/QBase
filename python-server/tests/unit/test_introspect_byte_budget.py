@@ -1,4 +1,4 @@
-"""Port of server/test/introspect-byte-budget.test.ts (5 cases). White-box: qbase_server.introspect.byte_budget and
+"""Port of node-reference:server/test/introspect-byte-budget.test.ts (5 cases). White-box: qbase_server.introspect.byte_budget and
 .postgres (not built yet). The fake servers are real asyncio TCP servers on 127.0.0.1, as in Node.
 
 Contract chosen:

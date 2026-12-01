@@ -1,4 +1,4 @@
-"""Port of server/test/crypto-box-cache.test.ts (9 cases). White-box: qbase_server.introspect.crypto_box (not built yet).
+"""Port of node-reference:server/test/crypto-box-cache.test.ts (9 cases). White-box: qbase_server.introspect.crypto_box (not built yet).
 
 Contract chosen: `crypto_box_for(secret, purpose=None)` returns one cached CryptoBox per (secret, purpose); a secret shorter
 than 16 characters raises ValueError("... at least 16 ..."). `CryptoBox(secret, purpose=None)` has encrypt(plain) -> str,

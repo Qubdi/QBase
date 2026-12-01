@@ -1,4 +1,4 @@
-"""Port of server/test/admin-projects.test.ts (40 cases): admin panel and projects. Black-box.
+"""Port of node-reference:server/test/admin-projects.test.ts (40 cases): admin panel and projects. Black-box.
 
 Node ran the `describe` blocks in order over shared state; the classes below keep that order and the state in `W`.
 Replacements (the observable stays the same, the Node-only mechanism goes):

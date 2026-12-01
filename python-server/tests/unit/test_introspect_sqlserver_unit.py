@@ -1,4 +1,4 @@
-"""Port of server/test/introspect-sqlserver-unit.test.ts (37 cases). White-box: qbase_server.introspect.sqlserver
+"""Port of node-reference:server/test/introspect-sqlserver-unit.test.ts (37 cases). White-box: qbase_server.introspect.sqlserver
 (module not built yet). No SQL Server is needed: the Node file used pure functions and a fake pool.
 
 Contract chosen (snake_case of the Node names; the metadata dict keeps the keys the Node metadata JSON has):

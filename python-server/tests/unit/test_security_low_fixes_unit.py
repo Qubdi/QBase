@@ -1,4 +1,4 @@
-"""Port of server/test/security-low-fixes.test.ts (20 cases: 2+2+4+9 parametrized rows+3). White-box:
+"""Port of node-reference:server/test/security-low-fixes.test.ts (20 cases: 2+2+4+9 parametrized rows+3). White-box:
 qbase_server.auth.sessions, qbase_server.introspect.crypto_box, qbase_server.introspect.net_guard,
 qbase_server.introspect.readonly_guard, qbase_server.lib.rate_key (module not built yet).
 

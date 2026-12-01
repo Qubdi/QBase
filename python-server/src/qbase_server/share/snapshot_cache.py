@@ -1,4 +1,4 @@
-"""Port of server/src/share/snapshot-cache.ts: the latest snapshot of a diagram, shared for a moment.
+"""Port of node-reference:server/src/share/snapshot-cache.ts: the latest snapshot of a diagram, shared for a moment.
 
 One publish makes every live viewer of the diagram fetch it again at once; they all get the one read instead of a query
 each. A publish (made here or by another replica) drops the entry first, so a viewer told about a new version never gets the

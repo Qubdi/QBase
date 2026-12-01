@@ -1,4 +1,4 @@
-"""Port of server/test/share-unit.test.ts (7 cases). White-box: qbase_server.share.tokens and .access (not built yet).
+"""Port of node-reference:server/test/share-unit.test.ts (7 cases). White-box: qbase_server.share.tokens and .access (not built yet).
 
 Contract chosen:
   tokens: generate_token() -> 22 URL-safe characters (128 bits), hash_token(token) -> sha256 hex,

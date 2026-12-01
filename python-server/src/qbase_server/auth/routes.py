@@ -1,4 +1,4 @@
-"""Port of server/src/auth/routes.ts: sign-in is QAuth's. It checks the password, the lockout and the second step; QBase
+"""Port of node-reference:server/src/auth/routes.ts: sign-in is QAuth's. It checks the password, the lockout and the second step; QBase
 asks, then opens its own session for the person's account (see qauth.py and qauth_session.py)."""
 
 from __future__ import annotations

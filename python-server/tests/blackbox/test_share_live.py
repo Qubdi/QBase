@@ -1,4 +1,4 @@
-"""Port of server/test/share-live.test.ts (14 cases): live share streams (GET /s/{token}/events). Black-box.
+"""Port of node-reference:server/test/share-live.test.ts (14 cases): live share streams (GET /s/{token}/events). Black-box.
 
 Settings: Node passed sseHeartbeatSeconds / sseMaxPerIp / sseMaxPerLink to the app; here SSE_HEARTBEAT_SECONDS,
 SSE_MAX_PER_IP and SSE_MAX_PER_LINK are environment settings of the target (config markers on the cases that need them).

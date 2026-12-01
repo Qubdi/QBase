@@ -1,4 +1,4 @@
-"""Port of server/src/diagrams/routes.ts: diagrams (list, read, create, save, delete), their versions and the edit lock.
+"""Port of node-reference:server/src/diagrams/routes.ts: diagrams (list, read, create, save, delete), their versions and the edit lock.
 
 Who is calling is settled before the body is read (the app's prehandler runs first, and a route that takes a diagram sets
 its own body limit): someone with no session is turned away and never makes the server buffer, inflate or parse a body that

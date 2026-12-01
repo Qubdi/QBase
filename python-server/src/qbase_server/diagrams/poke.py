@@ -1,4 +1,4 @@
-"""Port of server/src/diagrams/poke.ts: asking whoever holds a diagram's edit lock to step out, and the answers."""
+"""Port of node-reference:server/src/diagrams/poke.ts: asking whoever holds a diagram's edit lock to step out, and the answers."""
 
 from __future__ import annotations
 

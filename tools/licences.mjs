@@ -9,10 +9,7 @@ import process from 'node:process';
 import { isPermissive } from './permissive.mjs';
 
 const rows = [];
-for (const [scope, dir] of [
-    ['client', '.'],
-    ['server', 'server'],
-]) {
+for (const [scope, dir] of [['client', '.']]) {
     const pkg = JSON.parse(fs.readFileSync(`${dir}/package.json`, 'utf8'));
     for (const [group, deps] of [
         ['runtime', pkg.dependencies ?? {}],

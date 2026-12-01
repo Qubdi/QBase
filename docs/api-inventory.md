@@ -106,7 +106,7 @@ Conventions used below:
 
 ---
 
-## File: server/src/auth/routes.ts (prefix /auth)
+## File: node-reference:server/src/auth/routes.ts (prefix /auth)
 
 Plugin-level: no preHandler. `limit` = per-route rateLimit `{max: config.authRateLimit (env AUTH_RATE_LIMIT, default 20, min 1), timeWindow: '1 minute'}` per client address; applied to every route here except GET /me.
 
@@ -185,7 +185,7 @@ Plugin-level: no preHandler. `limit` = per-route rateLimit `{max: config.authRat
 
 ---
 
-## File: server/src/admin/routes.ts (prefix /admin)
+## File: node-reference:server/src/admin/routes.ts (prefix /admin)
 
 Plugin-level preHandler for every route: no req.user -> 401 `unauthorized`; req.user not admin -> 404 `not_found` (not 403). Routes below are therefore all "admin". No per-route rateLimit (global only) in this file.
 Audit actions are typed `AuditAction`. `emitLinkChanged(linkId)` tells open share-link live streams to re-check.
@@ -379,7 +379,7 @@ Last-admin guard: transaction `withAdminSetLock` takes `pg_advisory_xact_lock(74
 
 ---
 
-## File: server/src/projects/routes.ts (prefix /projects)
+## File: node-reference:server/src/projects/routes.ts (prefix /projects)
 
 Plugin-level preHandler: no req.user -> 401 `unauthorized`. Global rate limit only on both routes.
 
@@ -401,7 +401,7 @@ Plugin-level preHandler: no req.user -> 401 `unauthorized`. Global rate limit on
 
 ---
 
-## File: server/src/members/routes.ts (prefix /diagrams)
+## File: node-reference:server/src/members/routes.ts (prefix /diagrams)
 
 Plugin-level preHandler: no req.user -> 401 `unauthorized`.
 
@@ -419,7 +419,7 @@ Common to every route (not repeated below):
 - Body too large -> 413 (Fastify); other statusCode errors -> `{error:<message>}`; 5xx -> `{error:'internal_error'}`.
 - Role helpers: `getRole(db, diagramId, userId)` returns owner|editor|viewer|null (admin = owner everywhere; others get their project role; null = no access or no diagram). `canWrite(role)` = owner or editor. Short form below: "404 not_found if no role" = getRole null.
 
-# Section 1: server/src/diagrams/routes.ts (prefix /diagrams)
+# Section 1: node-reference:server/src/diagrams/routes.ts (prefix /diagrams)
 
 Plugin-wide (all routes here): preParsing hook looks up the session before the body is read, no user -> 401 `{error:'unauthorized'}` (before any body is buffered); preHandler hook also 401 `{error:'unauthorized'}`. So every route below is signed-in at least.
 
@@ -624,7 +624,7 @@ Plugin-wide (all routes here): preParsing hook looks up the session before the b
   - 404 not_found: no role, or no such version
 - Side effects: none
 
-# Section 2: server/src/share/routes.ts
+# Section 2: node-reference:server/src/share/routes.ts
 
 ## shareManagementRoutes (prefix /diagrams)
 
@@ -734,7 +734,7 @@ Conventions used below
 - `ssl` etc. defaults are zod defaults.
 
 ---------------------------------------------------------------
-## File 1: server/src/introspect/routes.ts (prefix /introspect)
+## File 1: node-reference:server/src/introspect/routes.ts (prefix /introspect)
 
 Plugin preHandler: no req.user -> 401 {error:'unauthorized'}.
 Shared zod pieces:
@@ -835,7 +835,7 @@ Shared zod pieces:
 - Side effects: row deleted; audit `connection.delete` meta {projectId, name}
 
 ---------------------------------------------------------------
-## File 2: server/src/drift/routes.ts (prefix /diagrams)
+## File 2: node-reference:server/src/drift/routes.ts (prefix /diagrams)
 
 Plugin preHandler: no req.user -> 401 unauthorized.
 All routes use local `requireWriter(diagramId, userId)`: getRole (diagram's project role; admin = owner) -> no role: 404 not_found; `canWrite` false (viewer): 403 forbidden. So auth = project role editor or owner (admin) via getRole/canWrite. Param schema: `{ id: uuid }`.
@@ -902,7 +902,7 @@ Common errors for every route: 400 invalid_request (zod), 401 unauthorized, 404 
 - Side effects: sets dismissedAt on the latest report if not yet dismissed; audit `drift.dismiss` diagramId, only when this call changed a row
 
 ---------------------------------------------------------------
-## File 3: server/src/lint/routes.ts (no prefix)
+## File 3: node-reference:server/src/lint/routes.ts (no prefix)
 
 Plugin preHandler: no req.user -> 401 unauthorized.
 Each route has its own limiter `sharedUserLimit(config.lintRateLimit, 60_000, 'lint:<name>')` as a preHandler (429 Too Many Requests body on excess), except GET /lint/rules.
@@ -956,7 +956,7 @@ Each route has its own limiter `sharedUserLimit(config.lintRateLimit, 60_000, 'l
 - Side effects: diagrams.lintConfig updated (unknown rules/values dropped); audit `lint.configure` diagramId
 
 ---------------------------------------------------------------
-## File 4: server/src/app.ts and server/src/web.ts
+## File 4: node-reference:server/src/app.ts and node-reference:server/src/web.ts
 
 API routes are mounted at root, or under `/api` when config.webDir is set (the editor is served by the same server). `/health` is registered on the root app (never under /api, no hooks).
 

@@ -1,4 +1,4 @@
-"""Port of server/src/lib/rate-key.ts: the keys limits count under, and the per-user allowance shared by routes."""
+"""Port of node-reference:server/src/lib/rate-key.ts: the keys limits count under, and the per-user allowance shared by routes."""
 
 from __future__ import annotations
 

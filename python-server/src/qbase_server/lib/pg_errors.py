@@ -1,4 +1,4 @@
-"""Port of server/src/lib/pg-errors.ts: what a Postgres error code says about a failed write.
+"""Port of node-reference:server/src/lib/pg-errors.ts: what a Postgres error code says about a failed write.
 
 The error may be the driver's own (a `sqlstate`/`code` attribute) or a dict in the TypeScript shape (`{"code", "cause"}`);
 the code is looked for on the error and up to two causes down."""

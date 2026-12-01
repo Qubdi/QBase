@@ -1,4 +1,4 @@
-"""Port of server/src/projects/slug.ts: a project's URL piece, e.g. "My Team" -> "My-Team" in /My-Team/diagrams. Letters and
+"""Port of node-reference:server/src/projects/slug.ts: a project's URL piece, e.g. "My Team" -> "My-Team" in /My-Team/diagrams. Letters and
 digits in any language are kept (they are URL-encoded in links)."""
 
 from __future__ import annotations

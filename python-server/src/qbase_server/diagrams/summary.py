@@ -1,4 +1,4 @@
-"""Port of server/src/diagrams/summary.ts: what a diagram list shows about each diagram, read from its content, and the SQL
+"""Port of node-reference:server/src/diagrams/summary.ts: what a diagram list shows about each diagram, read from its content, and the SQL
 that reads the same numbers for rows that have none stored."""
 
 from __future__ import annotations

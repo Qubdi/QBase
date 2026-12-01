@@ -1,4 +1,4 @@
-"""White-box half of server/test/reseal.test.ts (2 of 4 cases; the other 2 are black-box in
+"""White-box half of node-reference:server/test/reseal.test.ts (2 of 4 cases; the other 2 are black-box in
 tests/blackbox/test_reseal.py). Modules not built yet.
 
 Contract chosen: qbase_server.introspect.crypto_box.CryptoBox(secret, purpose=None) with decrypt(payload, context=None)

@@ -1,4 +1,4 @@
-"""Port of server/test/migration-two-factor.test.ts (4 cases): migration 0020 (two-factor) run against a database that
+"""Port of node-reference:server/test/migration-two-factor.test.ts (4 cases): migration 0020 (two-factor) run against a database that
 already holds users in the old shape, in its own throwaway database (migration_runner.py applies the drizzle SQL
 files). Postgres error messages carry the constraint names the cases match on."""
 

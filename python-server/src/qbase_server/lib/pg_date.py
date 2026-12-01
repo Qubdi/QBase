@@ -1,4 +1,4 @@
-"""Port of server/src/lib/pg-date.ts: a date taken from a request, bounded to what Postgres can store.
+"""Port of node-reference:server/src/lib/pg-date.ts: a date taken from a request, bounded to what Postgres can store.
 
 Postgres timestamps run from 4713 BC to 294276 AD. A value past the edge makes the query fail with a 500, so it is
 refused as a bad request. (Python's datetime stops at year 1 and 9999, well inside that.)"""

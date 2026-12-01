@@ -1,4 +1,4 @@
-"""Port of server/src/introspect/connection-watch.ts.
+"""Port of node-reference:server/src/introspect/connection-watch.ts.
 
 An introspection connection sits open between a request's steps, and the target database can drop it at any moment. The
 driver then reports the error on the connection itself; this listens, logs the reason (the password scrubbed out) and

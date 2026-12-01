@@ -1,0 +1,164 @@
+# Throwaway stack for load tests: its own PostgreSQL, a real QAuth (the only way to sign in,
+# with a PostgreSQL of its own) and a QBase server run from this checkout, so nothing touches a
+# real database. Driven by run.sh.
+#
+# The per-address limiters (login, share, live viewers) are raised: every
+# virtual user comes from one address, so the stock limits would only measure
+# themselves. Everything that decides capacity (DB_POOL_MAX, CPU, memory) stays
+# at its real default and can be changed from the environment, see README.md.
+# Every image is pinned by digest, so a load run measures the same software each
+# time. Dependabot does not watch this file: when the bundled Postgres in the
+# root docker-compose.yml moves, move the one here to the same digest (CI checks).
+name: qbase-load
+
+services:
+  db:
+    image: postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
+    environment:
+      POSTGRES_USER: qbase
+      POSTGRES_PASSWORD: ${LOAD_DB_PASSWORD:?run this through run.sh, which makes the passwords for each run}
+      POSTGRES_DB: qbase
+    shm_size: 256mb
+    # the same settings as the shipped docker-compose.yml
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qbase"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # the published QAuth image: every sign-in and every account is made here
+  qauth-db:
+    image: postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
+    environment:
+      POSTGRES_USER: qauth
+      POSTGRES_PASSWORD: ${LOAD_DB_PASSWORD:?run this through run.sh}
+      POSTGRES_DB: qauth
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qauth"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  qauth:
+    image: qubdi/qauth:${QAUTH_VERSION:-1.0.1}@sha256:8e5218b0d8112ef640d4bb0922563b6c6ef7ac74a20d4cb8b546813cdbc492ba
+    depends_on:
+      qauth-db:
+        condition: service_healthy
+    cpus: ${LOAD_QAUTH_CPUS:-2}
+    mem_limit: ${LOAD_QAUTH_MEM:-1g}
+    environment:
+      QAUTH_DATABASE_URL: postgresql+asyncpg://qauth:${LOAD_DB_PASSWORD:?run this through run.sh}@qauth-db:5432/qauth
+      QAUTH_SECRET_KEY: ${LOAD_QAUTH_SECRET_KEY:?run this through run.sh}
+      QAUTH_SETUP_TOKEN: ${LOAD_SETUP_TOKEN:?run this through run.sh}
+      QAUTH_PUBLIC_URL: http://localhost:8080
+      QAUTH_COOKIE_SECURE: "false"
+      QAUTH_AUTO_MIGRATE: "true"
+      QAUTH_BACKGROUND: "false"
+      QAUTH_OIDC_PROVIDER_ENABLED: "true"
+      QAUTH_REFRESH_IN_BODY: "true"
+      QAUTH_LOG_LEVEL: warning
+      QAUTH_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      # raised on purpose, like QBase's own: every virtual user comes from one address
+      QAUTH_RATE_LIMIT_PER_MINUTE: "100000000"
+      QAUTH_LOGIN_ATTEMPTS: "100000000"
+      QAUTH_ACCOUNT_CEILING_MULTIPLIER: "1000"
+      QAUTH_REDEEM_ATTEMPTS: "100000000"
+      QAUTH_MFA_ADMINS_REQUIRED: "false"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/auth/health', timeout=2).status == 200 else 1)"]
+      start_period: 15s
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  # the QBase image under test: built from this checkout by run.sh, or any image named in LOAD_APP_IMAGE
+  # (e.g. the Node reference image qbase-node:ref, built from the node-reference tag)
+  app:
+    image: ${LOAD_APP_IMAGE:?run this through run.sh}
+    depends_on:
+      db:
+        condition: service_healthy
+      qauth:
+        condition: service_healthy
+    cpus: ${LOAD_APP_CPUS:-2}
+    mem_limit: ${LOAD_APP_MEM:-1g}
+    environment:
+      DATABASE_URL: postgres://qbase:${LOAD_DB_PASSWORD:?run this through run.sh}@db:5432/qbase
+      CONNECTION_KEY: ${LOAD_CONNECTION_KEY:?run this through run.sh}
+      SECRETS_KEY: ${LOAD_SECRETS_KEY:?run this through run.sh}
+      # QAuth is the only sign-in; run.sh registers QBase as an app there and passes the id it got
+      QAUTH_URL: http://qauth:8080
+      QAUTH_CLIENT_ID: ${LOAD_QAUTH_CLIENT_ID:?run this through run.sh}
+      HOST: 0.0.0.0
+      PORT: "3001"
+      # the image serves the editor and keeps the API under /api; emptied, the API is at the root
+      WEB_DIR: ""
+      LOG_LEVEL: warn
+      COOKIE_SECURE: "false"
+      # raised on purpose, see the header
+      AUTH_RATE_LIMIT: "1000000"
+      AUTH_MAX_FAILURES: "1000000"
+      SHARE_RATE_LIMIT: "1000000"
+      LINT_RATE_LIMIT: "1000000"
+      SSE_MAX_PER_LINK: "20000"
+      SSE_MAX_PER_IP: "20000"
+      # every save is audited and published, as in a busy editor session
+      AUDIT_SAVE_MINUTES: "0"
+      # the real defaults, overridable
+      DB_POOL_MAX: ${DB_POOL_MAX:-10}
+      SNAPSHOT_KEEP: ${SNAPSHOT_KEEP:-200}
+    healthcheck:
+      # the image has Python (the Python server) or Node (the Node reference): ask whichever it has
+      test: ["CMD", "sh", "-c", "if command -v python >/dev/null 2>&1; then python -c \"import urllib.request as u;u.urlopen('http://127.0.0.1:3001/health',timeout=2)\"; else node -e \"fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))\"; fi"]
+      start_period: 20s
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  # one-off helpers, started with `docker compose run`
+  seed:
+    image: node:24-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c
+    profiles: ["tools"]
+    working_dir: /load
+    volumes:
+      - ./:/load
+    environment:
+      BASE_URL: http://app:3001
+      QAUTH_BASE: http://qauth:8080/auth
+      # made fresh for each run by run.sh
+      LOAD_SETUP_TOKEN: ${LOAD_SETUP_TOKEN:?run this through run.sh}
+      LOAD_ROOT_PASSWORD: ${LOAD_ROOT_PASSWORD:?run this through run.sh}
+      LOAD_PASSWORD: ${LOAD_PASSWORD:?run this through run.sh}
+      LOAD_USERS: ${LOAD_USERS:-200}
+      LOAD_TABLES: ${LOAD_TABLES:-35}
+      VIEWERS: ${VIEWERS:-500}
+      PUBLISHES: ${PUBLISHES:-5}
+      SSE_P95_MS: ${SSE_P95_MS:-2000}
+
+  k6:
+    image: grafana/k6:2.3.0@sha256:2dd4756ec6e14e62778916e1eb850108e4b499304c02df56760fa0bdb0fba0b8
+    profiles: ["tools"]
+    working_dir: /load
+    volumes:
+      - ./:/load
+    environment:
+      BASE_URL: http://app:3001
+      VUS: ${VUS:-50}
+      DURATION: ${DURATION:-2m}
+      RATE: ${RATE:-100}

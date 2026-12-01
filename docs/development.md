@@ -5,11 +5,15 @@
 ## Tests
 
 ```bash
-npx vitest run                 # editor and shared logic
-cd server && npx vitest run    # backend (needs the database up; by default the tests connect as
-                               # qbase/qbase on port 5433: set TEST_PG_PORT, TEST_PG_USER and
-                               # TEST_PG_PASSWORD for another port, user or password)
+npx vitest run                          # editor and shared logic
+bash python-server/lint.sh              # server: ruff and mypy (strict), in Docker
+bash python-server/run-tests.sh tests   # server: unit, migrations and the black-box suite, in Docker
 ```
+
+`run-tests.sh` runs pytest on Python 3.14 in a Docker image, starts a throwaway PostgreSQL and the server under test
+itself, and needs Docker and a Node on the host (the tests start a small fake of QAuth, a Node script). To use a database
+of your own, set `TEST_PG_PORT`, `TEST_PG_USER` and `TEST_PG_PASSWORD` (default `127.0.0.1:5433`, `qbase`/`qbase`).
+`bash python-server/audit.sh` checks the locked dependencies for known vulnerabilities.
 
 The SQL Server tests need the optional container and skip cleanly without it. Choose a
 password of your own and give it to both the container and the tests:

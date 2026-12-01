@@ -1,4 +1,4 @@
-"""The `startMaintenance` half of server/test/maintenance.test.ts (2 of 13 cases; the 11 others are black-box in
+"""The `startMaintenance` half of node-reference:server/test/maintenance.test.ts (2 of 13 cases; the 11 others are black-box in
 tests/blackbox/test_maintenance.py). White-box: qbase_server.maintenance (module not built yet).
 
 Why white-box: the interval (one hour) is fixed in the server, so "again on every interval" and "stops when told"

@@ -1,4 +1,4 @@
-"""Port of server/test/rate-limit-store-unit.test.ts (9 cases). White-box: qbase_server.lib.rate_limit_store,
+"""Port of node-reference:server/test/rate-limit-store-unit.test.ts (9 cases). White-box: qbase_server.lib.rate_limit_store,
 qbase_server.lib.counters, qbase_server.lib.pg_errors (modules not built yet).
 
 Contract chosen: `counters.create_memory_counters()` returns a store with async `hit(key, window_ms)` ->

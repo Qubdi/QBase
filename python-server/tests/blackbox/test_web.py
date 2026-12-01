@@ -1,4 +1,4 @@
-"""Port of server/test/web.test.ts (19 cases), black-box: serving the editor, and the API beside it.
+"""Port of node-reference:server/test/web.test.ts (19 cases), black-box: serving the editor, and the API beside it.
 
 Node's test builds the app itself (buildApp, loadConfig, a stub Db). Here the real target is started with
 `WEB_DIR=<a folder this file fills>` and asked over HTTP. The constants the Node test imports are written as
@@ -23,9 +23,9 @@ import pytest
 
 from conftest import REPO
 
-# server/src/web.ts
+# node-reference:server/src/web.ts
 VAUL_STYLE_HASH = "sha256-YIjArHm2rkb5J7hX9lUM1bnQ3Kp61MTfluMGkuyKwDw="
-# server/src/web.ts
+# node-reference:server/src/web.ts
 EMPTY_STYLE_HASH = "sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
 
 

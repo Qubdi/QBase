@@ -1,4 +1,4 @@
-"""Port of server/test/request-timeout.test.ts (1 case). White-box: qbase_server.main (module not built yet).
+"""Port of node-reference:server/test/request-timeout.test.ts (1 case). White-box: qbase_server.main (module not built yet).
 
 Contract chosen: `qbase_server.main` exports REQUEST_TIMEOUT_MS and CONNECTION_TIMEOUT_MS (both 120_000 in Node), and
 `create_app(config)` returns an ASGI app with an awaitable `close()` and `app.state.http_timeouts`, a dict with

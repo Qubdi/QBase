@@ -1,4 +1,4 @@
-"""Port of server/test/startup.test.ts (5 cases), black-box.
+"""Port of node-reference:server/test/startup.test.ts (5 cases), black-box.
 
 Node called runStartupTasks(db, config, fakeLog) in process. Here each case seeds the database with SQL, starts a real
 server process on it (start_target.extra() answers only once the start-up tasks have run) and reads the lines the

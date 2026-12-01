@@ -1,4 +1,4 @@
-"""Port of server/test/introspect-failure-modes.test.ts (13 cases): how the introspection routes fail. 11 cases are
+"""Port of node-reference:server/test/introspect-failure-modes.test.ts (13 cases): how the introspection routes fail. 11 cases are
 black-box here; the 2 that need a driver or guard error no real database produces are in
 tests/unit/test_introspect_failure_modes_unit.py.
 

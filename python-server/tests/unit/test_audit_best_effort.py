@@ -1,4 +1,4 @@
-"""White-box half of server/test/audit-best-effort.test.ts (2 of 3 cases; the other is black-box in
+"""White-box half of node-reference:server/test/audit-best-effort.test.ts (2 of 3 cases; the other is black-box in
 tests/blackbox/test_audit_lost_row.py). Module not built yet.
 
 Contract chosen: qbase_server.audit.audit(db_or_tx, user_id=..., action=...) is a coroutine. On a plain db a failed

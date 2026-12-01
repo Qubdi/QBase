@@ -1,4 +1,4 @@
-"""White-box half of server/test/introspect-extras.test.ts (1 of 14 cases; the other 13 are black-box in
+"""White-box half of node-reference:server/test/introspect-extras.test.ts (1 of 14 cases; the other 13 are black-box in
 tests/blackbox/test_introspect_extras.py). Module not built yet.
 
 Contract: qbase_server.introspect.postgres.POSTGRES_QUERIES (dict name -> sql) and

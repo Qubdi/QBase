@@ -34,6 +34,6 @@ jobs:
       - name: Audit editor dependencies, dev included
         run: npm audit --audit-level=moderate
 
+      # the Python server's locked dependencies, the dev and test tools included
       - name: Audit server dependencies, dev included
-        run: npm audit --audit-level=moderate
-        working-directory: server
+        run: AUDIT_ALL_GROUPS=1 bash python-server/audit.sh

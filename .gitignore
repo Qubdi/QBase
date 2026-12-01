@@ -124,9 +124,9 @@ qbase-backup*.sql
 qbase-*.dump
 
 # load test output
-server/load/.seed.json
-server/load/.qauth.json
-server/load/results/
+scripts/load/.seed.json
+scripts/load/.qauth.json
+scripts/load/results/
 
 # a generated comparison page, not one of the audit files
 audit/audit-ui-differences.html

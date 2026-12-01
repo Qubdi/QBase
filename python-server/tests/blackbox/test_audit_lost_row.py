@@ -1,4 +1,4 @@
-"""Black-box half of server/test/audit-best-effort.test.ts (1 of 3 cases; the other 2 are in
+"""Black-box half of node-reference:server/test/audit-best-effort.test.ts (1 of 3 cases; the other 2 are in
 tests/unit/test_audit_best_effort.py).
 
 "is logged with the request id and does not fail a plain-db action": Node spied on console.error; here the server's

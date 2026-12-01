@@ -1,4 +1,4 @@
-"""Port of server/src/lint/routes.ts: lint a diagram (sent in the request, or stored) and keep a diagram's lint settings."""
+"""Port of node-reference:server/src/lint/routes.ts: lint a diagram (sent in the request, or stored) and keep a diagram's lint settings."""
 
 from __future__ import annotations
 

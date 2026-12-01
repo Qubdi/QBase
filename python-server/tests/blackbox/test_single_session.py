@@ -1,4 +1,4 @@
-"""Port of server/test/single-session.test.ts (7 cases): one live session per user. Black-box.
+"""Port of node-reference:server/test/single-session.test.ts (7 cases): one live session per user. Black-box.
 
 Case names are the Node titles in snake_case. Node reads the sessions and diagram_locks tables through drizzle;
 here the `db` fixture reads them with SQL.

@@ -1,4 +1,4 @@
-"""Helper for the reseal tests (not a test module): the value formats of server/src/introspect/crypto-box.ts, written and
+"""Helper for the reseal tests (not a test module): the value formats of node-reference:server/src/introspect/crypto-box.ts, written and
 read by a small Node script, because the Python test image has no AES-GCM library (the Python server will bring one,
 and this file is then rewritten in Python). The script is the algorithm of crypto-box.ts alone, not the server's code:
 

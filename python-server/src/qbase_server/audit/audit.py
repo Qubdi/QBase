@@ -1,4 +1,4 @@
-"""Port of server/src/audit/audit.ts (the writing side): one audit row per action, and the rule for a failed insert.
+"""Port of node-reference:server/src/audit/audit.ts (the writing side): one audit row per action, and the rule for a failed insert.
 
 Ids and names only in a row: never an email, a token or a password, because audit rows outlive the accounts they
 mention. The table has a 1 KB limit per row."""

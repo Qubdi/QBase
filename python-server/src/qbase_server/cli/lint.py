@@ -1,4 +1,4 @@
-"""QBase schema lint for CI (port of server/src/cli/lint.ts):
+"""QBase schema lint for CI (port of node-reference:server/src/cli/lint.ts):
     python -m qbase_server.cli.lint diagram.json [--config lint.json] [--format text|json]
                                     [--fail-on error|warning|info|never] [--database-type postgresql]
 Exit codes: 0 = nothing at or above --fail-on, 1 = findings, 2 = bad usage or unreadable input."""

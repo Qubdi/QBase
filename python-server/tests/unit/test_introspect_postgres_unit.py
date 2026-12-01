@@ -1,4 +1,4 @@
-"""White-box half of server/test/introspect-postgres.test.ts (9 of 25 cases; the other 16 are black-box in
+"""White-box half of node-reference:server/test/introspect-postgres.test.ts (9 of 25 cases; the other 16 are black-box in
 tests/blackbox/test_introspect_postgres.py). Modules not built yet.
 
 Contract chosen for the Python modules:

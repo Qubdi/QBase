@@ -1,4 +1,4 @@
-"""Port of server/test/error-handler.test.ts (2 cases). White-box: qbase_server.main (create_app), qbase_server.config,
+"""Port of node-reference:server/test/error-handler.test.ts (2 cases). White-box: qbase_server.main (create_app), qbase_server.config,
 qbase_server.db.client (module not built yet).
 
 Contract chosen: `qbase_server.config.load_config(env: dict) -> dict` (snake_case keys, e.g. database_url, log_level);

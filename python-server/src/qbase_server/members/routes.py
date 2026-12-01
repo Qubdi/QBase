@@ -1,4 +1,4 @@
-"""Port of server/src/members/routes.ts: who can open a diagram, for people who can edit it. Access is granted per project
+"""Port of node-reference:server/src/members/routes.ts: who can open a diagram, for people who can edit it. Access is granted per project
 by an admin (see the /admin routes), so this is read-only."""
 
 from __future__ import annotations

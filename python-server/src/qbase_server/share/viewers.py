@@ -1,4 +1,4 @@
-"""Port of server/src/share/viewers.ts: open live share streams, counted in the database so the caps hold across every server
+"""Port of node-reference:server/src/share/viewers.ts: open live share streams, counted in the database so the caps hold across every server
 process. A viewer is a row that its stream renews on each heartbeat; rows nobody renews stop counting when they expire."""
 
 from __future__ import annotations

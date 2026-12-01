@@ -14,3 +14,4 @@ services:
   app:
     build:
       context: .
+      dockerfile: server/Dockerfile

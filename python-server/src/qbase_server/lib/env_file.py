@@ -1,6 +1,6 @@
 """Reads settings from a `.env` file into the environment, without replacing a variable that is already set: real
 environment variables win. A missing file is not an error (Docker passes everything as variables). Port of
-server/src/lib/env-file.ts (Node's `process.loadEnvFile`): `KEY=value` lines, `export` prefix, `#` comments, single,
+node-reference:server/src/lib/env-file.ts (Node's `process.loadEnvFile`): `KEY=value` lines, `export` prefix, `#` comments, single,
 double or backtick quotes (a double-quoted value may span lines and reads `\\n` as a newline)."""
 
 from __future__ import annotations

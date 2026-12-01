@@ -1,4 +1,4 @@
-"""Port of server/test/diagram-summary.test.ts (9 cases), black-box.
+"""Port of node-reference:server/test/diagram-summary.test.ts (9 cases), black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks. One app for the file
 (beforeAll -> `module_session`); the cases of the second class build on each other, as in Node.
@@ -9,7 +9,7 @@ read over HTTP:
     GET /diagrams/:id/summary gives the numbers.
   - copes_with_missing_or_odd_content: the route refuses such content (it must be an object with array tables, string
     databaseType), so the odd documents are written into a snapshot with SQL and no stored numbers; the viewer's
-    summary then takes them from the content (the SQL twin of diagramStats, server/src/diagrams/summary.ts). Node's
+    summary then takes them from the content (the SQL twin of diagramStats, node-reference:server/src/diagrams/summary.ts). Node's
     `undefined` has no jsonb form and is covered by JSON null; `{}` is also saved through the real route.
   NOT ported: databaseType: 5 / createdAt: 12 -> null (the SQL fallback gives "5" / "12", unlike diagramStats).
 """

@@ -1,4 +1,4 @@
-"""Port of server/test/events-keepalive.test.ts (2 cases). White-box: qbase_server.events (module not built yet).
+"""Port of node-reference:server/test/events-keepalive.test.ts (2 cases). White-box: qbase_server.events (module not built yet).
 
 Contract chosen: listen_client_config(url) -> dict of libpq connection parameters of the LISTEN connection: "conninfo"
 is the URL as given, "keepalives" is 1 and "keepalives_idle" is 10 (psycopg passes them to libpq).

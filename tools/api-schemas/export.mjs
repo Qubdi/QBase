@@ -2,7 +2,7 @@
 // for the black-box contract test python-server/tests/blackbox/test_client_contract.py, which cannot run zod.
 //
 // Re-run after any change to api-schemas.ts, from the repo root, and commit the output:
-//   server/node_modules/.bin/tsx tools/api-schemas/export.mjs
+//   node tools/api-schemas/export.mjs        (Node 24 runs the TypeScript it imports as it is)
 //
 // Output: python-server/tests/_spec/fixtures/api-schemas.json (sorted keys, stable: the same input gives the same bytes).
 // The schemas have no transforms or refinements, so nothing is lost: loose objects stay open (additionalProperties

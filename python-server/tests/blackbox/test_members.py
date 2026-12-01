@@ -1,4 +1,4 @@
-"""Port of server/test/members.test.ts (4 cases): the read-only member list of a diagram. Black-box.
+"""Port of node-reference:server/test/members.test.ts (4 cases): the read-only member list of a diagram. Black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks.
 """

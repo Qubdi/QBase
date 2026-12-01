@@ -1,4 +1,4 @@
-"""The application (port of server/src/app.ts): `create_app(config, db)` builds the FastAPI app.
+"""The application (port of node-reference:server/src/app.ts): `create_app(config, db)` builds the FastAPI app.
 
 One ASGI middleware (`ApiShell`) stands where Fastify's hooks stood: the request id and the log lines, CORS, the Origin
 check on changing requests, the security headers on every response, and the error answers (nothing a server error

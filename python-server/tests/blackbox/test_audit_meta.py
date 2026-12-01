@@ -1,4 +1,4 @@
-"""The route half of server/test/audit-meta.test.ts (14 of 18 cases; the 4 cleanMeta cases are in
+"""The route half of node-reference:server/test/audit-meta.test.ts (14 of 18 cases; the 4 cleanMeta cases are in
 tests/unit/test_clean_meta.py). Black-box.
 
 Node ran the `describe` blocks in order over shared state (projectId, targetId, diagramId); the classes below keep

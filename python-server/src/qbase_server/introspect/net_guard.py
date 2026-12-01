@@ -1,4 +1,4 @@
-"""Guards for the outbound connections of introspection and drift (port of server/src/introspect/net-guard.ts): where the
+"""Guards for the outbound connections of introspection and drift (port of node-reference:server/src/introspect/net-guard.ts): where the
 server may connect to on behalf of a user. Private, loopback and link-local addresses are refused unless an allow-list
 names them, and the connection goes to the address that was checked, not to a fresh DNS answer."""
 

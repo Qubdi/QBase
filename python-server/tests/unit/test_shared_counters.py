@@ -1,4 +1,4 @@
-"""White-box half of server/test/shared-counters.test.ts (12 of 14 cases; the 2 cross-process limit cases are black-box
+"""White-box half of node-reference:server/test/shared-counters.test.ts (12 of 14 cases; the 2 cross-process limit cases are black-box
 in tests/blackbox/test_shared_limits.py). Modules not built yet.
 
 Contract chosen for the Python modules (all coroutines are awaited inside `asyncio.run`):

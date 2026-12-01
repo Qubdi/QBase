@@ -1,4 +1,4 @@
-"""The viewer-table half of server/test/live-viewers.test.ts (7 of 8 cases; the two-process endpoint case is black-box in
+"""The viewer-table half of node-reference:server/test/live-viewers.test.ts (7 of 8 cases; the two-process endpoint case is black-box in
 tests/blackbox/test_live_viewers.py). White-box: qbase_server.share.viewers (module not built yet).
 
 Contract chosen (coroutines run in `asyncio.run`; `create_db(url)` makes its own pool, so two calls are two "processes"):

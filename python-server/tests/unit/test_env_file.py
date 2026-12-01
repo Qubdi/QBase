@@ -1,4 +1,4 @@
-"""Port of server/test/env-file.test.ts (3 cases). White-box: qbase_server.lib.env_file (module not built yet).
+"""Port of node-reference:server/test/env-file.test.ts (3 cases). White-box: qbase_server.lib.env_file (module not built yet).
 
 load_env_file(path) puts KEY=value lines into os.environ without replacing a variable that is already set.
 """

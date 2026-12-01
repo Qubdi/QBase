@@ -1,4 +1,4 @@
-"""Port of server/test/request-hardening.test.ts (21 cases), black-box.
+"""Port of node-reference:server/test/request-hardening.test.ts (21 cases), black-box.
 
 What the API does with requests that are malformed, oversized, of the wrong type or shaped to attack the parser:
 always a 4xx that names no internals, never a 500 and never a change.

@@ -1,4 +1,4 @@
-"""Port of server/test/lint-cli-shape.test.ts (5 cases). White-box: qbase_server.cli.lint (module not built yet).
+"""Port of node-reference:server/test/lint-cli-shape.test.ts (5 cases). White-box: qbase_server.cli.lint (module not built yet).
 
 Contract: see tests/unit/test_lint_cli.py (run_cli(argv, io) -> exit code; io has read_file, out, err).
 """

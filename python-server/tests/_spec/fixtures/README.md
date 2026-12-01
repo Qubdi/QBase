@@ -1,6 +1,6 @@
 # Spec fixtures
 
-Captured from the converted (QAuth-only) Node server by `bash test.sh capture` (source: `server/capture/fixtures.capture.ts`).
+Captured from the converted (QAuth-only) Node server by `bash test.sh capture` (source: `node-reference:server/capture/fixtures.capture.ts`).
 All data is made up; the keys are test keys named in `crypto-box.json`. A re-capture changes tokens, dates and ciphertexts
 (they are random), so the Python tests must compare shapes, headers and decrypted values, not these exact bytes.
 

@@ -1,4 +1,4 @@
-"""Port of server/test/introspect-guards.test.ts (79 cases). White-box: qbase_server.introspect.* (modules not built yet).
+"""Port of node-reference:server/test/introspect-guards.test.ts (79 cases). White-box: qbase_server.introspect.* (modules not built yet).
 
 Contract chosen for the Python modules (snake_case of the Node names):
   qbase_server.introspect.readonly_guard

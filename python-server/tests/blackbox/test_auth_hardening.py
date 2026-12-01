@@ -1,4 +1,4 @@
-"""Port of server/test/auth-hardening.test.ts (5 cases), black-box.
+"""Port of node-reference:server/test/auth-hardening.test.ts (5 cases), black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks. The two idle-session
 cases need their own SESSION_IDLE_DAYS, so each lives in a class with its own `config` marker (Node built a new app

@@ -1,4 +1,4 @@
-"""Port of server/test/body-auth.test.ts (4 cases), black-box.
+"""Port of node-reference:server/test/body-auth.test.ts (4 cases), black-box.
 
 The session is checked before the body is read: someone with no session cannot make the server buffer and parse a
 diagram-sized body.

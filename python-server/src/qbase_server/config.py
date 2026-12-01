@@ -1,4 +1,4 @@
-"""The server's settings, read from environment variables (port of server/src/config.ts).
+"""The server's settings, read from environment variables (port of node-reference:server/src/config.ts).
 
 The names, defaults, ranges and error messages are the Node server's, so an existing `.env` keeps working.
 `load_config(env)` takes the whole environment as a dict (it never reads the process environment itself) and raises

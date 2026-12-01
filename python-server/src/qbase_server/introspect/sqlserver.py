@@ -1,4 +1,4 @@
-"""Port of server/src/introspect/sqlserver.ts: reads a SQL Server catalog into the metadata the importer expects.
+"""Port of node-reference:server/src/introspect/sqlserver.ts: reads a SQL Server catalog into the metadata the importer expects.
 
 The driver is pyodbc over Microsoft's ODBC Driver 18 (owner's decision). Every query is one of the fixed texts below
 (checked by the allowlist and the denylist before it leaves). The ODBC driver opens its own socket, so the wire goes

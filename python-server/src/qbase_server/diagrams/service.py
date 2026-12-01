@@ -1,4 +1,4 @@
-"""Port of server/src/diagrams/service.ts: what a diagram looks like to the person asking, and publishing (snapshots)."""
+"""Port of node-reference:server/src/diagrams/service.ts: what a diagram looks like to the person asking, and publishing (snapshots)."""
 
 from __future__ import annotations
 

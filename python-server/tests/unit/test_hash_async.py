@@ -1,4 +1,4 @@
-"""Port of server/test/hash-async.test.ts (4 cases). White-box: qbase_server.lib.hash (module not built yet).
+"""Port of node-reference:server/test/hash-async.test.ts (4 cases). White-box: qbase_server.lib.hash (module not built yet).
 
 Contract chosen for the Python module: `diagram_hash_async(title, content)` is a coroutine returning the same hex
 string as `diagram_hash`. The Node event-loop case (monitorEventLoopDelay, max delay < 150 ms) becomes an asyncio

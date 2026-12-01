@@ -1,4 +1,4 @@
-"""Port of server/test/introspect-sqlserver.test.ts (17 cases). White-box and needing a real SQL Server:
+"""Port of node-reference:server/test/introspect-sqlserver.test.ts (17 cases). White-box and needing a real SQL Server:
 qbase_server.introspect.sqlserver. They skip when no SQL Server answers (see below).
 
 Environment, as in Node (docker-compose.mssql.yml): MSSQL_SA_PASSWORD (without it the cases skip), MSSQL_PORT

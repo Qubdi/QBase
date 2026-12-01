@@ -1,4 +1,4 @@
-"""Port of server/src/drift/routes.ts: a diagram's drift check, its settings, reports and the webhook. Drift reports describe
+"""Port of node-reference:server/src/drift/routes.ts: a diagram's drift check, its settings, reports and the webhook. Drift reports describe
 the working copy, so only people who can edit it may see them. Mounted under /diagrams."""
 
 from __future__ import annotations

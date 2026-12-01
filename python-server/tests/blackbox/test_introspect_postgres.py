@@ -1,4 +1,4 @@
-"""Black-box half of server/test/introspect-postgres.test.ts (16 of 25 cases; the other 9 are white-box in
+"""Black-box half of node-reference:server/test/introspect-postgres.test.ts (16 of 25 cases; the other 9 are white-box in
 tests/unit/test_introspect_postgres_unit.py). POST /introspect and /introspect/catalog over a real database.
 
 Node built a PostgresIntrospector on a client it wrapped. Here the same database (the sample DDL of

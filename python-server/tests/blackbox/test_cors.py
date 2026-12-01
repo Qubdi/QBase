@@ -1,4 +1,4 @@
-"""Port of server/test/cors.test.ts (7 cases), black-box.
+"""Port of node-reference:server/test/cors.test.ts (7 cases), black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks. Node built a new app per
 case with a corsOrigin; here each settings group is a class with its own `config` marker (CORS_ORIGIN; an empty value

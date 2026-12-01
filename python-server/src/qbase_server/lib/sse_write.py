@@ -1,4 +1,4 @@
-"""Port of server/src/lib/sse-write.ts: constants of a live stream (Server-Sent Events) over a streaming response. The
+"""Port of node-reference:server/src/lib/sse-write.ts: constants of a live stream (Server-Sent Events) over a streaming response. The
 security and CORS headers are added to a stream like to every API response, by the app's response shell."""
 
 from collections.abc import Callable

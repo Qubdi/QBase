@@ -1,4 +1,4 @@
-"""Port of server/test/db-scale.test.ts, default-settings half (7 of 13 cases). The 5 'saving a diagram' cases need
+"""Port of node-reference:server/test/db-scale.test.ts, default-settings half (7 of 13 cases). The 5 'saving a diagram' cases need
 other settings and are in tests/blackbox/test_db_scale_saving.py; the lock-release case is white-box in
 tests/unit/test_db_scale_unit.py. Black-box.
 

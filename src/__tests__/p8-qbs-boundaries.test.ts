@@ -103,32 +103,9 @@ describe('QBS-050 the admin page and share viewer use no editor module', () => {
     });
 });
 
-describe('QBS-051 the server needs only the metadata type file and shared/', () => {
-    const serverFiles = walk(join(REPO, 'server/src')).filter((f) =>
-        /\.ts$/.test(f)
-    );
-    it('every import that leaves server/ points into shared/ or at the metadata type file', () => {
-        const outside: string[] = [];
-        for (const file of serverFiles)
-            for (const spec of importsOf(file)) {
-                if (!spec.startsWith('.')) continue;
-                const target = resolve(
-                    dirname(file),
-                    spec.replace(/\.js$/, '')
-                );
-                if (target.startsWith(join(REPO, 'server'))) continue;
-                const ok =
-                    target.startsWith(join(REPO, 'shared')) ||
-                    target ===
-                        join(
-                            REPO,
-                            'src/lib/data/import-metadata/metadata-types/database-metadata'
-                        );
-                if (!ok) outside.push(`${relative(REPO, file)} -> ${spec}`);
-            }
-        expect(outside).toEqual([]);
-    });
-
+// The TypeScript server this describe once checked (QBS-051: its imports left only for shared/ and the metadata
+// type file) is gone: the server is Python now and reads neither. What stays is the editor's side of the boundary.
+describe('QBS-051 shared/ and the metadata type file stay free of the editor', () => {
     it('shared/ imports nothing from the editor', () => {
         for (const file of walk(join(REPO, 'shared')).filter(
             (f) => f.endsWith('.ts') && !f.includes('__tests__')
@@ -137,7 +114,8 @@ describe('QBS-051 the server needs only the metadata type file and shared/', () 
                 expect(spec, file).not.toMatch(/^@\/|\.\.\/src\//);
     });
 
-    it('the metadata type file needs only zod, and the Docker build copies it and shared/', () => {
+    // (the image used to copy this file and shared/ for the TypeScript server; the Python server needs neither)
+    it('the metadata type file needs only zod', () => {
         expect(
             importsOf(
                 join(
@@ -146,11 +124,6 @@ describe('QBS-051 the server needs only the metadata type file and shared/', () 
                 )
             )
         ).toEqual(['zod']);
-        const docker = readFileSync(join(REPO, 'Dockerfile'), 'utf8');
-        expect(docker).toMatch(/COPY shared\//);
-        expect(docker).toMatch(
-            /COPY src\/lib\/data\/import-metadata\/metadata-types\//
-        );
     });
 });
 

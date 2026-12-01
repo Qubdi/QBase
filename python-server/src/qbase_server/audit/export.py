@@ -1,4 +1,4 @@
-"""Port of server/src/audit/export.ts: the audit log as a CSV file, for the same filters as the Activity list."""
+"""Port of node-reference:server/src/audit/export.ts: the audit log as a CSV file, for the same filters as the Activity list."""
 
 from __future__ import annotations
 

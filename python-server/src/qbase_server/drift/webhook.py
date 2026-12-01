@@ -1,4 +1,4 @@
-"""Port of server/src/drift/webhook.ts: the webhook a drift check tells about new drift.
+"""Port of node-reference:server/src/drift/webhook.ts: the webhook a drift check tells about new drift.
 
 The stored URL is encrypted (its path and query may hold a token), bound to the diagram it belongs to. A webhook is sent to
 over https (plain http only to a host the allow-list names), through the same private-address guard as database connections,

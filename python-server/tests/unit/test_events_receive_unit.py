@@ -1,4 +1,4 @@
-"""White-box part of server/test/events-receive.test.ts (2 of 3 cases; the junk-and-real-messages case is black-box in
+"""White-box part of node-reference:server/test/events-receive.test.ts (2 of 3 cases; the junk-and-real-messages case is black-box in
 tests/blackbox/test_events_receive.py). Module not built yet.
 
 Contract chosen: qbase_server.events: EVENTS_CHANNEL, create_event_bus(); `await bus.start_bridge(database_url=...,

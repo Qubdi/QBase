@@ -1,4 +1,4 @@
-"""Port of server/src/maintenance.ts: the clean-up that runs once at start and then every hour.
+"""Port of node-reference:server/src/maintenance.ts: the clean-up that runs once at start and then every hour.
 
 Every row removed here was already ignored by the readers; this only keeps the tables small. One step failing never skips
 the ones after it. One server process at a time runs it (a Postgres advisory lock); the others skip that hour."""

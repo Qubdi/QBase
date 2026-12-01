@@ -1,4 +1,4 @@
-"""Port of server/test/gzip-save.test.ts (7 cases), black-box.
+"""Port of node-reference:server/test/gzip-save.test.ts (7 cases), black-box.
 
 A browser cap on a request sent as the page closes is 64 KiB, so the editor gzips a larger final save. The server
 inflates it, up to the diagram limit.

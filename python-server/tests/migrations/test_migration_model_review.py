@@ -1,4 +1,4 @@
-"""Port of server/test/migration-model-review.test.ts (8 cases): migration 0015 (model review) run against a database
+"""Port of node-reference:server/test/migration-model-review.test.ts (8 cases): migration 0015 (model review) run against a database
 that already holds data in the old shape. Each group gets its own throwaway database; it stops after 0015, so later
 migrations never change what this test checks. migration_runner.py applies the drizzle SQL files."""
 

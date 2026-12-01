@@ -1,4 +1,4 @@
-"""Port of server/test/admin-user-management.test.ts, the first `describe` (34 of 38 cases); the two-admin cases are in
+"""Port of node-reference:server/test/admin-user-management.test.ts, the first `describe` (34 of 38 cases); the two-admin cases are in
 tests/blackbox/test_admin_two_admins.py. Black-box.
 
 Node's `ctx.db` reads and writes become SQL over psycopg; `createSession(db, id, 7)` (a session with no browser) is a

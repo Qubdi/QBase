@@ -1,6 +1,6 @@
-"""Port of server/test/publish-limit.test.ts (2 cases), black-box.
+"""Port of node-reference:server/test/publish-limit.test.ts (2 cases), black-box.
 
-PUBLISH_RATE_LIMIT is 20 versions a minute per user (server/src/diagrams/routes.ts); Node imported the constant, here
+PUBLISH_RATE_LIMIT is 20 versions a minute per user (node-reference:server/src/diagrams/routes.ts); Node imported the constant, here
 it is a literal. One app for the file (beforeAll -> module_session).
 """
 
@@ -10,7 +10,7 @@ import pytest
 
 from helpers import Session
 
-PUBLISH_RATE_LIMIT = 20  # server/src/diagrams/routes.ts
+PUBLISH_RATE_LIMIT = 20  # node-reference:server/src/diagrams/routes.ts
 
 
 @pytest.fixture(scope="module")

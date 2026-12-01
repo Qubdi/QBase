@@ -1,8 +1,8 @@
-"""The HTTP half of server/test/lint.test.ts (21 of 37 cases: the lint API, 17, and the route limits, 4). Black-box.
+"""The HTTP half of node-reference:server/test/lint.test.ts (21 of 37 cases: the lint API, 17, and the route limits, 4). Black-box.
 The 16 lint CLI cases are white-box in tests/unit/test_lint_cli.py.
 
-Fixture: tests/_spec/fixtures/postgres-diagram.json (copy of server/test/fixtures/postgres-diagram.json).
-Literals: LINT_BODY_LIMIT = 5 MiB (server/src/lint/routes.ts).
+Fixture: tests/_spec/fixtures/postgres-diagram.json (copy of node-reference:server/test/fixtures/postgres-diagram.json).
+Literals: LINT_BODY_LIMIT = 5 MiB (node-reference:server/src/lint/routes.ts).
 The API group shares one server and one set of diagrams, in Node's order. The limit cases need LINT_RATE_LIMIT=2 and
 run last, each on its own clean slate (config marker); the first server is replaced when they start.
 """

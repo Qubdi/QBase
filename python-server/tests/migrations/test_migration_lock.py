@@ -1,4 +1,4 @@
-"""Port of server/test/migration-lock.test.ts (1 case): replicas that start together must not run the migrations at
+"""Port of node-reference:server/test/migration-lock.test.ts (1 case): replicas that start together must not run the migrations at
 once. Black-box: Node called runMigrations from four pools; here four server processes are started at the same moment on
 an empty database (start_target.extra with its own DATABASE_URL), each of which migrates at start-up.
 

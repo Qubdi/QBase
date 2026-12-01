@@ -1,4 +1,4 @@
-"""Orderly shutdown (port of server/src/shutdown.ts).
+"""Orderly shutdown (port of node-reference:server/src/shutdown.ts).
 
 `create_shutdown(deps)` returns an async `shutdown(signal, crashed=False)`. It runs once, however many signals arrive:
 maintenance and the app stop together (a long clean-up pass must not hold the app open), then the events bridge, then

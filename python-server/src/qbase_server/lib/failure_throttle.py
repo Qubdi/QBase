@@ -1,4 +1,4 @@
-"""Port of server/src/lib/failure-throttle.ts: counts failures per key (an email address, an account) and blocks the
+"""Port of node-reference:server/src/lib/failure-throttle.ts: counts failures per key (an email address, an account) and blocks the
 key once it has `max` of them inside `window_ms`, until the window has passed since the first one. Slows guessing of
 one account from many addresses, which a per-address limit cannot. The counts live in `store` (shared by every server
 process when it is the database-backed one)."""

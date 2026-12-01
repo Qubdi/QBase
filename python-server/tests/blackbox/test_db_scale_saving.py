@@ -1,4 +1,4 @@
-"""Port of server/test/db-scale.test.ts, 'saving a diagram' half (5 of 13 cases; the others are in
+"""Port of node-reference:server/test/db-scale.test.ts, 'saving a diagram' half (5 of 13 cases; the others are in
 tests/blackbox/test_db_scale.py and tests/unit/test_db_scale_unit.py). Black-box.
 
 `createTestApp({ auditSaveMinutes: 60, autoPublishCoalesceSeconds: 300 })` is the file's config marker

@@ -1,4 +1,4 @@
-"""Runs the migrations (port of runMigrations in server/src/db/client.ts), with Alembic.
+"""Runs the migrations (port of runMigrations in node-reference:server/src/db/client.ts), with Alembic.
 
 The history is the Node server's: each Alembic revision (0000 ... 0032) applies the SQL file of the drizzle migration of
 the same number, unchanged, from migrations/sql/. A database the Node server migrated (it has drizzle's

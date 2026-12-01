@@ -1,4 +1,4 @@
-"""Black-box part of server/test/events-bridge.test.ts (4 of 5 cases; "stays inside one process without a bridge" is
+"""Black-box part of node-reference:server/test/events-bridge.test.ts (4 of 5 cases; "stays inside one process without a bridge" is
 white-box in tests/unit/test_events_bridge_unit.py).
 
 Node: two event buses stood for two replicas sharing one database. Here: two server processes on one database

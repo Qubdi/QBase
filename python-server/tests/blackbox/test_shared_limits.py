@@ -1,4 +1,4 @@
-"""Black-box half of server/test/shared-counters.test.ts (2 of 14 cases; the other 12 are in
+"""Black-box half of node-reference:server/test/shared-counters.test.ts (2 of 14 cases; the other 12 are in
 tests/unit/test_shared_counters.py).
 
 "limits that hold across two server processes": two server processes on one database, one allowance.

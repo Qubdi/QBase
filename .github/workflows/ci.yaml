@@ -46,9 +46,9 @@ jobs:
         run: npm run test:ci
 
   server:
-    name: Server (lint, typecheck, build, test) on PostgreSQL ${{ matrix.postgres.major }}
+    name: Server (lint, typecheck, test) on PostgreSQL ${{ matrix.postgres.major }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     # docs/install.md says PostgreSQL 16 or newer: the oldest supported major and the
     # one the bundled compose file runs both get the whole server suite
     strategy:
@@ -59,9 +59,6 @@ jobs:
             image: postgres:16-alpine@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139
           - major: 18
             image: postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
-    defaults:
-      run:
-        working-directory: server
     services:
       # the server tests expect this database on localhost:5433
       postgres:
@@ -83,40 +80,35 @@ jobs:
         with:
           persist-credentials: false
 
+      # the tests start a small fake of QAuth, a Node script without dependencies
       - name: Use Node.js 24.x
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.x
-          cache: npm
-          cache-dependency-path: server/package-lock.json
 
-      - name: Install dependencies
-        run: npm ci
+      # Python 3.14 and uv come from the test image, built by these scripts
+      - name: Lint and typecheck
+        run: bash python-server/lint.sh
 
-      - name: Lint
-        run: npm run lint
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Build
-        run: npm run build
-
-      - name: Run tests
-        run: npx vitest run
+      - name: Run tests (unit, migrations and the black-box suite against the server)
+        run: bash python-server/run-tests.sh tests -q
+        env:
+          TEST_PG_PORT: "5433"
+          TEST_PG_USER: qbase
+          TEST_PG_PASSWORD: qbase
 
   mssql:
     name: Server SQL Server introspection tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: server
     env:
       # throwaway value for this run only; setting it makes the SQL Server tests
       # required in CI, so they fail instead of skipping
       MSSQL_SA_PASSWORD: Ci-only-Passw0rd!
       REQUIRE_MSSQL: "1"
+      TEST_PG_PORT: "5433"
+      TEST_PG_USER: qbase
+      TEST_PG_PASSWORD: qbase
     services:
       # the app side of the tests still expects this database on localhost:5433
       postgres:
@@ -156,14 +148,9 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.x
-          cache: npm
-          cache-dependency-path: server/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
 
       - name: Run the SQL Server introspection tests
-        run: npx vitest run test/introspect-sqlserver.test.ts test/introspect-sqlserver-unit.test.ts test/introspect-mssql-required.test.ts
+        run: bash python-server/run-tests.sh tests/unit/test_introspect_sqlserver.py tests/unit/test_introspect_mssql_required.py -q
 
   audit:
     name: Dependency audit and secret scan
@@ -188,8 +175,7 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
       - name: Audit server dependencies
-        run: npm audit --omit=dev --audit-level=high
-        working-directory: server
+        run: bash python-server/audit.sh
 
       - name: Scan for committed secrets
         run: >-
@@ -208,17 +194,20 @@ jobs:
           persist-credentials: false
 
       - name: Build image
-        run: docker build -t qubdi/qbase:ci .
+        run: docker build -f server/Dockerfile -t qubdi/qbase:ci .
 
       # the image has to start, migrate and answer, not just build
-      - name: Start the image with its database and check /api/health
+      - name: Start the image with its database and check /health
         run: |
           docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build --wait --wait-timeout 120
-          curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-connrefused http://127.0.0.1:8080/api/health
+          curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-connrefused http://127.0.0.1:8080/health
         env:
           # throwaway values for this run only
           POSTGRES_PASSWORD: ci-only-password
           CONNECTION_KEY: ci-only-connection-key-0123456789abcdef
+          # QAuth is only called when somebody signs in: the server starts and answers /health without it
+          QAUTH_URL: http://qauth.invalid:8080
+          QAUTH_CLIENT_ID: ci-only-client-id
 
       - name: Show the app log if the check failed
         if: failure()
@@ -226,6 +215,9 @@ jobs:
         env:
           POSTGRES_PASSWORD: ci-only-password
           CONNECTION_KEY: ci-only-connection-key-0123456789abcdef
+          # QAuth is only called when somebody signs in: the server starts and answers /health without it
+          QAUTH_URL: http://qauth.invalid:8080
+          QAUTH_CLIENT_ID: ci-only-client-id
 
       # the tests and the shipped database must be the same image
       - name: Check the database image is pinned the same everywhere

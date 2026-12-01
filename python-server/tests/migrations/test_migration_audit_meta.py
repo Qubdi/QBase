@@ -1,4 +1,4 @@
-"""Port of server/test/migration-audit-meta.test.ts (9 cases): migration 0016 (audit meta and sign-in tracking) run
+"""Port of node-reference:server/test/migration-audit-meta.test.ts (9 cases): migration 0016 (audit meta and sign-in tracking) run
 against a database that already holds users, sessions and audit rows in the old shape. Own throwaway database; stops
 after 0016. SQL only (see migration_helpers.py).
 """

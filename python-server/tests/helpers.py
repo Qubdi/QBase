@@ -1,4 +1,4 @@
-"""Port of server/test/helpers.ts: sign people in through the fake QAuth, make projects, grants and diagrams.
+"""Port of node-reference:server/test/helpers.ts: sign people in through the fake QAuth, make projects, grants and diagrams.
 
 All calls go over HTTP to the target (Node today, Python later); the database is only read or reset through SQL.
 """

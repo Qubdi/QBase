@@ -1,6 +1,6 @@
 """Introspection must never change the target database.
 
-Port of server/src/introspect/readonly-guard.ts. Every query a driver sends is checked twice before it leaves: it must
+Port of node-reference:server/src/introspect/readonly-guard.ts. Every query a driver sends is checked twice before it leaves: it must
 be one of the fixed queries the driver registered (query_allowlist, the primary control), and it must pass
 assert_read_only_sql (a denylist kept as defence in depth), on top of the database-level protections.
 """

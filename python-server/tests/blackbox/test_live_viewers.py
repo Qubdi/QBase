@@ -1,4 +1,4 @@
-"""Black-box half of server/test/live-viewers.test.ts (1 of 8 cases; the 7 viewer-table cases are in
+"""Black-box half of node-reference:server/test/live-viewers.test.ts (1 of 8 cases; the 7 viewer-table cases are in
 tests/unit/test_live_viewers_db.py).
 
 "the live stream endpoint with two processes": two server processes on one database with SSE_MAX_PER_LINK=2; viewers of

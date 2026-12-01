@@ -1,4 +1,4 @@
-"""Port of server/src/startup.ts: what runs once after the migrations and before the server listens.
+"""Port of node-reference:server/src/startup.ts: what runs once after the migrations and before the server listens.
 
 A failure of either re-seal leaves the values as they were and never stops the server from starting."""
 

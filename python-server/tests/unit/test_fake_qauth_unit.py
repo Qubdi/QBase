@@ -1,4 +1,4 @@
-"""Port of server/test/fake-qauth.test.ts (6 cases). White-box: qbase_server.auth.qauth (module not built yet).
+"""Port of node-reference:server/test/fake-qauth.test.ts (6 cases). White-box: qbase_server.auth.qauth (module not built yet).
 
 The standalone fake QAuth (tools/fake-qauth, the `fake_qauth` fixture) answers the way QBase's own QAuth client expects.
 

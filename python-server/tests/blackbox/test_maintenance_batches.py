@@ -1,4 +1,4 @@
-"""Port of server/test/maintenance-batches.test.ts (2 cases): the prune deletes go a batch at a time. Black-box.
+"""Port of node-reference:server/test/maintenance-batches.test.ts (2 cases): the prune deletes go a batch at a time. Black-box.
 
 Node called pruneSnapshots(db, 3, 4) and pruneDriftReports(db, 2, 5) with a small batch. The batch is fixed in the
 server (PRUNE_BATCH = 5000) and the job runs when the server starts, so each case seeds more than two batches of rows

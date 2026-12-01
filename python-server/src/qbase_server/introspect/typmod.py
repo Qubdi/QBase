@@ -1,4 +1,4 @@
-"""Port of server/src/introspect/typmod.ts: PostgreSQL keeps type parameters (length, precision, scale) in one integer,
+"""Port of node-reference:server/src/introspect/typmod.ts: PostgreSQL keeps type parameters (length, precision, scale) in one integer,
 atttypmod. This decodes it for the types where it means something."""
 
 from __future__ import annotations

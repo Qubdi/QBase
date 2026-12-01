@@ -1,4 +1,4 @@
-"""Port of server/test/share-token-copy.test.ts (3 cases): copying an active share link again. Black-box.
+"""Port of node-reference:server/test/share-token-copy.test.ts (3 cases): copying an active share link again. Black-box.
 
 Node passed connectionKey 'a-test-key-of-16-chars'; here CONNECTION_KEY is 32 characters (the environment minimum).
 "without a key" is the default target: CONNECTION_KEY is not set (the harness only sets SECRETS_KEY).

@@ -76,13 +76,13 @@ services:
       SECRETS_KEY: ${SECRETS_KEY:-}
       ALLOW_SHORT_KEYS: ${ALLOW_SHORT_KEYS:-}
       # QAuth is the only sign-in
-      QAUTH_URL: ${QAUTH_URL:?Set QAUTH_URL in .env: where QAuth is (see docs/configuration.md)}
-      QAUTH_CLIENT_ID: ${QAUTH_CLIENT_ID:?Set QAUTH_CLIENT_ID in .env: the id QAuth gave QBase}
+      QAUTH_URL: ${QAUTH_URL:?Set QAUTH_URL in .env (where QAuth is, see docs/configuration.md)}
+      QAUTH_CLIENT_ID: ${QAUTH_CLIENT_ID:?Set QAUTH_CLIENT_ID in .env (the id QAuth gave QBase)}
       INTROSPECT_ALLOW_HOSTS: ${INTROSPECT_ALLOW_HOSTS:-}
       INTROSPECT_ALLOW_PRIVILEGED: ${INTROSPECT_ALLOW_PRIVILEGED:-}
       WEBHOOK_ALLOW_HOSTS: ${WEBHOOK_ALLOW_HOSTS:-}
       PORT: "3001"
-      # the rest of the server's settings (see server/.env.example); the
+      # the rest of the server's settings (see python-server/.env.example); the
       # defaults here are the server's own
       SESSION_DAYS: ${SESSION_DAYS:-30}
       SESSION_IDLE_DAYS: ${SESSION_IDLE_DAYS:-14}

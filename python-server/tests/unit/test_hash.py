@@ -1,4 +1,4 @@
-"""Port of server/test/hash.test.ts (7 cases). White-box: qbase_server.lib.hash (module not built yet).
+"""Port of node-reference:server/test/hash.test.ts (7 cases). White-box: qbase_server.lib.hash (module not built yet).
 
 Contract chosen for the Python module: stable_stringify(value) -> str (compact JSON, object keys sorted recursively,
 non-ASCII kept) and diagram_hash(title, content) -> str (sha256 hex of stable_stringify({"title", "content"}), the

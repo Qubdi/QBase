@@ -1,4 +1,4 @@
-"""Port of server/test/p8-dat-server-limits.test.ts (5 cases). White-box: qbase_server.config and
+"""Port of node-reference:server/test/p8-dat-server-limits.test.ts (5 cases). White-box: qbase_server.config and
 qbase_server.diagrams.routes (modules not built yet).
 
 Contract chosen: `load_config(env: dict[str, str])` returns an object with `diagram_body_limit`, `body_limit`,

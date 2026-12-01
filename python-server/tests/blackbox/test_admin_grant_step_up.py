@@ -1,4 +1,4 @@
-"""Port of server/test/admin-grant-step-up.test.ts (6 cases): making an administrator, the acting admin proves who
+"""Port of node-reference:server/test/admin-grant-step-up.test.ts (6 cases): making an administrator, the acting admin proves who
 they are (SEC-037). Black-box. One app for the file; the cases share state in order, as in Node.
 """
 

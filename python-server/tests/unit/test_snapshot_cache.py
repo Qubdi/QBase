@@ -1,4 +1,4 @@
-"""Port of server/test/snapshot-cache.test.ts (9 cases). White-box: qbase_server.share.snapshot_cache (module not built yet).
+"""Port of node-reference:server/test/snapshot-cache.test.ts (9 cases). White-box: qbase_server.share.snapshot_cache (module not built yet).
 
 Contract chosen: create_snapshot_cache(db, ttl_ms=2000, max_entries=16, *, latest_snapshot, latest_snapshot_meta, clock, bus)
 -> cache with `await get(diagram_id)`, `await version(diagram_id)` and close(). latest_snapshot(db, id) and

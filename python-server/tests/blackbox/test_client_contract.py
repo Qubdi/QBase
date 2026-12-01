@@ -1,4 +1,4 @@
-"""Port of server/test/client-contract.test.ts (4 cases), black-box.
+"""Port of node-reference:server/test/client-contract.test.ts (4 cases), black-box.
 
 The Node test checks real answers against the editor's zod schemas (src/lib/qubdi/api-schemas.ts). Python cannot run
 zod, so tools/api-schemas/export.mjs exports those schemas to JSON Schema (draft 2020-12) in

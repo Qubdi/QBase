@@ -1,4 +1,4 @@
-"""Port of server/test/introspect-routes.test.ts (45 cases). Black-box.
+"""Port of node-reference:server/test/introspect-routes.test.ts (45 cases). Black-box.
 
 Node gave the app a fake driver (`fakeFactory`: records each call's params and resolved address, whether it was closed,
 and can fail) and a fake DNS lookup. Here the server reads a REAL PostgreSQL database, "shop" on the test cluster (tables
@@ -68,7 +68,7 @@ grant usage on schema public to reader;
 grant select on all tables in schema public to reader;
 """
 
-# server/test/introspect-pg-fixture.ts
+# node-reference:server/test/introspect-pg-fixture.ts
 SAMPLE_DDL = """
 CREATE SCHEMA shop;
 CREATE TYPE shop.order_status AS ENUM ('new', 'paid', 'shipped');

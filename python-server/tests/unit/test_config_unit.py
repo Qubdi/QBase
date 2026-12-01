@@ -1,7 +1,7 @@
-"""Port of server/test/config.test.ts (40 cases). White-box: qbase_server.config (module not built yet).
+"""Port of node-reference:server/test/config.test.ts (40 cases). White-box: qbase_server.config (module not built yet).
 
 Contract chosen: the module exposes the TypeScript names in snake_case, built on pydantic-settings with the same
-environment variable names as server/src/config.ts:
+environment variable names as node-reference:server/src/config.ts:
   - load_config(env: dict[str, str]) -> config object (attributes are the Config keys in snake_case: trust_proxy,
     cookie_secure, qauth_url, qauth_client_id, secrets_key, connection_key, database_url, introspect_allow_hosts,
     webhook_allow_hosts, cors_origin, session_days, auth_max_failures, port, snapshot_keep, log_level,
@@ -25,7 +25,7 @@ import pytest
 from helpers import impl
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-SERVER_DIR = REPO_ROOT / "server"
+SERVER_DIR = REPO_ROOT / "python-server"
 
 
 def cfg():
@@ -321,7 +321,7 @@ class TestConnectionAndListeningDefaults:
 
 
 class TestTheExampleSettingsFile:
-    # server/.env.example, read per test (the TS reads it at describe time)
+    # python-server/.env.example, read per test
 
     def test_holds_no_usable_database_password_only_a_placeholder_to_replace(self):
         settings = read_settings(SERVER_DIR / ".env.example")

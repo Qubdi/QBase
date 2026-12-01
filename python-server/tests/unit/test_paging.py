@@ -1,4 +1,4 @@
-"""Port of server/test/paging.test.ts (11 cases). White-box: qbase_server.lib.paging (module not built yet).
+"""Port of node-reference:server/test/paging.test.ts (11 cases). White-box: qbase_server.lib.paging (module not built yet).
 
 Contract chosen for the Python module: `PagingQuery` is a Pydantic model (page, limit, q) validated from the raw
 query-string values with `PagingQuery.model_validate(dict)`; a failure is pydantic.ValidationError, whose

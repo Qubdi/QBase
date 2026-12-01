@@ -1,4 +1,4 @@
-"""Port of server/test/db-client.test.ts (3 cases). White-box: qbase_server.db.client (module not built yet).
+"""Port of node-reference:server/test/db-client.test.ts (3 cases). White-box: qbase_server.db.client (module not built yet).
 Node-specific in the manifest: the statement timeout was an option of the Node `pg` pool. The observable behaviour (a
 statement past the limit is cancelled, the connection stays usable, no limit when none or 0) is tested on the Python
 database layer.

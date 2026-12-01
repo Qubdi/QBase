@@ -1,4 +1,4 @@
-"""Port of server/src/introspect/byte-budget.ts.
+"""Port of node-reference:server/src/introspect/byte-budget.ts.
 
 The most one introspection connection may receive, in bytes. A real catalog is a few megabytes at the very most; a hostile
 database server can send without end, and the driver keeps everything it reads in memory.

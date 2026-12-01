@@ -1,4 +1,4 @@
-"""The cleanMeta half of server/test/audit-meta.test.ts (4 of 18 cases; the 14 route cases are in
+"""The cleanMeta half of node-reference:server/test/audit-meta.test.ts (4 of 18 cases; the 14 route cases are in
 tests/blackbox/test_audit_meta.py). White-box: qbase_server.audit.audit.clean_meta (module not built yet).
 
 Contract chosen: clean_meta(dict | None) -> dict | None, keys as stored (camelCase); None values count as unset (Node's

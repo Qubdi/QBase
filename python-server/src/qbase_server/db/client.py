@@ -1,4 +1,4 @@
-"""The database client (port of server/src/db/client.ts): one SQLAlchemy async engine over psycopg 3.
+"""The database client (port of node-reference:server/src/db/client.ts): one SQLAlchemy async engine over psycopg 3.
 
 `create_db(url)` is cheap and does not connect: the pool opens connections when the first query runs. The query
 helpers take SQL with named `:binds` and return plain dicts; a failed statement raises `QueryError`, whose message

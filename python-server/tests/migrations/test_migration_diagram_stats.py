@@ -1,4 +1,4 @@
-"""Port of server/test/migration-diagram-stats.test.ts (3 cases): migration 0022 (diagram stats) run against a database
+"""Port of node-reference:server/test/migration-diagram-stats.test.ts (3 cases): migration 0022 (diagram stats) run against a database
 that already holds diagrams, in its own throwaway database. SQL only (see migration_helpers.py).
 """
 

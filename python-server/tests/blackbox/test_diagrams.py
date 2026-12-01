@@ -1,4 +1,4 @@
-"""Port of server/test/diagrams.test.ts (28 cases): diagram CRUD, permissions, body limits, base-checked saves,
+"""Port of node-reference:server/test/diagrams.test.ts (28 cases): diagram CRUD, permissions, body limits, base-checked saves,
 publish status. Black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks.

@@ -1,4 +1,4 @@
-"""Port of server/test/server-low-fixes.test.ts (3 cases), black-box.
+"""Port of node-reference:server/test/server-low-fixes.test.ts (3 cases), black-box.
 
 Case names are the Node titles in snake_case; one app for the file (beforeAll), the owner signed in once. Node's
 drizzle reads of audit_log and sessions are SQL through the `db` fixture.

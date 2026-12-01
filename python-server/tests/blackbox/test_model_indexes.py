@@ -1,6 +1,6 @@
-"""Port of server/test/model-indexes.test.ts (14 cases: 13 parametrized rows and the duplicate-index check), SQL only.
+"""Port of node-reference:server/test/model-indexes.test.ts (14 cases: 13 parametrized rows and the duplicate-index check), SQL only.
 
-Each index exists for a named query (see the comments in server/src/db/schema.ts). This asks the planner, with
+Each index exists for a named query (see the comments in node-reference:server/src/db/schema.ts). This asks the planner, with
 sequential scans switched off, whether it can use the index for that query. It guards the shape of an index (column
 order, DESC and NULLS FIRST) against drifting away from the query it serves; how fast the query is on real data is
 measured separately with EXPLAIN (ANALYZE, BUFFERS).

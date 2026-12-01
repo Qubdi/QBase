@@ -1,7 +1,7 @@
-"""SQLAlchemy 2.x models for QBase's PostgreSQL schema: what the drizzle migrations (server/src/db/migrations, 0000..0032)
+"""SQLAlchemy 2.x models for QBase's PostgreSQL schema: what the drizzle migrations (node-reference:server/src/db/migrations, 0000..0032)
 leave in the database, which is what tests/migrations/test_schema_equality.py checks.
 
-Where the migrated SQL and server/src/db/schema.ts differ, the SQL wins; every table, column, default, key, constraint
+Where the migrated SQL and node-reference:server/src/db/schema.ts differ, the SQL wins; every table, column, default, key, constraint
 and index below has the name it has in the database. Not modelled: triggers (none), sequences and the identity's
 sequence name, and the drizzle bookkeeping table (schema `drizzle`)."""
 

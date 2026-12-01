@@ -1,4 +1,4 @@
-"""Port of server/src/share/access.ts: can this share link be used right now by this visitor?"""
+"""Port of node-reference:server/src/share/access.ts: can this share link be used right now by this visitor?"""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Port of server/src/share/active.ts: whether a share link can be opened."""
+"""Port of node-reference:server/src/share/active.ts: whether a share link can be opened."""
 
 from __future__ import annotations
 

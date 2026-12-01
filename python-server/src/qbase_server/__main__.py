@@ -1,6 +1,6 @@
-"""`python -m qbase_server`: starts the server (port of server/src/server.ts).
+"""`python -m qbase_server`: starts the server (port of node-reference:server/src/server.ts).
 
-Settings come from the environment (and `server/.env`, real variables winning). A setting the server cannot run on is
+Settings come from the environment (and the `.env` of the directory it starts in, real variables winning). A setting the server cannot run on is
 printed and exits 1; weaker-than-expected settings are printed as warnings and do not stop it. Serving, signals and
 shutdown are in `server.py`."""
 

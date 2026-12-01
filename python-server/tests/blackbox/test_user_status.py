@@ -1,4 +1,4 @@
-"""Port of server/test/user-status.test.ts (17 cases): active / disabled accounts. Black-box.
+"""Port of node-reference:server/test/user-status.test.ts (17 cases): active / disabled accounts. Black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks. The cases build on
 each other in file order (as in Node), so each nested `describe`'s `beforeAll` is a class-scoped autouse fixture.

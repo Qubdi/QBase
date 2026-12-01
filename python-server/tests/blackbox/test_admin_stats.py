@@ -1,7 +1,7 @@
-"""Port of server/test/admin-stats.test.ts (15 cases): GET /admin/stats. Black-box.
+"""Port of node-reference:server/test/admin-stats.test.ts (15 cases): GET /admin/stats. Black-box.
 
-Node imported AUDIT_ACTIONS and ACTIVITY_DAYS; both are literals here (copied from server/src/audit/audit.ts and
-server/src/admin/stats.ts). Asia/Tbilisi is a fixed UTC+4 (no daylight saving), so its days are computed with a fixed
+Node imported AUDIT_ACTIONS and ACTIVITY_DAYS; both are literals here (copied from node-reference:server/src/audit/audit.ts and
+node-reference:server/src/admin/stats.ts). Asia/Tbilisi is a fixed UTC+4 (no daylight saving), so its days are computed with a fixed
 offset instead of a time zone database. Case names are the Node titles in snake_case.
 """
 
@@ -15,7 +15,7 @@ import pytest
 
 from helpers import Session, TestUser
 
-# copied from AUDIT_ACTIONS in server/src/audit/audit.ts
+# copied from AUDIT_ACTIONS in node-reference:server/src/audit/audit.ts
 AUDIT_ACTIONS = [
     "user.register", "user.create", "user.update", "user.delete", "user.disable", "user.enable",
     "user.sign_out", "user.sign_in", "user.logout", "user.sign_in_failed", "user.password_check_failed",

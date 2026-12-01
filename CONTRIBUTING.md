@@ -48,10 +48,11 @@ database, the server and the editor.
 ```bash
 npm run lint && npx vitest run       # editor: lint and tests
 npm run build                        # editor: lint, type check and bundle
-cd server && npm run lint && npm run typecheck && npx vitest run   # server (tests need the Postgres from `docker compose up -d db`, started with POSTGRES_USER=qbase, POSTGRES_PASSWORD=qbase and any non-empty CONNECTION_KEY, which Compose requires even to start only the database)
+bash python-server/lint.sh                      # server: ruff and mypy (Docker)
+bash python-server/run-tests.sh tests         # server: unit, migrations and black-box tests (Docker; starts its own PostgreSQL)
 ```
 
-The server tests create their own `qbase_test` database next to the one the app uses. By default they connect as `qbase`/`qbase` on `localhost:5433`; set `TEST_PG_PORT`, `TEST_PG_USER` and `TEST_PG_PASSWORD` to use another port, user or password.
+The server tests run in a Docker image with a throwaway PostgreSQL that the script starts itself. To use a database of your own, set `TEST_PG_PORT`, `TEST_PG_USER` and `TEST_PG_PASSWORD` (default `localhost:5433`, `qbase`/`qbase`).
 
 Two optional editor scripts: `npm run test:ui` opens the Vitest browser UI, and `npm run test:coverage` writes a coverage report.
 

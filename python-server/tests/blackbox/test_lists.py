@@ -1,4 +1,4 @@
-"""Port of server/test/lists.test.ts (26 cases): paged and searchable lists. Black-box.
+"""Port of node-reference:server/test/lists.test.ts (26 cases): paged and searchable lists. Black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks.
 """

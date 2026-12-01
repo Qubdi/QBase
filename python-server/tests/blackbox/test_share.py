@@ -1,7 +1,7 @@
-"""Port of server/test/share.test.ts (34 cases). Black-box.
+"""Port of node-reference:server/test/share.test.ts (34 cases). Black-box.
 
 Node's `ctx.db` reads and writes are SQL over psycopg; the constants it imported are literals copied from
-server/src/share/routes.ts: MAX_LISTED_LINKS = 200, MAX_ACTIVE_LINKS = 100, and the create lock key
+node-reference:server/src/share/routes.ts: MAX_LISTED_LINKS = 200, MAX_ACTIVE_LINKS = 100, and the create lock key
 `share-links:<diagramId>` (taken with pg_advisory_lock(hashtextextended(key, 0)), as the route does with its
 transaction-level variant). Node's Promise.all / setTimeout races are threads and sleeps.
 The first two groups ("share links" -> management, public route) run in order over one app and shared state; the rate

@@ -1,4 +1,4 @@
-"""Port of server/src/lib/hash.ts: the hash of a diagram's meaningful state, text and all, byte for byte what the Node
+"""Port of node-reference:server/src/lib/hash.ts: the hash of a diagram's meaningful state, text and all, byte for byte what the Node
 server computed (stored hashes must keep matching after the move)."""
 
 from __future__ import annotations

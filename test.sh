@@ -6,16 +6,15 @@
 # or name the suite directly:
 #
 #   bash test.sh unit [paths]     editor unit and component tests (vitest)
-#   bash test.sh server [paths]   server tests, against a throwaway PostgreSQL
-#   bash test.sh capture          re-capture the Python rewrite's spec fixtures (see python-server/tests/_spec)
-#   bash test.sh coverage         editor and server tests with a coverage report
-#   bash test.sh lint             eslint and tsc, editor and server
+#   bash test.sh server [paths]   the Python server's tests (python-server/run-tests.sh), against a throwaway PostgreSQL
+#   bash test.sh coverage         editor tests with a coverage report
+#   bash test.sh lint             eslint and tsc for the editor, ruff and mypy for the server
 #   bash test.sh bench            performance budgets of the core code (vitest;
 #                                 PERF_BUDGET_SCALE=2 on a slow machine)
 #   bash test.sh bench-table      timings at 50/200/500/1000 tables (vitest bench)
 #   bash test.sh smoke | flows | server-flows | a11y     real-browser tests (Playwright)
 #   bash test.sh perf             browser performance on 50/200/500-table diagrams
-#   bash test.sh load [scenario]  server load test with k6 (see server/load/README.md)
+#   bash test.sh load [scenario]  server load test with k6 (see scripts/load/README.md)
 #   bash test.sh quick            lint + unit + server: what to run before a commit
 #   bash test.sh all              everything above except load, then a summary
 #
@@ -29,7 +28,6 @@ cd "$(dirname "$0")"
 
 OUT="${OUT:-/tmp/qbase-tests}"
 NODE_IMAGE=node:24-slim
-PG_IMAGE=postgres:18-alpine
 mkdir -p "$OUT"
 
 # --- Colours (only on a terminal, and not with NO_COLOR) ---------------------
@@ -83,48 +81,12 @@ node_in() {
 
 need_modules() {
     local dir
-    for dir in . server; do
-        if [[ ! -d "$dir/node_modules" ]]; then
-            err "$dir/node_modules is missing. Install first: (cd $dir && npm ci)"
-            return 1
-        fi
-    done
-}
-
-# --- A throwaway PostgreSQL for the server tests -----------------------------
-# Used unless TEST_PG_PORT is set (then that database is used as it is).
-PG_CONTAINER=""
-start_pg() {
-    if [[ -n "${TEST_PG_PORT:-}" ]]; then
-        echo "  Using the PostgreSQL on port $TEST_PG_PORT ${DIM}(TEST_PG_PORT)${RESET}"
-        return 0
-    fi
-    local password port i
-    password=$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')
-    PG_CONTAINER="qbase-test-pg-$(od -An -N3 -tx1 /dev/urandom | tr -d ' \n')"
-    docker run -d --name "$PG_CONTAINER" -e POSTGRES_USER=qbase \
-        -e POSTGRES_PASSWORD="$password" -p 127.0.0.1::5432 "$PG_IMAGE" >/dev/null ||
-        { err "Could not start $PG_IMAGE."; PG_CONTAINER=""; return 1; }
-    port=$(docker port "$PG_CONTAINER" 5432/tcp | head -n 1 | sed 's/.*://')
-    i=0
-    # pg_isready over TCP: the image's first, socket-only start does not count
-    until docker exec "$PG_CONTAINER" pg_isready -q -h 127.0.0.1 -U qbase >/dev/null 2>&1; do
-        i=$((i + 1))
-        [[ $i -gt 60 ]] && { err "PostgreSQL did not start."; stop_pg; return 1; }
-        sleep 1
-    done
-    export TEST_PG_PORT="$port" TEST_PG_USER=qbase TEST_PG_PASSWORD="$password"
-    echo "  Throwaway PostgreSQL ${CYAN}$PG_CONTAINER${RESET} on port $port"
-}
-
-stop_pg() {
-    if [[ -n "$PG_CONTAINER" ]]; then
-        docker rm -f "$PG_CONTAINER" >/dev/null 2>&1
-        unset TEST_PG_PORT TEST_PG_USER TEST_PG_PASSWORD
-        PG_CONTAINER=""
+    if [[ ! -d node_modules ]]; then
+        err "node_modules is missing. Install first: npm ci"
+        return 1
     fi
 }
-trap stop_pg EXIT
+
 trap 'exit 130' INT TERM
 
 # --- Suites -------------------------------------------------------------------
@@ -133,25 +95,11 @@ suite_unit() {
     need_modules && report node_in . npx vitest run "$@"
 }
 
+# The Python server's tests (unit, migrations and the black-box suite against the server), in Docker, against a
+# throwaway PostgreSQL that the script starts itself (or the one named by TEST_PG_PORT)
 suite_server() {
     step "Server tests"
-    need_modules || return 1
-    start_pg || return 1
-    report node_in server npx vitest run "$@"
-    local status=$?
-    stop_pg
-    return $status
-}
-
-# Re-captures the spec fixtures of the Python rewrite from this server (python-server/tests/_spec/fixtures)
-suite_capture() {
-    step "Capture the spec fixtures"
-    need_modules || return 1
-    start_pg || return 1
-    report node_in server npx vitest run --config vitest.capture.config.ts "$@"
-    local status=$?
-    stop_pg
-    return $status
+    report bash python-server/run-tests.sh "${@:-tests}" -q
 }
 
 suite_coverage() {
@@ -161,17 +109,7 @@ suite_coverage() {
     node_in . npx vitest run --coverage --coverage.include='src/**' \
         --coverage.reporter=text-summary --coverage.reporter=html \
         --coverage.reportsDirectory="$OUT/coverage-editor" || status=1
-    step "Coverage: server"
-    if start_pg; then
-        node_in server npx vitest run --coverage --coverage.include='src/**' \
-            --coverage.reporter=text-summary --coverage.reporter=html \
-            --coverage.reportsDirectory="$OUT/coverage-server" || status=1
-        stop_pg
-    else
-        status=1
-    fi
-    echo "  HTML reports: ${BOLD}$OUT/coverage-editor/index.html${RESET}"
-    echo "                ${BOLD}$OUT/coverage-server/index.html${RESET}"
+    echo "  HTML report: ${BOLD}$OUT/coverage-editor/index.html${RESET}"
     [[ $status -eq 0 ]] && ok "Passed" || err "Failed."
     return $status
 }
@@ -182,8 +120,7 @@ suite_lint() {
     local status=0
     echo "  ${DIM}editor: eslint${RESET}";  node_in . npx eslint . --report-unused-disable-directives --max-warnings 0 || status=1
     echo "  ${DIM}editor: tsc${RESET}";     node_in . npx tsc -b || status=1
-    echo "  ${DIM}server: eslint${RESET}";  node_in server npx eslint . --report-unused-disable-directives --max-warnings 0 || status=1
-    echo "  ${DIM}server: tsc${RESET}";     node_in server npx tsc -p tsconfig.json --noEmit || status=1
+    echo "  ${DIM}server: ruff and mypy${RESET}"; bash python-server/lint.sh || status=1
     [[ $status -eq 0 ]] && ok "Passed" || err "Failed."
     return $status
 }
@@ -210,7 +147,7 @@ suite_browser() {  # name, script, title
 
 suite_load() {
     step "Server load test ${DIM}(k6, about 10 minutes for all scenarios)${RESET}"
-    report bash server/load/run.sh "$@"
+    report bash scripts/load/run.sh "$@"
 }
 
 # --- Several suites with a summary --------------------------------------------
@@ -261,7 +198,6 @@ run() {
     case "$command" in
         unit)         suite_unit "$@" ;;
         server)       suite_server "$@" ;;
-        capture)      suite_capture "$@" ;;
         coverage)     suite_coverage ;;
         lint)         suite_lint ;;
         bench)        suite_bench "$@" ;;
@@ -304,8 +240,8 @@ menu() {
         echo "  ${DIM}Fast${RESET}"
         item 1 unit         "editor unit and component tests"
         item 2 server       "server tests (throwaway PostgreSQL)"
-        item 3 lint         "eslint and tsc, editor and server"
-        item 4 coverage     "editor and server, with an HTML report"
+        item 3 lint         "eslint and tsc (editor), ruff and mypy (server)"
+        item 4 coverage     "editor, with an HTML report"
         item 5 bench        "performance budgets of the core code"
         echo "  ${DIM}Browser (Playwright in Docker)${RESET}"
         item 6 smoke        "does the built app start and work"

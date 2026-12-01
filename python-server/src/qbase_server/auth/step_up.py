@@ -1,4 +1,4 @@
-"""Port of server/src/auth/step-up.ts: asks the signed-in person for their own password, and for a code when their QAuth
+"""Port of node-reference:server/src/auth/step-up.ts: asks the signed-in person for their own password, and for a code when their QAuth
 account has a second step, before something that takes over another account. A stolen session alone then cannot do it.
 QAuth checks both on the person's sign-in there; QBase counts the wrong ones against a lockout."""
 

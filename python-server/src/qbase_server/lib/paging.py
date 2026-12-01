@@ -1,4 +1,4 @@
-"""Port of server/src/lib/paging.ts: `?page=2&limit=10&q=text` for any list endpoint."""
+"""Port of node-reference:server/src/lib/paging.ts: `?page=2&limit=10&q=text` for any list endpoint."""
 
 from __future__ import annotations
 

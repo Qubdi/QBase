@@ -1,4 +1,4 @@
-"""Port of server/src/drift/reseal.ts: webhook URLs saved before they were encrypted."""
+"""Port of node-reference:server/src/drift/reseal.ts: webhook URLs saved before they were encrypted."""
 
 from __future__ import annotations
 

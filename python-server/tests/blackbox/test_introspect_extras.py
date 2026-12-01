@@ -1,4 +1,4 @@
-"""Black-box half of server/test/introspect-extras.test.ts (13 of 14 cases; the guard case is white-box in
+"""Black-box half of node-reference:server/test/introspect-extras.test.ts (13 of 14 cases; the guard case is white-box in
 tests/unit/test_introspect_extras_unit.py). Checks, custom types, domains, generated columns, index details, read
 through POST /introspect on a second database (the DDL of the Node file, in its own database).
 

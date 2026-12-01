@@ -1,4 +1,4 @@
-"""Port of server/src/share/routes.ts: share links. The editor-facing management of a diagram's links (create, list, change,
+"""Port of node-reference:server/src/share/routes.ts: share links. The editor-facing management of a diagram's links (create, list, change,
 revoke, regenerate), and the public, token-based, read-only side (the page's data and its live event stream). The public side
 never exposes the working copy."""
 

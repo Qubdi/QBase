@@ -1,4 +1,4 @@
-"""Port of server/test/migration-drop-comments.test.ts (4 cases): migration 0018 (drop the comments table and its enum)
+"""Port of node-reference:server/test/migration-drop-comments.test.ts (4 cases): migration 0018 (drop the comments table and its enum)
 run against a database that holds comments, diagrams and audit rows. Own throwaway database; stops after 0018.
 SQL only (see migration_helpers.py).
 """

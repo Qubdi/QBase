@@ -1,4 +1,4 @@
-"""Port of server/test/project-isolation.test.ts (34 cases): isolation between projects. Black-box.
+"""Port of node-reference:server/test/project-isolation.test.ts (34 cases): isolation between projects. Black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks.
 Access comes from a project. These tests use two projects with separate teams, so a user who can write somewhere

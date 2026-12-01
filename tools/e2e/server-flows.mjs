@@ -224,7 +224,10 @@ await section('S1', 'sign-in, first admin, sign out and in', async () => {
         'S1.01 signed out: the server offers to sign in and has no sign-up or setup form',
         async () => {
             await page.goto(BASE + '/');
-            await page.getByRole('button', { name: 'Sign in' }).first().waitFor();
+            await page
+                .getByRole('button', { name: 'Sign in' })
+                .first()
+                .waitFor();
             const t = await txt();
             check(
                 !/Create admin account|no users yet/.test(t),
@@ -327,7 +330,8 @@ await section('S2', 'admin: users, project, roles', async () => {
                 password: 'Zz9#unused-Password',
             });
             check(
-                refused.status === 409 && refused.json?.error === 'managed_by_qauth',
+                refused.status === 409 &&
+                    refused.json?.error === 'managed_by_qauth',
                 `POST /admin/users answered ${refused.status} ${JSON.stringify(refused.json)}`
             );
             // the editor and the viewer exist at QAuth; QBase makes their account at the first sign-in

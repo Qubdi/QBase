@@ -1,4 +1,4 @@
-"""Port of server/test/typmod.test.ts (6 cases). White-box: qbase_server.introspect.typmod (module not built yet).
+"""Port of node-reference:server/test/typmod.test.ts (6 cases). White-box: qbase_server.introspect.typmod (module not built yet).
 
 Contract chosen: `decode_typmod(type_name, typmod)` returns an object with `.precision`, a dict
 {"precision": p, "scale": s} or None; `split_array_type(type_name)` returns {"base": str, "is_array": bool}.

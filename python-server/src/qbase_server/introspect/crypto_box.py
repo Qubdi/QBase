@@ -1,4 +1,4 @@
-"""Port of server/src/introspect/crypto-box.ts: AES-256-GCM sealing of what QBase keeps for itself (saved connection
+"""Port of node-reference:server/src/introspect/crypto-box.ts: AES-256-GCM sealing of what QBase keeps for itself (saved connection
 passwords, QAuth refresh tokens, webhook URLs, share tokens), in the formats the Node server wrote.
 
 The key comes from the environment. Saved connection passwords use no purpose; other users of the same secret name one,

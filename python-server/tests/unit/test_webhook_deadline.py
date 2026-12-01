@@ -1,4 +1,4 @@
-"""Port of server/test/webhook-deadline.test.ts (6 cases). White-box: qbase_server.drift.webhook (module not built yet).
+"""Port of node-reference:server/test/webhook-deadline.test.ts (6 cases). White-box: qbase_server.drift.webhook (module not built yet).
 
 Contract chosen for the Python module:
   async post_json(url, body, *, allow=(), deadline_ms=None, on_failure=None) -> dict

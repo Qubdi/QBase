@@ -1,4 +1,4 @@
-"""Port of server/test/sse-write.test.ts (3 cases). White-box: qbase_server.lib.sse_write (module not built yet).
+"""Port of node-reference:server/test/sse-write.test.ts (3 cases). White-box: qbase_server.lib.sse_write (module not built yet).
 
 Contract chosen: create_sse_writer(raw, close, max_buffered=...) -> send(text). `raw` has write(text) -> bool (False when
 the socket's buffer is full) and a `writable_length` attribute (bytes waiting unsent). The stream is closed (close() once)

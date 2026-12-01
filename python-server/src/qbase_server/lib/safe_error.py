@@ -1,4 +1,4 @@
-"""What a log line may say about a failed request (port of server/src/lib/safe-error.ts).
+"""What a log line may say about a failed request (port of node-reference:server/src/lib/safe-error.ts).
 
 A failed query's message carries the whole statement and every value it was run with ("Failed query: ... params:
 <emails, tokens, diagram content>"), and the driver error under it can repeat a value too ("Key (email)=(...) already

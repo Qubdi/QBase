@@ -36,7 +36,7 @@ carries the licence text of every package bundled into it, and the NOTICE file o
 each Apache-2.0 package that has one (Dexie): the editor's in
 THIRD-PARTY-LICENSES.txt (served by the editor at /THIRD-PARTY-LICENSES.txt) and
 the server's in /app/THIRD-PARTY-LICENSES-server.txt. They are made at build time
-by server/scripts/third-party-licenses.mjs.
+by tools/third-party-licenses.mjs.
 
 If any part of this repository is adapted from another open source project,
 that project's copyright notice and licence must be listed here.

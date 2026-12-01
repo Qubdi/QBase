@@ -1,4 +1,4 @@
-"""Port of server/test/drift.test.ts (65 of 66 cases; "says why a check could not start" is in
+"""Port of node-reference:server/test/drift.test.ts (65 of 66 cases; "says why a check could not start" is in
 tests/unit/test_drift_unit.py because it calls the service). Black-box.
 
 Node gave the app a fake introspector (`meta`, `factoryCalls`, `factoryDelayMs`, `factoryError`). Here the server reads
@@ -12,7 +12,7 @@ postgres-metadata.json (the diagram in _spec/fixtures/postgres-diagram.json matc
 The saved connection points at the proxy (127.0.0.1, ssl off); INTROSPECT_ALLOW_HOSTS and WEBHOOK_ALLOW_HOSTS allow the
 loopback address, as Node's `introspectAllowHosts` / `webhookAllowHosts` did. Cases that needed another app (cache off,
 a webhook list that is empty) run a second server process on the same database (`start_target.extra`).
-Literals copied from server/src/drift/service.ts: MAX_CONCURRENT_DRIFT_CHECKS = 3, DRIFT_DIAGRAM_LIMIT = 5 MiB.
+Literals copied from node-reference:server/src/drift/service.ts: MAX_CONCURRENT_DRIFT_CHECKS = 3, DRIFT_DIAGRAM_LIMIT = 5 MiB.
 """
 
 from __future__ import annotations

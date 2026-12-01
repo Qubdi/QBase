@@ -1,7 +1,7 @@
-"""Helpers for the migration tests (ports of server/test/migration-helpers.ts). Not a test module.
+"""Helpers for the migration tests (ports of node-reference:server/test/migration-helpers.ts). Not a test module.
 
 The migration tests run one migration against a database that already holds data, each in its own throwaway
-database on the test PostgreSQL. The oracle is the Node server's SQL migrations (server/src/db/migrations, ordered by
+database on the test PostgreSQL. The oracle is the Node server's SQL migrations (node-reference:server/src/db/migrations, ordered by
 meta/_journal.json); `apply_through` applies them the way drizzle's migrator does (one transaction per migration, the
 file split at "--> statement-breakpoint"). The Python server keeps the same final schema, so these checks stay valid when
 its own migrations (Alembic) replace the Node ones; only this runner changes then (set QBASE_MIGRATIONS_DIR to point at
@@ -18,7 +18,7 @@ import psycopg
 
 from conftest import REPO, pg_url
 
-MIGRATIONS_DIR = Path(os.environ.get("QBASE_MIGRATIONS_DIR") or REPO / "server" / "src" / "db" / "migrations")
+MIGRATIONS_DIR = Path(os.environ.get("QBASE_MIGRATIONS_DIR") or Path(__file__).resolve().parents[1] / "_spec" / "drizzle")
 
 
 def url_for(database: str) -> str:

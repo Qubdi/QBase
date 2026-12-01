@@ -1,4 +1,4 @@
-"""Port of server/test/error-log.test.ts (4 cases). White-box: qbase_server.lib.safe_error, qbase_server.main
+"""Port of node-reference:server/test/error-log.test.ts (4 cases). White-box: qbase_server.lib.safe_error, qbase_server.main
 (create_app), qbase_server.config, qbase_server.db.client (module not built yet).
 
 Contract chosen: `qbase_server.lib.safe_error.safe_error(err) -> dict` with keys name, message, code (optional), cause

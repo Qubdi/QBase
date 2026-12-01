@@ -1,4 +1,4 @@
-"""Port of server/test/locks.test.ts (21 cases): the diagram edit lock. Black-box.
+"""Port of node-reference:server/test/locks.test.ts (21 cases): the diagram edit lock. Black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks.
 The diagram_locks rows Node reads and changes through drizzle (ctx.db) are read and changed with SQL through a

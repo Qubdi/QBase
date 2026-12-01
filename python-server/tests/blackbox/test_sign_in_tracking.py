@@ -1,4 +1,4 @@
-"""Port of server/test/sign-in-tracking.test.ts (15 cases), black-box.
+"""Port of node-reference:server/test/sign-in-tracking.test.ts (15 cases), black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks. One app for the file
 (beforeAll -> `module_session`, with the admin signed in once).
@@ -22,8 +22,8 @@ import pytest
 
 from helpers import Session, TestUser
 
-LAST_SEEN_SECONDS = 5 * 60  # server/src/auth/sessions.ts
-MAX_USER_AGENT_LENGTH = 200  # server/src/auth/sessions.ts
+LAST_SEEN_SECONDS = 5 * 60  # node-reference:server/src/auth/sessions.ts
+MAX_USER_AGENT_LENGTH = 200  # node-reference:server/src/auth/sessions.ts
 
 PASSWORD = "Password-123!"
 

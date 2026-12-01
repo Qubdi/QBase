@@ -1,8 +1,8 @@
-"""Port of server/test/comments-removed.test.ts (3 cases), black-box.
+"""Port of node-reference:server/test/comments-removed.test.ts (3 cases), black-box.
 
 Node asked the app (`hasRoute`) and imported AUDIT_ACTIONS / AUDIT_GROUPS. Over HTTP and SQL:
 - a route that does not exist answers 404, so every removed comment route must 404 for every method;
-- the audit action list is only in source (server/src/audit/audit.ts), so it is a literal below; what the server
+- the audit action list is only in source (node-reference:server/src/audit/audit.ts), so it is a literal below; what the server
   shows of it is checked as well: the group names /admin/audit accepts, and no comment table or audit row.
 """
 
@@ -12,7 +12,7 @@ import pytest
 
 from helpers import Session, TestUser
 
-# copied from AUDIT_ACTIONS in server/src/audit/audit.ts
+# copied from AUDIT_ACTIONS in node-reference:server/src/audit/audit.ts
 AUDIT_ACTIONS = [
     "user.register", "user.create", "user.update", "user.delete", "user.disable", "user.enable",
     "user.sign_out", "user.sign_in", "user.logout", "user.sign_in_failed", "user.password_check_failed",

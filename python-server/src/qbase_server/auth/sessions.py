@@ -1,4 +1,4 @@
-"""Port of server/src/auth/sessions.ts: QBase's own sessions (the cookie, the rows, the lookups).
+"""Port of node-reference:server/src/auth/sessions.ts: QBase's own sessions (the cookie, the rows, the lookups).
 
 A session is a random token in a cookie; the database keeps only its SHA-256. A user has one live session at a time."""
 

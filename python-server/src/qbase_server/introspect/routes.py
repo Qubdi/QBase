@@ -1,4 +1,4 @@
-"""Port of server/src/introspect/routes.ts: reading a customer's database catalog and the saved connections. Mounted under
+"""Port of node-reference:server/src/introspect/routes.ts: reading a customer's database catalog and the saved connections. Mounted under
 /introspect."""
 
 from __future__ import annotations

@@ -590,7 +590,7 @@ describe('DAT-089 the stray diagramId is dropped on read', () => {
 });
 
 describe('DAT-072 / DAT-082 the output is accepted by the server', () => {
-    // the same checks as server/src/diagrams/routes.ts (diagramContent)
+    // the same checks as node-reference:server/src/diagrams/routes.ts (diagramContent)
     const content = z.looseObject({
         id: z.string().max(200).optional(),
         name: z.string().max(500).optional(),

@@ -1,4 +1,4 @@
-"""Runs the server process (port of the listen and signal part of server/src/server.ts).
+"""Runs the server process (port of the listen and signal part of node-reference:server/src/server.ts).
 
 uvicorn serves; this module owns the signals and the way the process ends: SIGTERM and SIGINT, an unhandled error in a
 task and an exception that leaves the main coroutine all go through `shutdown.create_shutdown`, so the close order and

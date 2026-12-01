@@ -1,4 +1,4 @@
-"""Port of server/src/projects/routes.ts: the projects the signed-in user can work in. Admins see every project."""
+"""Port of node-reference:server/src/projects/routes.ts: the projects the signed-in user can work in. Admins see every project."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Port of server/test/health.test.ts (3 cases), black-box.
+"""Port of node-reference:server/test/health.test.ts (3 cases), black-box.
 
 Node's test builds the app with a stub database that answers, fails, or never answers. Over HTTP the same three
 situations are made with a proxy in front of PostgreSQL (tests/faults.py): the target keeps running while the

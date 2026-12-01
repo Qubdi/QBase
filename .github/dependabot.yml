@@ -16,8 +16,8 @@ updates:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
-  - package-ecosystem: npm
-    directory: /server
+  - package-ecosystem: uv
+    directory: /python-server
     schedule:
       interval: weekly
     open-pull-requests-limit: 0

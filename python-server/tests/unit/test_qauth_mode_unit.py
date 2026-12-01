@@ -1,4 +1,4 @@
-"""Port of server/test/qauth-mode.test.ts (11 cases). White-box: qbase_server.auth.qauth, qbase_server.config,
+"""Port of node-reference:server/test/qauth-mode.test.ts (11 cases). White-box: qbase_server.auth.qauth, qbase_server.config,
 qbase_server.main (modules not built yet).
 
 QBase with AUTH_PROVIDER=qauth: QAuth knows the people, QBase keeps its own roles and opens its own session once QAuth

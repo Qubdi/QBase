@@ -1,4 +1,4 @@
-"""Port of server/src/audit/activity.ts: one page of the audit log, newest first, with the names behind the ids.
+"""Port of node-reference:server/src/audit/activity.ts: one page of the audit log, newest first, with the names behind the ids.
 
 The page itself reads `audit_log` alone, in the order of `audit_log_at_id_idx` (or the filter's index), and stops at the
 limit: there is no count, so it costs the same on the first page and the thousandth. The names come from three small

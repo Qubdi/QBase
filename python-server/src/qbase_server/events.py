@@ -1,4 +1,4 @@
-"""Port of server/src/events.ts: in-process pub/sub that pushes "new version", "link changed" and lock messages to open
+"""Port of node-reference:server/src/events.ts: in-process pub/sub that pushes "new version", "link changed" and lock messages to open
 streams. Alone it reaches the listeners of this process; with a bridge it reaches those of every replica sharing the
 database, through Postgres LISTEN/NOTIFY. Events that fall in a gap while the listening connection is down are not
 replayed."""

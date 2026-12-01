@@ -1,4 +1,4 @@
-"""Route half of server/test/admin-audit.test.ts (18 of 23 cases; the group and cursor-codec cases, 5, are in
+"""Route half of node-reference:server/test/admin-audit.test.ts (18 of 23 cases; the group and cursor-codec cases, 5, are in
 tests/unit/test_admin_audit_units.py). Black-box: GET /admin/audit.
 
 Node's ACTIVITY_MAX_LIMIT is a literal here (100, from audit/activity.ts). Per the manifest: user.create no longer

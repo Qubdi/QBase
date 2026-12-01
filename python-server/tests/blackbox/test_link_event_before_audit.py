@@ -1,4 +1,4 @@
-"""Port of server/test/link-event-before-audit.test.ts (4 cases): a link change reaches live viewers even when its log
+"""Port of node-reference:server/test/link-event-before-audit.test.ts (4 cases): a link change reaches live viewers even when its log
 row fails. Black-box.
 
 Node mocked audit() to reject and listened on the event bus. Here the audit_log table is renamed for the length of the

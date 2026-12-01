@@ -1,4 +1,4 @@
-"""Port of server/src/lib/depth.ts: checks on untrusted JSON that never recurse, so input nested far deeper than the call
+"""Port of node-reference:server/src/lib/depth.ts: checks on untrusted JSON that never recurse, so input nested far deeper than the call
 stack allows is refused, not crashed on."""
 
 from __future__ import annotations

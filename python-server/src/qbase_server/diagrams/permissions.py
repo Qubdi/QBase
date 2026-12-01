@@ -1,4 +1,4 @@
-"""Port of server/src/diagrams/permissions.ts: who may do what. Access comes only from a diagram's project: admins are
+"""Port of node-reference:server/src/diagrams/permissions.ts: who may do what. Access comes only from a diagram's project: admins are
 owners of every project, everyone else gets the role an admin granted them there."""
 
 from __future__ import annotations

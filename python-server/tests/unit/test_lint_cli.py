@@ -1,4 +1,4 @@
-"""The CLI half of server/test/lint.test.ts (16 of 37 cases; the 21 HTTP cases are in tests/blackbox/test_lint.py).
+"""The CLI half of node-reference:server/test/lint.test.ts (16 of 37 cases; the 21 HTTP cases are in tests/blackbox/test_lint.py).
 White-box: qbase_server.cli.lint (module not built yet).
 
 Contract chosen for the Python module:

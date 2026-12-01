@@ -1,4 +1,4 @@
-"""Port of server/src/auth/qauth.ts: QBase's side of QAuth, the calls this server makes to QAuth's REST API on behalf
+"""Port of node-reference:server/src/auth/qauth.ts: QBase's side of QAuth, the calls this server makes to QAuth's REST API on behalf
 of its own sign-in screens. QAuth knows who the person is (passwords, two-factor, resets); what a person may do in QBase
 stays QBase's own (its admins, project and diagram access), keyed on QAuth's person id.
 

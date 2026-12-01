@@ -1,4 +1,4 @@
-"""Serves the built editor (port of server/src/web.ts): files as they are, /config.js pointing the editor at this
+"""Serves the built editor (port of node-reference:server/src/web.ts): files as they are, /config.js pointing the editor at this
 server's own API, and index.html for any other page (the editor does its own routing). A missing file under /assets/
 is a 404, not index.html: a stale asset URL must not get HTML where a script was expected."""
 

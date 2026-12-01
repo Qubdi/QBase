@@ -1,4 +1,4 @@
-"""The linkStatus half of server/test/share-active.test.ts (7 of 8 cases; the SQL-versus-code case is black-box in
+"""The linkStatus half of node-reference:server/test/share-active.test.ts (7 of 8 cases; the SQL-versus-code case is black-box in
 tests/blackbox/test_share_active.py). White-box: qbase_server.share.active (module not built yet).
 
 Contract chosen: link_status(link, now=None) -> "active" | "off" | "expired" | "revoked", where `link` has the

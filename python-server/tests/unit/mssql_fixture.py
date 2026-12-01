@@ -1,5 +1,5 @@
 """Helper for the SQL Server tests (not a test module): port of mssqlRequired and MSSQL_SKIP_NOTICE from
-server/test/introspect-mssql-fixture.ts. It decides whether a missing SQL Server may skip the SQL Server tests (a developer
+node-reference:server/test/introspect-mssql-fixture.ts. It decides whether a missing SQL Server may skip the SQL Server tests (a developer
 machine) or must fail them (a CI job that set the container up).
 """
 

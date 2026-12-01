@@ -1,4 +1,4 @@
-"""Headers every API response carries (port of server/src/lib/security-headers.ts): it returns JSON, never a page,
+"""Headers every API response carries (port of node-reference:server/src/lib/security-headers.ts): it returns JSON, never a page,
 so framing and sniffing are forbidden and a browser that renders a response runs nothing from it."""
 
 from __future__ import annotations

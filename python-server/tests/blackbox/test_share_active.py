@@ -1,4 +1,4 @@
-"""Black-box half of server/test/share-active.test.ts (1 of 8 cases; the 7 linkStatus cases are in
+"""Black-box half of node-reference:server/test/share-active.test.ts (1 of 8 cases; the 7 linkStatus cases are in
 tests/unit/test_share_active_status.py).
 
 "is the same answer in SQL as the rule the viewer is held to": Node compared checkLinkUsable (code) with activeLinkSql

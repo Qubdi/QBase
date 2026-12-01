@@ -1,4 +1,4 @@
-"""White-box half of server/test/introspect-failure-modes.test.ts (2 of 13 cases; the other 11 are black-box in
+"""White-box half of node-reference:server/test/introspect-failure-modes.test.ts (2 of 13 cases; the other 11 are black-box in
 tests/blackbox/test_introspect_failure_modes.py). Modules not built yet.
 
 Both cases need an error that no real PostgreSQL produces: a SQL Server login that is privileged, and the read-only

@@ -1,4 +1,4 @@
-"""Port of server/test/audit-export-filters.test.ts (3 cases). White-box: qbase_server.audit.activity / .export.
+"""Port of node-reference:server/test/audit-export-filters.test.ts (3 cases). White-box: qbase_server.audit.activity / .export.
 
 Contract chosen: `ExportQuery.model_validate(dict)` and `ActivityQuery.model_validate(dict)` are Pydantic models
 (limit and cursor optional); `export_filters(query) -> dict` has the camelCase keys group, action, userId, diagramId,

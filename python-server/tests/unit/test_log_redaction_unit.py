@@ -1,4 +1,4 @@
-"""Port of server/test/log-redaction.test.ts (3 cases). White-box: qbase_server.main (redact_share_token, create_app),
+"""Port of node-reference:server/test/log-redaction.test.ts (3 cases). White-box: qbase_server.main (redact_share_token, create_app),
 qbase_server.config, qbase_server.db.client (module not built yet).
 
 Contract chosen: `qbase_server.main.redact_share_token(url) -> str` replaces the token after a leading `/s/` (or

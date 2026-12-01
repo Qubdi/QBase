@@ -1,4 +1,4 @@
-"""Port of server/src/auth/qauth-session.ts: what happens between QAuth saying who the person is and QBase's own
+"""Port of node-reference:server/src/auth/qauth-session.ts: what happens between QAuth saying who the person is and QBase's own
 session. QBase's roles stay QBase's."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Port of server/src/introspect/types.ts: what every database engine's introspector shares."""
+"""Port of node-reference:server/src/introspect/types.ts: what every database engine's introspector shares."""
 
 from __future__ import annotations
 

@@ -1,15 +1,16 @@
 """Session fixtures for the spec tests: PostgreSQL, the fake QAuth, and the target server.
 
 The target is whatever answers at QBASE_URL; without it the harness starts one itself with QBASE_START_CMD
-(default: the Node server, `tsx src/server.ts` in server/) and restarts it per config group, because a black-box
-test cannot change a running server's settings. Python later swaps the command, nothing else.
+(default: the Python server, `python -m qbase_server` in python-server/) and restarts it per config group, because a
+black-box test cannot change a running server's settings. The same tests ran green on the Node server before it was
+removed (tag `node-reference`).
 
 Environment (all optional):
   QBASE_URL          test an already running server; config-group tests are then skipped
   QBASE_START_CMD    how to start the target (a shell command run in QBASE_START_CWD; PORT and the settings are in its env)
-  QBASE_START_CWD    default: <repo>/server
+  QBASE_START_CWD    default: <repo>/python-server
   TEST_PG_PORT, TEST_PG_USER, TEST_PG_PASSWORD, TEST_PG_HOST   the PostgreSQL to use (default 127.0.0.1:5433 qbase/qbase)
-  NODE               the node binary (default: `node` on PATH, then /opt/node/bin/node)
+  NODE               the node binary the fake QAuth runs on (default: `node` on PATH, then /opt/node/bin/node)
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -40,7 +42,7 @@ TEST_DB = "qbase_spec"
 TEST_SECRETS_KEY = "k" * 32
 TEST_QAUTH_CLIENT_ID = "c_qbase_test"
 
-# what server/test/helpers.ts gives every test app: generous limits, every save recorded, every change published
+# what node-reference:server/test/helpers.ts gives every test app: generous limits, every save recorded, every change published
 DEFAULT_ENV = {
     "LOG_LEVEL": "silent",
     "LINT_RATE_LIMIT": "100000",
@@ -53,7 +55,7 @@ DEFAULT_ENV = {
     "COOKIE_SECURE": "false",
 }
 
-# server/test/helpers.ts truncates exactly these between tests
+# node-reference:server/test/helpers.ts truncates exactly these between tests
 TRUNCATE = (
     "truncate table audit_log, sessions, project_members, projects, diagrams, saved_connections, "
     "drift_settings, drift_reports, users restart identity cascade"
@@ -157,7 +159,10 @@ class Target:
 
 
 def _start_cmd() -> str:
-    return os.environ.get("QBASE_START_CMD") or "node_modules/.bin/tsx src/server.ts"
+    # the code runs from the checkout (nothing is installed): src/ for qbase_server, the repo root for qbase_shared
+    return os.environ.get("QBASE_START_CMD") or (
+        f"PYTHONPATH={REPO / 'python-server' / 'src'}:{REPO} {sys.executable} -m qbase_server"
+    )
 
 
 def _wait_for_answer(base_url: str, proc: subprocess.Popen[bytes], log: Path, seconds: float = 60.0) -> None:
@@ -198,7 +203,7 @@ def start_target(
             "PATH": f"{Path(_node()).parent}{os.pathsep}{os.environ.get('PATH', '')}",
             **env_over,
         }
-        cwd = os.environ.get("QBASE_START_CWD") or str(REPO / "server")
+        cwd = os.environ.get("QBASE_START_CWD") or str(REPO / "python-server")
         launched[0] += 1
         log = logs / f"target-{launched[0]}.log"
         with log.open("wb") as out:
@@ -260,7 +265,7 @@ def base_url(target: Target) -> str:
 
 
 def _fresh_session(target: Target, fake: FakeQauth, database_url: str) -> Iterator[Session]:
-    """A clean slate (fake QAuth forgotten, tables truncated) and the helpers of server/test/helpers.ts."""
+    """A clean slate (fake QAuth forgotten, tables truncated) and the helpers of node-reference:server/test/helpers.ts."""
     fake.reset()
     with psycopg.connect(database_url, autocommit=True) as conn:
         conn.execute(TRUNCATE)

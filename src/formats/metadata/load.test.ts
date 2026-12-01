@@ -255,7 +255,7 @@ describe('IMP-059 the server fixture is accepted by the contract', () => {
     it('parses and loads', async () => {
         const { readFileSync } = await import('node:fs');
         const text = readFileSync(
-            'server/test/fixtures/postgres-metadata.json',
+            'src/formats/metadata/fixtures/postgres-metadata.json',
             'utf8'
         );
         const parsed = parseMetadataText(text);

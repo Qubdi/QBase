@@ -1,11 +1,11 @@
-"""Port of server/test/lock-poke.test.ts (32 cases), black-box.
+"""Port of node-reference:server/test/lock-poke.test.ts (32 cases), black-box.
 
 Node imports diagrams/poke and maintenance and starts the app with its own settings; here everything goes over HTTP
 and SQL. Case names are the Node titles in snake_case; the `describe` blocks are classes. What changed:
 
 * The lock stream is read from a real socket (`LockStream`, a reader thread over a raw HTTP/1.1 request), the way
   Node's `openLockStream` reads a `fetch` body: a read that gave up waiting leaves the data in the buffer.
-* Constants come from the source as literals: POKE_WAIT_SECONDS and POKE_COOLDOWN_SECONDS (server/src/diagrams/poke.ts).
+* Constants come from the source as literals: POKE_WAIT_SECONDS and POKE_COOLDOWN_SECONDS (node-reference:server/src/diagrams/poke.ts).
 * SRV-045 called `settlePokesOnRelease` directly after the lock row was deleted and another tab took the diagram. Over
   HTTP the only caller is the holder's release (DELETE /lock), which deletes the lock row first and settles after, so
   the window is microseconds. The test makes it wide with a temporary trigger on lock_pokes that sleeps while a poke
@@ -38,8 +38,8 @@ import pytest
 
 from helpers import SAMPLE_CONTENT, Session, TestUser
 
-POKE_WAIT_SECONDS = 60  # server/src/diagrams/poke.ts
-POKE_COOLDOWN_SECONDS = 5 * 60  # server/src/diagrams/poke.ts
+POKE_WAIT_SECONDS = 60  # node-reference:server/src/diagrams/poke.ts
+POKE_COOLDOWN_SECONDS = 5 * 60  # node-reference:server/src/diagrams/poke.ts
 
 
 def descendants(pid: int) -> list[int]:

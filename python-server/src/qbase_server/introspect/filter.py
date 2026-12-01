@@ -1,4 +1,4 @@
-"""Port of server/src/introspect/filter.ts: keeps only the chosen tables of an introspection."""
+"""Port of node-reference:server/src/introspect/filter.ts: keeps only the chosen tables of an introspection."""
 
 from __future__ import annotations
 

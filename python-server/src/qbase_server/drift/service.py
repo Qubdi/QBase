@@ -1,4 +1,4 @@
-"""Port of server/src/drift/service.ts: comparing a diagram's working copy with the live database it was drawn from, and the
+"""Port of node-reference:server/src/drift/service.ts: comparing a diagram's working copy with the live database it was drawn from, and the
 reports that come out of it."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Port of server/test/close-in-flight.test.ts (2 cases), black-box. Node-specific in the manifest.
+"""Port of node-reference:server/test/close-in-flight.test.ts (2 cases), black-box. Node-specific in the manifest.
 
 Node called `app.close()` on a Fastify app inside the test. The observable behaviour is the same one a real stop has:
 the server process gets SIGTERM (Docker, a process manager). Each case starts a second server process on the same

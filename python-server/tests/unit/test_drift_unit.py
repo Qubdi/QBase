@@ -1,4 +1,4 @@
-"""The service half of server/test/drift.test.ts (1 of 66 cases; the other 65 are black-box in
+"""The service half of node-reference:server/test/drift.test.ts (1 of 66 cases; the other 65 are black-box in
 tests/blackbox/test_drift.py). White-box: qbase_server.drift.service (module not built yet).
 
 Contract chosen: `run_drift_check(db, config, diagram_id, factory=None)` is a coroutine returning the string

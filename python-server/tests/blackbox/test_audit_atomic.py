@@ -1,4 +1,4 @@
-"""Port of server/test/audit-atomic.test.ts (3 cases): a change and its audit row are one transaction. Black-box.
+"""Port of node-reference:server/test/audit-atomic.test.ts (3 cases): a change and its audit row are one transaction. Black-box.
 
 "Makes every audit insert fail" is done as in Node: the audit_log table is renamed for the length of one request.
 """

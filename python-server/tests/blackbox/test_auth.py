@@ -1,4 +1,4 @@
-"""Port of server/test/auth.test.ts (21 cases): sign-in through QAuth, sessions, throttling, cookie flags. Black-box.
+"""Port of node-reference:server/test/auth.test.ts (21 cases): sign-in through QAuth, sessions, throttling, cookie flags. Black-box.
 
 Sign-in is QAuth's (the fake in tools/fake-qauth stands in for it): QBase opens its own session once QAuth has
 vouched, and keeps its own roles. What this file once covered about local passwords, sign-up, the setup form and

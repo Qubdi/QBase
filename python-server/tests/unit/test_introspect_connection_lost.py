@@ -1,4 +1,4 @@
-"""Port of server/test/introspect-connection-lost.test.ts (5 cases). White-box: qbase_server.introspect.connection_watch,
+"""Port of node-reference:server/test/introspect-connection-lost.test.ts (5 cases). White-box: qbase_server.introspect.connection_watch,
 .postgres and .sqlserver (not built yet).
 
 Contract chosen:

@@ -1,4 +1,4 @@
-"""Port of server/test/migration-recovery-code-prefix.test.ts (2 cases): migration 0026 against recovery codes stored
+"""Port of node-reference:server/test/migration-recovery-code-prefix.test.ts (2 cases): migration 0026 against recovery codes stored
 the old ways, in its own throwaway database (migration_runner.py applies the drizzle SQL files)."""
 
 from __future__ import annotations

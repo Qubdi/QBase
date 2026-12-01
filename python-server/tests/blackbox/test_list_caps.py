@@ -1,6 +1,6 @@
-"""Port of server/test/list-caps.test.ts (2 cases). Black-box.
+"""Port of node-reference:server/test/list-caps.test.ts (2 cases). Black-box.
 
-Node imports MAX_UNPAGED_ROWS from lib/limits; here it is a literal (5000, the value in server/src/lib/limits.ts).
+Node imports MAX_UNPAGED_ROWS from lib/limits; here it is a literal (5000, the value in node-reference:server/src/lib/limits.ts).
 """
 
 from __future__ import annotations

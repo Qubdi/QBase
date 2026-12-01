@@ -1,4 +1,4 @@
-"""Port of server/test/session-end.test.ts (2 cases): ending a session. Black-box.
+"""Port of node-reference:server/test/session-end.test.ts (2 cases): ending a session. Black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks.
 Node calls the internal destroySession(db, token); here the same thing happens through POST /auth/logout with

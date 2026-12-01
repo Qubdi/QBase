@@ -1,4 +1,4 @@
-"""Black-box part of server/test/events-receive.test.ts (1 of 3 cases; the two lock-event cases are white-box in
+"""Black-box part of node-reference:server/test/events-receive.test.ts (1 of 3 cases; the two lock-event cases are white-box in
 tests/unit/test_events_receive_unit.py).
 
 Node fed a fake pg client by hand. Here the notifications are real: pg_notify on channel qubdi_events (literal from

@@ -1,6 +1,6 @@
 [project]
 name = "qbase-server"
-version = "0.0.0"
+version = "1.0.1"
 description = "QBase backend in Python (the rewrite; see docs/rewrite-decisions.md)."
 requires-python = ">=3.14,<3.15"
 dependencies = [

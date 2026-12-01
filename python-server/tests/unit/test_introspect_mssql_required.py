@@ -1,4 +1,4 @@
-"""Port of server/test/introspect-mssql-required.test.ts (5 cases). The logic lives in the tests themselves (the
+"""Port of node-reference:server/test/introspect-mssql-required.test.ts (5 cases). The logic lives in the tests themselves (the
 fixture decides when the SQL Server tests may skip), so this is a plain unit test of tests/unit/mssql_fixture.py and is green
 without the Python server.
 """

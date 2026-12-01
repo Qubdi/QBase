@@ -1,4 +1,4 @@
-"""Black-box part of server/test/server-wiring.test.ts (5 of 6 cases; the unhandled-rejection case is white-box in
+"""Black-box part of node-reference:server/test/server-wiring.test.ts (5 of 6 cases; the unhandled-rejection case is white-box in
 tests/unit/test_server_wiring_unit.py).
 
 Node imported server.ts with every collaborator mocked and checked the order and arguments of the calls. A real process
@@ -164,7 +164,7 @@ def test_prints_a_bad_setting_and_exits_1_before_anything_is_started(world, fake
         "PORT": "abc",
         "PATH": f"{Path(_node()).parent}{os.pathsep}{os.environ.get('PATH', '')}",
     }
-    cwd = os.environ.get("QBASE_START_CWD") or str(REPO / "server")
+    cwd = os.environ.get("QBASE_START_CWD") or str(REPO / "python-server")
     log = tmp_path / "bad.log"
     with log.open("wb") as out:
         proc = subprocess.Popen(_start_cmd(), shell=True, cwd=cwd, env=env, stdout=out, stderr=subprocess.STDOUT)

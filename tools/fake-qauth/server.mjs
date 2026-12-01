@@ -1,4 +1,4 @@
-// A stand-in for QAuth's REST API, as far as QBase uses it (server/src/auth/qauth.ts).
+// A stand-in for QAuth's REST API, as far as QBase uses it (node-reference:server/src/auth/qauth.ts).
 // It is a real HTTP server, so any QBase (Node today, Python later) is tested against it
 // through QAUTH_URL. It has no dependencies.
 //

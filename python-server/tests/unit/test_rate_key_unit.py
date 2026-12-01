@@ -1,4 +1,4 @@
-"""Port of server/test/rate-key.test.ts (4 cases). White-box: qbase_server.lib.rate_key, qbase_server.auth.sessions
+"""Port of node-reference:server/test/rate-key.test.ts (4 cases). White-box: qbase_server.lib.rate_key, qbase_server.auth.sessions
 (modules not built yet).
 
 Contract chosen: `rate_key.shared_user_limit(max, window_ms=60_000, name=None)` returns an async hook `hook(req, reply)`.

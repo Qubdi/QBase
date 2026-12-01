@@ -1,11 +1,11 @@
-"""Port of server/test/stored-stats.test.ts (13 cases), black-box.
+"""Port of node-reference:server/test/stored-stats.test.ts (13 cases), black-box.
 
 Case names are the Node titles in snake_case, grouped in classes like the `describe` blocks. The cases of the second
 class build on each other through one app (module_session), as in Node.
 
 Constants (literals, with their source):
-  LINT_BODY_LIMIT = 5 * 1024 * 1024 (server/src/lint/routes.ts)
-  STATS_BATCH = 50, STATS_BATCHES_PER_RUN = 200 (server/src/maintenance.ts)
+  LINT_BODY_LIMIT = 5 * 1024 * 1024 (node-reference:server/src/lint/routes.ts)
+  STATS_BATCH = 50, STATS_BATCHES_PER_RUN = 200 (node-reference:server/src/maintenance.ts)
 
 Replacements:
   - diagramFingerprintAsync / diagramHash (lib/hash.ts): the same walk is written here as `stable_stringify` and
@@ -35,12 +35,12 @@ from psycopg.types.json import Jsonb
 
 from helpers import SAMPLE_CONTENT, Session, TestUser
 
-LINT_BODY_LIMIT = 5 * 1024 * 1024  # server/src/lint/routes.ts
-STATS_BATCH = 50  # server/src/maintenance.ts
-STATS_BATCHES_PER_RUN = 200  # server/src/maintenance.ts
+LINT_BODY_LIMIT = 5 * 1024 * 1024  # node-reference:server/src/lint/routes.ts
+STATS_BATCH = 50  # node-reference:server/src/maintenance.ts
+STATS_BATCHES_PER_RUN = 200  # node-reference:server/src/maintenance.ts
 
 DIAGRAM_FIXTURE = json.loads(
-    (Path(__file__).resolve().parents[3] / "server" / "test" / "fixtures" / "postgres-diagram.json").read_text()
+    (Path(__file__).resolve().parents[1] / "_spec" / "fixtures" / "postgres-diagram.json").read_text()
 )
 
 shop = {

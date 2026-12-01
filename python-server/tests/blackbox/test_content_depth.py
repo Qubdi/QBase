@@ -1,7 +1,7 @@
-"""Port of server/test/content-depth.test.ts (4 cases), black-box.
+"""Port of node-reference:server/test/content-depth.test.ts (4 cases), black-box.
 
 Node's first two cases called exceedsDepth (lib/depth.ts) directly; no route carries a bare value, so they become
-the nearest route-level inputs. MAX_CONTENT_DEPTH is 100 (server/src/diagrams/routes.ts): the depth of a content
+the nearest route-level inputs. MAX_CONTENT_DEPTH is 100 (node-reference:server/src/diagrams/routes.ts): the depth of a content
 object is counted with the content itself as level 1. Replacements:
   - 'counts levels of objects and arrays, not their size' -> a diagram saved with content nested to exactly 100 levels
     is accepted, 101 levels is refused with 400, and an array of 1000 elements (size, one level) is accepted. The
@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 
 from helpers import Session
 
-MAX_CONTENT_DEPTH = 100  # server/src/diagrams/routes.ts
+MAX_CONTENT_DEPTH = 100  # node-reference:server/src/diagrams/routes.ts
 
 JSON_HEADERS = {"content-type": "application/json"}
 
