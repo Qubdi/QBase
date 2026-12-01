@@ -12,9 +12,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# LOAD_APP_IMAGE=<image> runs the Python server (docker-compose.python.yml) instead of the Node one
+# LOAD_APP_IMAGE=<image> runs the image given (the Python server or the Node reference; docker-compose.image.yml) instead of the Node one
 compose_files=(-f docker-compose.yml)
-if [ -n "${LOAD_APP_IMAGE:-}" ]; then compose_files+=(-f docker-compose.python.yml); fi
+if [ -n "${LOAD_APP_IMAGE:-}" ]; then compose_files+=(-f docker-compose.image.yml); fi
 dc() { docker compose "${compose_files[@]}" "$@"; }
 
 # Secrets for this run only: the database password, the key that encrypts saved

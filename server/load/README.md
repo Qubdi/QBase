@@ -52,7 +52,7 @@ Set in the environment, e.g. `VUS=200 DURATION=5m npm run load -- mixed`.
 | `VIEWERS`, `PUBLISHES`, `SSE_P95_MS` | 500, 5, 2000 | the `sse` scenario |
 | `LOAD_APP_CPUS`, `LOAD_APP_MEM` | 2, 1g | what the server container may use |
 | `LOAD_QAUTH_CPUS`, `LOAD_QAUTH_MEM` | 2, 1g | what the QAuth container may use |
-| `LOAD_APP_IMAGE` | unset | run this image (the Python server) instead of the Node server |
+| `LOAD_APP_IMAGE` | unset | run this image (the Python server, or the Node reference image) instead of the Node server run from the checkout |
 | `DB_POOL_MAX` | 10 | the server's connection pool, as in production |
 
 The database password, the key that encrypts saved connections and the secrets of QAuth and the password every account is registered with at QAuth are random and made for each run by `run.sh` (nothing in the

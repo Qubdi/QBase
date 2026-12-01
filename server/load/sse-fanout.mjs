@@ -27,7 +27,8 @@ const request = (method, path, { body, cookie } = {}) =>
                 res.on('end', () => resolve({ status: res.statusCode, data, headers: res.headers }));
             }
         );
-        req.on('error', reject);
+        // reusedSocket tells a keep-alive race (the server closed an idle socket) from a refused new connection
+        req.on('error', (e) => reject(Object.assign(e, { reused: req.reusedSocket })));
         req.end(body ? JSON.stringify(body) : undefined);
     });
 
@@ -75,7 +76,7 @@ function openViewer() {
                         request('GET', `/s/${token}`).then((r) => {
                             if (r.status === 200) reread.push(performance.now() - t);
                             else errors.push(`reread: ${r.status}`);
-                        });
+                        }).catch((e) => errors.push(`reread: ${e.code ?? e.message}${e.reused ? ' (reused socket)' : ' (new socket)'}`));
                     }
                 });
                 res.on('error', () => {});
