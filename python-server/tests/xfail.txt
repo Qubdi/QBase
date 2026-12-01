@@ -9,7 +9,6 @@ tests/unit/test_drift_unit.py 2.2
 tests/unit/test_lint_cli_shape.py 2.2
 tests/unit/test_lint_cli.py 2.2
 tests/unit/test_introspect_sqlserver_unit.py 2.2
-tests/unit/test_introspect_failure_modes_unit.py 2.2
 tests/unit/test_introspect_sqlserver_redirect.py 2.2
 tests/unit/test_introspect_sqlserver.py 2.2
 tests/unit/test_maintenance_unit.py           2.2

@@ -30,6 +30,7 @@ from qbase_server.config import Config
 from qbase_server.db.client import Db, create_db
 from qbase_server.diagrams.routes import diagrams_router
 from qbase_server.drift.routes import drift_router
+from qbase_server.introspect.routes import create_introspector_factory, introspect_router
 from qbase_server.lib.body_limit import limited
 from qbase_server.lib.client_ip import client_ip, header, request_protocol
 from qbase_server.lib.counters import Counters, create_counters
@@ -317,7 +318,7 @@ def create_app(
     app.snapshots = create_snapshot_cache(db)
     # introspection and manual drift checks draw from one allowance per user; the introspector factory is set by the server
     app.outbound_limit = shared_user_limit(config.outbound_rate_limit, 60_000, "outbound")
-    app.introspector_factory = None
+    app.introspector_factory = create_introspector_factory(config)
     # every open event stream's close, so shutting the app down ends them: an open stream would otherwise keep the server
     # from closing for ever
     app.open_streams = set()
@@ -369,6 +370,7 @@ def create_app(
     api.include_router(diagrams_router(config), prefix="/diagrams")
     api.include_router(share_management_router(config), prefix="/diagrams")
     api.include_router(drift_router(config), prefix="/diagrams")
+    api.include_router(introspect_router(config), prefix="/introspect")
     api.include_router(lint_router(config))
     api.include_router(public_share_router(config), prefix="/s")
     api.include_router(members_router(), prefix="/diagrams")

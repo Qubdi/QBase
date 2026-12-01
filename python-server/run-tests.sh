@@ -26,7 +26,7 @@ if [[ -z "${TEST_PG_PORT:-}" ]]; then
     password=$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')
     PG_CONTAINER="qbase-spec-pg-$(od -An -N3 -tx1 /dev/urandom | tr -d ' \n')"
     docker run -d --name "$PG_CONTAINER" -e POSTGRES_USER=qbase -e POSTGRES_PASSWORD="$password" \
-        -p 127.0.0.1::5432 "$PG_IMAGE" >/dev/null || exit 1
+        -p 127.0.0.1::5432 "$PG_IMAGE" -c max_connections=600 >/dev/null || exit 1
     TEST_PG_PORT=$(docker port "$PG_CONTAINER" 5432/tcp | head -n 1 | sed 's/.*://')
     export TEST_PG_USER=qbase TEST_PG_PASSWORD="$password"
     i=0

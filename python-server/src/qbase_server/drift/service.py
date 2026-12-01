@@ -226,7 +226,7 @@ async def run_drift_check(
                 "user": conn["username"],
                 "password": password,
                 "ssl": conn["ssl"],
-                "trustServerCertificate": conn["trust_server_certificate"],
+                "trust_server_certificate": conn["trust_server_certificate"],
             }
             target = await resolve_allowed_target(params["host"], config.introspect_allow_hosts, lookup)
             introspector = await factory(params, target)
