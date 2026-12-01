@@ -11,7 +11,20 @@ from typing import Any, Protocol
 
 from qbase_server.db.client import Db
 
-Window = dict[str, int]
+
+class Hit(dict[str, int]):
+    """What a counter answers: `{"count", "resetInMs"}`, also readable as `.count` and `.reset_in_ms`."""
+
+    @property
+    def count(self) -> int:
+        return self["count"]
+
+    @property
+    def reset_in_ms(self) -> int:
+        return self["resetInMs"]
+
+
+Window = Hit
 
 
 class CounterStore(Protocol):
@@ -46,7 +59,7 @@ class MemoryCounters:
         w = self._live(key, at)
         if w is not None:
             w[0] += 1
-            return {"count": int(w[0]), "resetInMs": int(w[1] - at)}
+            return Hit(count=int(w[0]), resetInMs=int(w[1] - at))
         # closed windows go first, then the oldest, so memory stays bounded
         for k in list(self.windows):
             if self.windows[k][1] > at:
@@ -55,12 +68,12 @@ class MemoryCounters:
         if len(self.windows) >= self.max_keys:
             del self.windows[next(iter(self.windows))]
         self.windows[key] = [1, at + window_ms]
-        return {"count": 1, "resetInMs": int(window_ms)}
+        return Hit(count=1, resetInMs=int(window_ms))
 
     async def peek(self, key: str) -> Window | None:
         at = self.now()
         w = self._live(key, at)
-        return None if w is None else {"count": int(w[0]), "resetInMs": int(w[1] - at)}
+        return None if w is None else Hit(count=int(w[0]), resetInMs=int(w[1] - at))
 
     async def clear(self, key: str) -> None:
         self.windows.pop(key, None)
@@ -92,7 +105,7 @@ class DbCounters:
         )
         if row is None:
             raise RuntimeError("rate_counters: the upsert returned no row")
-        return {"count": int(row["count"]), "resetInMs": int(row["left_ms"])}
+        return Hit(count=int(row["count"]), resetInMs=int(row["left_ms"]))
 
     async def peek(self, key: str) -> Window | None:
         row = await self.db.fetchrow(
@@ -102,7 +115,7 @@ class DbCounters:
             """,
             {"key": key},
         )
-        return None if row is None else {"count": int(row["count"]), "resetInMs": int(row["left_ms"])}
+        return None if row is None else Hit(count=int(row["count"]), resetInMs=int(row["left_ms"]))
 
     async def clear(self, key: str) -> None:
         await self.db.execute("delete from rate_counters where key = :key", {"key": key})
@@ -150,6 +163,10 @@ class Counters:
             await self.shared.clear(key)
         except Exception as err:
             self._failed(err)
+
+
+def create_db_counters(db: Db) -> DbCounters:
+    return DbCounters(db)
 
 
 def create_counters(db: Db, warn: Callable[[Any], None] | None = None) -> Counters:

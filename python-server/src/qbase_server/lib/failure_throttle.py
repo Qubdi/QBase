@@ -42,10 +42,10 @@ class FailureThrottle:
 
 
 def create_failure_throttle(
-    max_failures: int,
+    max: int,
     window_ms: float,
     store: CounterStore | None = None,
     max_keys: int = 10_000,
     name: str = "failures",
 ) -> FailureThrottle:
-    return FailureThrottle(max_failures, window_ms, store, max_keys, name)
+    return FailureThrottle(max, window_ms, store, max_keys, name)

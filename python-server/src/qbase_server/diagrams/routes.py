@@ -20,7 +20,7 @@ from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from qbase_server.audit.audit import audit, audit_diagram_save
-from qbase_server.auth.hook import current_user, require_user, session_token
+from qbase_server.auth.hook import current_user, enforce_user_limit, require_user, session_token
 from qbase_server.auth.sessions import get_session_user
 from qbase_server.config import Config
 from qbase_server.db.client import Db
@@ -817,17 +817,7 @@ def diagrams_router(config: Config) -> APIRouter:
         db = request.app.db
         user = request.state.user
         raw = await read_json(request)
-        hook_request = SimpleNamespace(
-            user=user,
-            cookies=request.cookies,
-            ip=request.state.client_ip,
-            protocol=request.state.protocol,
-            server=request.app,
-        )
-        hook_reply = _LimitReply()
-        await publish_limit(hook_request, hook_reply)
-        if hook_reply.sent:
-            raise fail(hook_reply.status, hook_reply.body, hook_reply.headers)
+        await enforce_user_limit(request, publish_limit)
         uuid_param(id)
         role = await get_role(db, id, user["id"])
         if not role:
@@ -876,28 +866,6 @@ def diagrams_router(config: Config) -> APIRouter:
         return reply(200, snap)
 
     return router
-
-
-class _LimitReply:
-    """What a `shared_user_limit` hook is told; kept to answer from."""
-
-    def __init__(self) -> None:
-        self.status = 200
-        self.headers: dict[str, str] = {}
-        self.body: Any = None
-        self.sent = False
-
-    def code(self, status: int) -> _LimitReply:
-        self.status = status
-        return self
-
-    def header(self, name: str, value: Any) -> _LimitReply:
-        self.headers[name] = str(value)
-        return self
-
-    def send(self, body: Any) -> _LimitReply:
-        self.body, self.sent = body, True
-        return self
 
 
 def _stats_tuple(content: Any, content_bytes: int) -> tuple[Any, ...]:

@@ -29,6 +29,7 @@ from qbase_server.auth.step_up import create_step_up
 from qbase_server.config import Config
 from qbase_server.db.client import Db, create_db
 from qbase_server.diagrams.routes import diagrams_router
+from qbase_server.drift.routes import drift_router
 from qbase_server.lib.body_limit import limited
 from qbase_server.lib.client_ip import client_ip, header, request_protocol
 from qbase_server.lib.counters import Counters, create_counters
@@ -39,6 +40,7 @@ from qbase_server.lib.request_context import request_id as request_id_var
 from qbase_server.lib.respond import Respond
 from qbase_server.lib.safe_error import safe_error
 from qbase_server.lib.security_headers import API_SECURITY_HEADERS, hsts_headers
+from qbase_server.lint.routes import lint_router
 from qbase_server.members.routes import members_router
 from qbase_server.projects.routes import projects_router
 from qbase_server.share.routes import public_share_router, share_management_router
@@ -253,6 +255,8 @@ class QbaseApp(FastAPI):
     guards: Any
     step_up: Any
     snapshots: SnapshotCache
+    outbound_limit: RequestHook
+    introspector_factory: Any
     open_streams: set[Any]
 
     def __await__(self) -> Any:
@@ -311,6 +315,9 @@ def create_app(
     app.step_up = create_step_up(db=db, config=config, guards=app.guards, qauth=app.qauth)
     # the latest snapshot of a diagram, shared for a moment by the live viewers of its links
     app.snapshots = create_snapshot_cache(db)
+    # introspection and manual drift checks draw from one allowance per user; the introspector factory is set by the server
+    app.outbound_limit = shared_user_limit(config.outbound_rate_limit, 60_000, "outbound")
+    app.introspector_factory = None
     # every open event stream's close, so shutting the app down ends them: an open stream would otherwise keep the server
     # from closing for ever
     app.open_streams = set()
@@ -361,6 +368,8 @@ def create_app(
     api.include_router(projects_router(), prefix="/projects")
     api.include_router(diagrams_router(config), prefix="/diagrams")
     api.include_router(share_management_router(config), prefix="/diagrams")
+    api.include_router(drift_router(config), prefix="/diagrams")
+    api.include_router(lint_router(config))
     api.include_router(public_share_router(config), prefix="/s")
     api.include_router(members_router(), prefix="/diagrams")
     app.include_router(api)

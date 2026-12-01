@@ -16,7 +16,7 @@ from qbase_server.db.migrate import run_migrations_sync
 from qbase_server.events import start_event_bridge
 from qbase_server.lib.env_file import load_env_file
 from qbase_server.main import CONNECTION_TIMEOUT_MS, create_app
-from qbase_server.startup import announce_first_administrator
+from qbase_server.startup import run_startup_tasks
 
 
 class Server(uvicorn.Server):
@@ -33,6 +33,8 @@ class Server(uvicorn.Server):
 
     async def startup(self, sockets: list | None = None) -> None:  # type: ignore[type-arg]
         app: Any = self.config.app
+        # re-seals old secrets and says so when the server has no account yet
+        await run_startup_tasks(app.db, app.config)
         # the replicas tell each other about publishes, link changes and lock requests through the database
         self.stop_bridge = await start_event_bridge(
             database_url=app.config.database_url,
@@ -56,7 +58,6 @@ def main() -> int:
     # migrations get their own connections with no statement limit: one that rewrites a large table can take longer
     # than any request should
     run_migrations_sync(config.database_url)
-    announce_first_administrator(config.database_url)
     app = create_app(config)
     server = Server(
         uvicorn.Config(

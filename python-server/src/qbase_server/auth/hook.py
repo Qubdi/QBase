@@ -150,3 +150,18 @@ def json_with_cookie(body: Any, token: str, expires: datetime, secure: bool, sta
     response = JSONResponse(body, status_code=status)
     add_session_cookie(response, token, expires, secure)
     return response
+
+
+async def enforce_user_limit(request: Request, hook: Any) -> None:
+    """Draws one call from a `shared_user_limit` allowance for the signed-in user; answers 429 when it is used up."""
+    hook_request = SimpleNamespace(
+        user=request.state.user,
+        cookies=request.cookies,
+        ip=request.state.client_ip,
+        protocol=request.state.protocol,
+        server=request.app,
+    )
+    hook_reply = _HookReply()
+    await hook(hook_request, hook_reply)
+    if hook_reply.sent:
+        raise fail(hook_reply.status, hook_reply.body, hook_reply.headers)
