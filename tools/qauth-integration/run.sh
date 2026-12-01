@@ -3,6 +3,7 @@
 # Postgres) and a real QBase server (with its own), driven over HTTP: sign-in, two-step at QAuth,
 # QBase's roles, password change, QAuth ending a sign-in, sign-out. Needs only Docker and curl.
 #   bash tools/qauth-integration/run.sh
+#   QBASE_IMAGE=qbase-py:test bash tools/qauth-integration/run.sh   # the same check against the Python server's image
 # QAuth is the published image (qubdi/qauth on Docker Hub); QAUTH_VERSION picks another release.
 set -uo pipefail
 NET=live-net; QDB=live-qauth-db; QA=live-qauth; BDB=live-qbase-db; QB=live-qbase
@@ -25,10 +26,18 @@ for _ in $(seq 1 40); do curl -sf http://127.0.0.1:18080/auth/health >/dev/null 
 export IDS_ENV="$(mktemp)"; python3 "$HERE/setup_qauth.py" > "$IDS_ENV" || { echo "QAuth setup failed"; docker logs $QA 2>&1 | tail -20; exit 1; }
 source "$IDS_ENV"
 cd "$QBASE_ROOT/server"
+if [ -n "${QBASE_IMAGE:-}" ]; then
+  # the Python server's image (docker build -f python-server/Dockerfile -t <name> .); WEB_DIR is emptied so the API is at the root
+  docker run -d --name $QB --network $NET -p 127.0.0.1:13001:3001 -e WEB_DIR= \
+    -e DATABASE_URL=postgres://qbase:live@$BDB:5432/qbase -e PORT=3001 -e TRUST_PROXY=0 -e COOKIE_SECURE=false \
+    -e QAUTH_URL=http://$QA:8080 -e QAUTH_CLIENT_ID=$CLIENT_ID -e SECRETS_KEY=live-secrets-key-0123456789abcdef -e LOG_LEVEL=warn \
+    "$QBASE_IMAGE" >/dev/null
+else
 docker run -d --name $QB --network $NET -p 127.0.0.1:13001:3001 -v "$PWD/..":/app -w /app/server \
   -e DATABASE_URL=postgres://qbase:live@$BDB:5432/qbase -e HOST=0.0.0.0 -e PORT=3001 -e TRUST_PROXY=0 -e COOKIE_SECURE=false \
   -e QAUTH_URL=http://$QA:8080 -e QAUTH_CLIENT_ID=$CLIENT_ID -e SECRETS_KEY=live-secrets-key-0123456789abcdef -e LOG_LEVEL=warn \
   node:24-slim npx tsx src/server.ts >/dev/null
+fi
 for _ in $(seq 1 60); do curl -sf http://127.0.0.1:13001/health >/dev/null 2>&1 && break; sleep 1; done
 python3 "$HERE/drive.py"; rc=$?
 if [ $rc -ne 0 ]; then echo "--- qbase log"; docker logs $QB 2>&1 | tail -30; echo "--- qauth log"; docker logs $QA 2>&1 | tail -15; fi

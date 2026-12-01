@@ -36,9 +36,40 @@ def sqlalchemy_url(url: str) -> str:
     return urlunsplit(parts._replace(scheme="postgresql+psycopg"))
 
 
+class Tx:
+    """The statements of one transaction (what `Db.transaction()` hands out): the same helpers as `Db`, on one
+    connection, committed together when the block ends and rolled back when it raises."""
+
+    def __init__(self, db: Db, conn: AsyncConnection) -> None:
+        self._db = db
+        self.conn = conn
+
+    async def execute(self, query: str, params: Mapping[str, Any] | None = None) -> int:
+        result = await self._db._run(self.conn, query, params)
+        return int(result.rowcount)
+
+    async def fetch(self, query: str, params: Mapping[str, Any] | None = None) -> list[dict[str, Any]]:
+        result = await self._db._run(self.conn, query, params)
+        return [dict(row) for row in result.mappings().all()]
+
+    async def fetchrow(self, query: str, params: Mapping[str, Any] | None = None) -> dict[str, Any] | None:
+        rows = await self.fetch(query, params)
+        return rows[0] if rows else None
+
+    async def fetchval(self, query: str, params: Mapping[str, Any] | None = None) -> Any:
+        row = await self.fetchrow(query, params)
+        return next(iter(row.values())) if row else None
+
+
 class Db:
     def __init__(self, engine: AsyncEngine) -> None:
         self.engine = engine
+
+    @asynccontextmanager
+    async def transaction(self) -> AsyncIterator[Tx]:
+        """Several statements that succeed or fail together."""
+        async with self.engine.begin() as conn:
+            yield Tx(self, conn)
 
     @asynccontextmanager
     async def connection(self) -> AsyncIterator[AsyncConnection]:

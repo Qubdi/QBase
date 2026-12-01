@@ -15,17 +15,24 @@ from collections.abc import Awaitable, Callable, MutableMapping
 from typing import Any, TextIO
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from qbase_server.auth.hook import api_prehandler
+from qbase_server.auth.qauth import QauthClient, create_qauth_client
+from qbase_server.auth.routes import auth_router
 from qbase_server.config import Config
 from qbase_server.db.client import Db, create_db
 from qbase_server.lib.body_limit import limited
 from qbase_server.lib.client_ip import client_ip, header, request_protocol
+from qbase_server.lib.counters import Counters, create_counters
 from qbase_server.lib.log import Logger
+from qbase_server.lib.rate_key import RequestHook, shared_user_limit
+from qbase_server.lib.request_context import client_ip as client_ip_var
 from qbase_server.lib.request_context import request_id as request_id_var
+from qbase_server.lib.respond import Respond
 from qbase_server.lib.safe_error import safe_error
 from qbase_server.lib.security_headers import API_SECURITY_HEADERS, hsts_headers
 from qbase_server.web import API_PREFIX, WEB_SECURITY_HEADERS, is_api_path, not_found, web_router
@@ -118,6 +125,7 @@ class ApiShell:
         req_id = f"req-{self.counter}"
         scope.setdefault("state", {})["req_id"] = req_id
         token = request_id_var.set(req_id)
+        ip_token = client_ip_var.set(client_ip(scope, self.config.trust_proxy))
         method = scope["method"]
         path = scope["path"]
         url = path + (("?" + scope["query_string"].decode("latin-1")) if scope.get("query_string") else "")
@@ -214,6 +222,7 @@ class ApiShell:
             await finish(JSONResponse(body, status_code=status))
         finally:
             request_id_var.reset(token)
+            client_ip_var.reset(ip_token)
             log.info(
                 {
                     "res": {"statusCode": status_sent},
@@ -230,9 +239,23 @@ class QbaseApp(FastAPI):
     db: Db
     log: Logger
     owns_db: bool
+    qauth: QauthClient
+    counters: Counters
+    user_limit: RequestHook
+
+    def __await__(self) -> Any:
+        """`await create_app(...)` works as well as `create_app(...)`: the app is ready when it is made."""
+
+        async def ready() -> QbaseApp:
+            return self
+
+        return ready().__await__()
 
     async def close(self) -> None:
-        """Closes what the app opened (the database pool, unless the caller passed its own)."""
+        """Closes what the app opened (the QAuth client, the database pool unless the caller passed its own)."""
+        closer = getattr(self.qauth, "close", None)
+        if closer is not None:
+            await closer()
         if self.owns_db:
             await self.db.close()
 
@@ -245,8 +268,11 @@ def create_app(
     qauth: Any = None,
     user_rate_limit: int = USER_RATE_LIMIT,
 ) -> QbaseApp:
+    # the per-user allowance is not an environment setting: a caller that wants another one puts it in the config
+    settings = dict(config)
+    user_rate_limit = settings.pop("user_rate_limit", user_rate_limit)
     if not isinstance(config, Config):
-        config = Config(**dict(config))
+        config = Config(**settings)
     owns_db = db is None
     if db is None:
         db = create_db(
@@ -257,8 +283,18 @@ def create_app(
     log = Logger(config.log_level, log_stream)
     app = QbaseApp(title="QBase", docs_url=None, redoc_url=None, openapi_url=None)
     app.config, app.db, app.log, app.owns_db = config, db, log, owns_db
-    app.state.qauth = qauth
+    app.qauth = (
+        qauth
+        if qauth is not None
+        else create_qauth_client(qauth_url=config.qauth_url, qauth_client_id=config.qauth_client_id)
+    )
     app.state.user_rate_limit = user_rate_limit
+    # rate limits and lockouts count here, in Postgres, so they hold across server processes
+    app.counters = create_counters(
+        db, lambda err: log.warn({"err": safe_error(err)}, "shared counters unavailable; counting in this process")
+    )
+    # every signed-in call draws on one allowance per user
+    app.user_limit = shared_user_limit(user_rate_limit, 60_000, "user")
     # the values the HTTP server is started with (see __main__): uvicorn's timeout_keep_alive is the socket timeout
     app.state.http_timeouts = {
         "connection_ms": CONNECTION_TIMEOUT_MS,
@@ -281,6 +317,10 @@ def create_app(
             return JSONResponse({"ok": False}, status_code=503)
         return JSONResponse({"ok": True})
 
+    @app.exception_handler(Respond)
+    async def respond(request: Request, err: Respond) -> Any:
+        return err.response
+
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, err: StarletteHTTPException) -> JSONResponse:
         if err.status_code in (404, 405):
@@ -293,6 +333,10 @@ def create_app(
     async def invalid_request(request: Request, err: RequestValidationError) -> JSONResponse:
         status, body = error_answer(err, log, None)
         return JSONResponse(body, status_code=status)
+
+    api = APIRouter(prefix=prefix, dependencies=[Depends(api_prehandler)])
+    api.include_router(auth_router(config.auth_rate_limit), prefix="/auth")
+    app.include_router(api)
 
     if config.web_dir:
         app.include_router(web_router(config.web_dir, cookie_secure=config.cookie_secure))

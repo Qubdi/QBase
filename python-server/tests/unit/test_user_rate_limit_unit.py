@@ -49,6 +49,8 @@ def ctx(database_url, fake_qauth):
             **config_module.load_config({
                 "DATABASE_URL": database_url, "LOG_LEVEL": "silent", "QAUTH_URL": fake_qauth.url,
                 "QAUTH_CLIENT_ID": "c_qbase_test", "SECRETS_KEY": "k" * 32,
+                # Node's createTestApp raises the per-address sign-in allowance far above what a test spends
+                "AUTH_RATE_LIMIT": "100000",
             }),
             "user_rate_limit": 5,
         }
@@ -62,6 +64,8 @@ def ctx(database_url, fake_qauth):
             res = await client.post("/auth/login", json={"email": email, "password": PASSWORD})
             assert res.status_code == 200, res.text
             users[name] = {"cookie": f"qbase_session={res.cookies.get('qbase_session')}"}
+            # Node's app.inject keeps no cookies; the client's jar would send the last sign-in's session with every call
+            client.cookies.clear()
         return app, client, users
 
     app, client, users = loop.run_until_complete(start())

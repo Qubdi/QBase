@@ -92,11 +92,18 @@ def pg_url(database: str) -> str:
 # --------------------------------------------------------------------------------------------------------------
 @pytest.fixture(scope="session")
 def database_url() -> str:
-    """A fresh database on the test PostgreSQL; the target migrates it when it starts."""
+    """A fresh database on the test PostgreSQL; the target migrates it when it starts (with a Python target it is migrated
+    here as well, for the tests that run the app in process)."""
     with psycopg.connect(pg_url("postgres"), autocommit=True) as admin:
         exists = admin.execute("select 1 from pg_database where datname = %s", (TEST_DB,)).fetchone()
         if not exists:
             admin.execute(f"create database {TEST_DB}")
+    if os.environ.get("QBASE_START_CMD"):
+        # the Python server is the target: the white-box tests that run the app in this process need the schema
+        # before any target has started (the Node target migrates its own database, in its own way)
+        from qbase_server.db.migrate import run_migrations_sync
+
+        run_migrations_sync(pg_url(TEST_DB))
     return pg_url(TEST_DB)
 
 
