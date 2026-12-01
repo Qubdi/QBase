@@ -24,6 +24,26 @@ AUDIT_ACTIONS = [
     "drift.configure", "drift.check", "drift.dismiss", "lint.configure", "introspect.run", "audit.export",
 ]  # fmt: skip
 
+# The Activity page's "what kind" filter. A group is every action that starts with its prefix (`user.`), so a new action lands
+# in the right group by its name.
+AUDIT_GROUPS: dict[str, tuple[str, ...]] = {
+    "users": ("user.", "mfa."),
+    # a saved connection belongs to a project
+    "projects": ("project.", "connection."),
+    "diagrams": ("diagram.",),
+    "sharing": ("share.",),
+    "checks": ("drift.", "lint.", "introspect."),
+    # an admin took a copy of the log
+    "exports": ("audit.",),
+}
+AUDIT_GROUP_NAMES = tuple(AUDIT_GROUPS)
+
+
+def actions_in_group(group: str) -> list[str]:
+    """The actions that belong to a group, for an `action in (...)` filter."""
+    return [a for a in AUDIT_ACTIONS if any(a.startswith(prefix) for prefix in AUDIT_GROUPS[group])]
+
+
 MAX_NAME_LENGTH = 100
 
 
@@ -95,4 +115,32 @@ async def audit_diagram_save(db: Db, *, user_id: str, diagram_id: str, interval_
         rid = request_id.get()
         logging.error(
             f"Audit row lost (diagram.update){f' [request {rid}]' if rid else ''}: {safe_error(err)['message']}"
+        )
+
+
+async def audit_many(db: Db | Tx, entries: list[dict[str, Any]]) -> None:
+    """Several rows in one statement, for an action done to many things at once. Each entry has `user_id` and `action`,
+    and may have `diagram_id` and `meta`."""
+    if not entries:
+        return
+    query = """
+        insert into audit_log (user_id, action, diagram_id, meta)
+        select CAST(t.u AS uuid), t.a, CAST(t.d AS uuid), CAST(t.m AS jsonb)
+        from unnest(CAST(:us AS text[]), CAST(:acts AS text[]), CAST(:ds AS text[]), CAST(:ms AS text[])) as t(u, a, d, m)
+    """
+    params = {
+        "us": [e["user_id"] for e in entries],
+        "acts": [e["action"] for e in entries],
+        "ds": [e.get("diagram_id") for e in entries],
+        "ms": [None if (m := clean_meta(e.get("meta"))) is None else json.dumps(m) for e in entries],
+    }
+    if isinstance(db, Tx):
+        await db.execute(query, params)
+        return
+    try:
+        await db.execute(query, params)
+    except Exception as err:
+        rid = request_id.get()
+        logging.error(
+            f"Audit row lost ({entries[0]['action']} x{len(entries)}){f' [request {rid}]' if rid else ''}: {safe_error(err)['message']}"
         )

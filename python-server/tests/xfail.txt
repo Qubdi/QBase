@@ -5,8 +5,6 @@
 # path                                   phase
 tests/unit/test_shared_counters.py       2.2
 tests/unit/test_audit_export_filters.py         2.2
-tests/unit/test_admin_audit_export_unit.py 2.2
-tests/unit/test_admin_audit_units.py     2.2
 tests/unit/test_live_viewers_db.py 2.2
 tests/unit/test_share_active_status.py 2.2
 tests/unit/test_share_unit.py::TestCheckLinkUsable::test_allows_an_open_link_for_anonymous_visitors 2.2
@@ -121,5 +119,3 @@ tests/unit/test_security_low_fixes_unit.py::TestClassifyIpSpecialUseRangesSec045
 tests/unit/test_security_low_fixes_unit.py::TestClassifyIpSpecialUseRangesSec045::test_is[192.88.99.1-reserved] 2.2
 tests/unit/test_security_low_fixes_unit.py::TestClassifyIpSpecialUseRangesSec045::test_is[192.88.98.1-public] 2.2
 tests/unit/test_shutdown_unit.py 2.2
-tests/unit/test_qauth_mode_unit.py::TestAuthProviderQauth::test_leaves_accounts_to_qauth_no_creating_people_or_resetting_passwords_here 3.7  # /admin routes
-tests/unit/test_qauth_mode_unit.py::TestAuthProviderQauth::test_asks_qauth_to_confirm_the_admin_before_making_another_admin 3.7  # /admin routes

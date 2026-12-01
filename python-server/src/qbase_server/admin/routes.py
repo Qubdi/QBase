@@ -5,21 +5,30 @@ This file holds the projects and their members so far; users, statistics, activi
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from qbase_server.audit.audit import audit
+from qbase_server.admin.diagrams import AdminDiagramsQuery, list_admin_diagrams, list_diagram_links
+from qbase_server.admin.stats import admin_stats, valid_zone
+from qbase_server.audit.activity import ActivityQuery, list_activity
+from qbase_server.audit.audit import audit, audit_many
+from qbase_server.audit.export import export_activity_csv, export_filters
 from qbase_server.auth.hook import require_user
+from qbase_server.auth.sessions import destroy_other_sessions
 from qbase_server.auth.step_up import StepUpFields
+from qbase_server.db.client import Db, Tx
 from qbase_server.events import emit_link_changed
 from qbase_server.lib.limits import MAX_UNPAGED_ROWS
 from qbase_server.lib.paging import PagingQuery, contains_pattern, offset_of, page_of
 from qbase_server.lib.pg_errors import is_foreign_key_violation, is_unique_violation
 from qbase_server.lib.request_body import check, read_json
-from qbase_server.lib.respond import ApiJSONResponse, fail, no_content, reply
+from qbase_server.lib.respond import ApiJSONResponse, fail, iso, no_content, reply
 from qbase_server.lib.validate import invalid, uuid_param
 from qbase_server.projects.slug import slug_for
 from qbase_shared.js import WHITESPACE
@@ -101,8 +110,452 @@ class RoleBody(BaseModel):
         return value
 
 
+class UpdateUserBody(StepUpFields):
+    model_config = ConfigDict(strict=True)
+    password: str | None = Field(default=None, max_length=200)
+    isAdmin: bool | None = None
+    isActive: bool | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _present(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            for key in ("password", "isAdmin", "isActive", "adminPassword", "adminCode"):
+                if key in data and data[key] is None:
+                    raise ValueError(f"{key} must not be null")
+        return data
+
+    @model_validator(mode="after")
+    def _something(self) -> UpdateUserBody:
+        if self.password is None and self.isAdmin is None and self.isActive is None:
+            raise ValueError("nothing to update")
+        return self
+
+
+class BulkUsersBody(BaseModel):
+    model_config = ConfigDict(strict=True)
+    action: str
+    ids: list[str] = Field(min_length=1, max_length=100)
+
+    @field_validator("action")
+    @classmethod
+    def _action(cls, value: str) -> str:
+        if value not in ("enable", "disable", "delete"):
+            raise ValueError("Invalid option: expected one of enable|disable|delete")
+        return value
+
+    @field_validator("ids")
+    @classmethod
+    def _ids(cls, value: list[str]) -> list[str]:
+        for item in value:
+            uuid_param(item, "ids")
+        return value
+
+
+BULK_AUDIT_ACTION = {"enable": "user.enable", "disable": "user.disable", "delete": "user.delete"}
+
+# Same number on every call: all changes to who is an admin queue behind it.
+ADMIN_SET_LOCK = 748_201
+
+
+@asynccontextmanager
+async def with_admin_set_lock(db: Db) -> AsyncIterator[Tx]:
+    """A transaction that holds the admin-set lock until it commits, so "is there another admin left?" cannot be answered by
+    one request while another is removing that admin."""
+    async with db.transaction() as tx:
+        await tx.execute("select pg_advisory_xact_lock(:k)", {"k": ADMIN_SET_LOCK})
+        yield tx
+
+
+async def revoke_links_of(tx: Tx, user_ids: list[str]) -> list[str]:
+    """Revokes the live share links the accounts made, and returns their ids so the caller can tell the viewers once the
+    change is committed. A link outlives the account's sessions otherwise: it keeps serving a diagram for someone the admin
+    has just cut off."""
+    rows = await tx.fetch(
+        """update share_links set revoked_at = now(), token_enc = null
+           where created_by = any(CAST(:ids AS uuid[])) and revoked_at is null returning id::text as id""",
+        {"ids": user_ids},
+    )
+    return [r["id"] for r in rows]
+
+
+async def remove_users(tx: Tx, ids: list[str], heir_id: str) -> list[str]:
+    """Deletes accounts. Their diagrams do not go with them (owner_id would cascade): the team keeps them, owned by
+    `heir_id`."""
+    # Lock the accounts first. A diagram the user creates while this runs inserts a row that points at the user, which waits
+    # for this lock, and then the reassignment below sees it; without the lock it would appear after the reassignment and be
+    # cascade-deleted with the account. Ordered, so two deletions of overlapping sets cannot lock in opposite orders.
+    await tx.fetch("select id from users where id = any(CAST(:ids AS uuid[])) order by id for update", {"ids": ids})
+    await tx.execute(
+        "update diagrams set owner_id = CAST(:h AS uuid) where owner_id = any(CAST(:ids AS uuid[]))",
+        {"h": heir_id, "ids": ids},
+    )
+    # before the delete: the links' created_by is cleared with the account
+    revoked = await revoke_links_of(tx, ids)
+    await tx.execute("delete from sessions where user_id = any(CAST(:ids AS uuid[]))", {"ids": ids})
+    await tx.execute("delete from users where id = any(CAST(:ids AS uuid[]))", {"ids": ids})
+    return revoked
+
+
+async def other_active_admins(tx: Tx, except_id: str) -> int:
+    return int(
+        await tx.fetchval(
+            "select count(*)::int from users where is_admin and is_active and id <> CAST(:i AS uuid)", {"i": except_id}
+        )
+    )
+
+
 def admin_router() -> APIRouter:
     router = APIRouter(dependencies=[Depends(require_admin)])
+
+    # ---- overview ----
+
+    # the figures on the Overview; ?tz=Asia/Tbilisi makes a "day" the viewer's own
+    @router.get("/stats")
+    async def stats(request: Request) -> ApiJSONResponse:
+        zone = request.query_params.get("tz", "UTC")
+        if not valid_zone(zone):
+            raise invalid("tz", "not a time zone")
+        return reply(200, await admin_stats(request.app.db, zone))
+
+    # ---- audit log ----
+
+    # newest first, a page at a time: ?limit=&cursor= (the nextCursor of the previous page), filtered with
+    # ?group=&action=&userId=&diagramId=&from=&to=&saves=
+    @router.get("/audit")
+    async def audit_list(request: Request) -> ApiJSONResponse:
+        q = check(ActivityQuery, dict(request.query_params))
+        return reply(200, await list_activity(request.app.db, q.query()))
+
+    # the same filters as the list, as a CSV file (newest first, at most EXPORT_MAX_ROWS rows). An admin taking a copy of
+    # who did what is itself logged.
+    @router.get("/audit/export")
+    async def audit_export(request: Request) -> Response:
+        db = request.app.db
+        filters = check(ActivityQuery, dict(request.query_params)).query()
+        filters.pop("limit")
+        filters.pop("cursor")
+        result = await export_activity_csv(db, filters)
+        used = export_filters(filters)
+        await audit(
+            db,
+            user_id=request.state.user["id"],
+            action="audit.export",
+            meta={"rows": result.rows, **({"filters": used} if used else {})},
+        )
+        day = datetime.now(UTC).strftime("%Y-%m-%d")
+        return Response(
+            result.csv.encode("utf-8"),
+            headers={
+                "content-type": "text/csv; charset=utf-8",
+                "content-disposition": f'attachment; filename="qbase-activity-{day}.csv"',
+                "cache-control": "no-store",
+                "x-row-count": str(result.rows),
+                "x-truncated": "true" if result.truncated else "false",
+            },
+        )
+
+    # ---- users ----
+
+    # paged and searchable: ?page=1&limit=10&q=ann (q matches the email)
+    @router.get("/users")
+    async def list_users(request: Request) -> ApiJSONResponse:
+        db = request.app.db
+        raw = dict(request.query_params)
+        paging = check(PagingQuery, raw)
+        status = raw.get("status")
+        if status is not None and status not in ("active", "disabled"):
+            raise invalid("status", "Invalid option: expected one of active|disabled")
+        where: list[str] = []
+        params: dict[str, Any] = {"limit": paging.limit, "offset": offset_of(paging)}
+        if paging.q:
+            where.append("u.email ilike :pat")
+            params["pat"] = contains_pattern(paging.q)
+        if status:
+            where.append("u.is_active = :active")
+            params["active"] = status == "active"
+        clause = "where " + " and ".join(where) if where else ""
+        total = int(await db.fetchval(f"select count(*)::int from users u {clause}", params))
+        items = await db.fetch(
+            f"""select u.id::text as id, u.email, u.is_admin as "isAdmin", u.is_active as "isActive",
+                       u.created_at as "createdAt", u.last_login_at as "lastLoginAt", false as "mfaEnabled",
+                       (select count(*)::int from project_members pm where pm.user_id = u.id) as projects
+                from users u {clause} order by u.created_at, u.id limit :limit offset :offset""",
+            params,
+        )
+        # who is signed in right now, for this page only: one lookup on sessions_user_idx, not a join that every row pays for
+        live = (
+            await db.fetch(
+                """select user_id::text as user_id, last_seen_at from sessions
+                   where user_id = any(CAST(:ids AS uuid[])) and expires_at > now()""",
+                {"ids": [u["id"] for u in items]},
+            )
+            if items
+            else []
+        )
+        last_active: dict[str, Any] = {}
+        for s in live:
+            known = last_active.get(s["user_id"])
+            if known is None or s["last_seen_at"] > known:
+                last_active[s["user_id"]] = s["last_seen_at"]
+        # null: not signed in (no live session)
+        return reply(200, page_of([{**u, "lastActiveAt": last_active.get(u["id"])} for u in items], total, paging))
+
+    @router.post("/users")
+    async def create_user() -> ApiJSONResponse:
+        # people are made at QAuth: they appear here when they first sign in
+        return reply(409, {"error": "managed_by_qauth"})
+
+    @router.patch("/users/{id}")
+    async def update_user(id: str, request: Request) -> ApiJSONResponse:
+        db = request.app.db
+        me = request.state.user
+        raw = await read_json(request)
+        uuid_param(id)
+        body = check(UpdateUserBody, raw)
+        if body.isActive is False and id == me["id"]:
+            raise fail(400, {"error": "cannot_disable_self"})
+        # An admin's own password changes only through /auth/change-password, which asks for the current password (and the
+        # 2FA code). Here a stolen admin session could set a new one with nothing else.
+        if body.password is not None and id == me["id"]:
+            raise fail(400, {"error": "use_change_password"})
+        # Giving someone administrator rights needs this admin's own password (and code): a stolen session alone must not
+        # be able to make itself a second way in.
+        if body.isAdmin is True:
+            answered = await request.app.step_up(request, me["id"], body)
+            if answered is not None:
+                return answered  # type: ignore[no-any-return]
+        if body.password is not None:
+            # a lost password is reset at QAuth, not here
+            raise fail(409, {"error": "managed_by_qauth"})
+        # the check and the write happen under one lock, so two admins demoting each other at once cannot leave nobody
+        async with with_admin_set_lock(db) as tx:
+            target = await tx.fetchrow(
+                'select id::text as id, is_admin as "isAdmin", is_active as "isActive" from users where id = CAST(:i AS uuid)',
+                {"i": id},
+            )
+            if target is None:
+                raise fail(404, {"error": "not_found"})
+            # there must always be an admin who can still sign in
+            loses_admin_access = (
+                target["isAdmin"] and target["isActive"] and (body.isAdmin is False or body.isActive is False)
+            )
+            if loses_admin_access and await other_active_admins(tx, id) < 1:
+                raise fail(400, {"error": "last_admin"})
+            sets: list[str] = []
+            params: dict[str, Any] = {"i": id}
+            if body.isAdmin is not None:
+                sets.append("is_admin = :a")
+                params["a"] = body.isAdmin
+            if body.isActive is not None:
+                sets.append("is_active = :b")
+                params["b"] = body.isActive
+            await tx.execute(f"update users set {', '.join(sets)} where id = CAST(:i AS uuid)", params)
+            revoked_links = await revoke_links_of(tx, [id]) if body.isActive is False and target["isActive"] else []
+            # a disabled account ends every session: in the same transaction, so the change never stands without it
+            if body.isActive is False:
+                await destroy_other_sessions(tx, id, None)
+        for link_id in revoked_links:
+            emit_link_changed(link_id)
+        status_changed = body.isActive is not None and body.isActive != target["isActive"]
+        # what this request actually changed
+        changed: list[str] = []
+        if body.isAdmin is not None and body.isAdmin != target["isAdmin"]:
+            changed.append("isAdmin")
+        if status_changed:
+            changed.append("isActive")
+        await audit(
+            db,
+            user_id=me["id"],
+            action=("user.enable" if body.isActive else "user.disable") if status_changed else "user.update",
+            meta={
+                "targetUserId": id,
+                "changed": changed,
+                **({"isAdmin": body.isAdmin} if "isAdmin" in changed else {}),
+            },
+        )
+        return reply(
+            200,
+            {
+                "id": id,
+                "isAdmin": target["isAdmin"] if body.isAdmin is None else body.isAdmin,
+                "isActive": target["isActive"] if body.isActive is None else body.isActive,
+            },
+        )
+
+    @router.delete("/users/{id}")
+    async def delete_user(id: str, request: Request) -> Response:
+        db = request.app.db
+        me = request.state.user
+        uuid_param(id)
+        if id == me["id"]:
+            raise fail(400, {"error": "cannot_delete_self"})
+        async with with_admin_set_lock(db) as tx:
+            target = await tx.fetchrow(
+                'select is_admin as "isAdmin", is_active as "isActive" from users where id = CAST(:i AS uuid)',
+                {"i": id},
+            )
+            if target is None:
+                raise fail(404, {"error": "not_found"})
+            # two admins deleting each other at once must not leave nobody
+            if target["isAdmin"] and target["isActive"] and await other_active_admins(tx, id) < 1:
+                raise fail(400, {"error": "last_admin"})
+            revoked_links = await remove_users(tx, [id], me["id"])
+            # in the same transaction: no account is gone without its row
+            await audit(tx, user_id=me["id"], action="user.delete", meta={"targetUserId": id})
+        for link_id in revoked_links:
+            emit_link_changed(link_id)
+        return no_content()
+
+    # Enable, disable or delete several accounts in one request. All or nothing, under the same lock as the single-account
+    # routes: a request that would leave no admin who can sign in, or that includes the caller in a disable or delete,
+    # changes nothing and says why. An account that is already in the wanted state, or no longer exists, is counted as
+    # unchanged and gets no audit row.
+    @router.post("/users/bulk")
+    async def bulk_users(request: Request) -> ApiJSONResponse:
+        db = request.app.db
+        body = check(BulkUsersBody, await read_json(request))
+        ids = list(dict.fromkeys(body.ids))
+        me = request.state.user["id"]
+        # enabling yourself changes nothing, so only the actions that take access away refuse
+        if body.action != "enable" and me in ids:
+            raise fail(400, {"error": "cannot_delete_self" if body.action == "delete" else "cannot_disable_self"})
+        revoked_links: list[str] = []
+        changed_ids: list[str] = []
+        async with with_admin_set_lock(db) as tx:
+            found = await tx.fetch(
+                'select id::text as id, is_admin as "isAdmin", is_active as "isActive" from users where id = any(CAST(:ids AS uuid[]))',
+                {"ids": ids},
+            )
+            changing = [
+                u
+                for u in found
+                if (
+                    not u["isActive"]
+                    if body.action == "enable"
+                    else u["isActive"]
+                    if body.action == "disable"
+                    else True
+                )
+            ]
+            changed_ids = [u["id"] for u in changing]
+            if changed_ids:
+                # admins who can sign in are lost to a disable or a delete; someone else must remain
+                if body.action != "enable" and any(u["isAdmin"] and u["isActive"] for u in changing):
+                    remaining = await tx.fetchval(
+                        "select count(*)::int from users where is_admin and is_active and not (id = any(CAST(:ids AS uuid[])))",
+                        {"ids": changed_ids},
+                    )
+                    if remaining < 1:
+                        raise fail(400, {"error": "last_admin"})
+                if body.action == "enable":
+                    await tx.execute(
+                        "update users set is_active = true where id = any(CAST(:ids AS uuid[]))", {"ids": changed_ids}
+                    )
+                elif body.action == "disable":
+                    await tx.execute(
+                        "update users set is_active = false where id = any(CAST(:ids AS uuid[]))", {"ids": changed_ids}
+                    )
+                    # a disabled account ends every session, and lets go of the diagrams it was editing
+                    await tx.execute(
+                        "delete from sessions where user_id = any(CAST(:ids AS uuid[]))", {"ids": changed_ids}
+                    )
+                    await tx.execute(
+                        "delete from diagram_locks where user_id = any(CAST(:ids AS uuid[]))", {"ids": changed_ids}
+                    )
+                    revoked_links = await revoke_links_of(tx, changed_ids)
+                else:
+                    revoked_links = await remove_users(tx, changed_ids, me)
+                # in the same transaction: no account changes without its rows
+                await audit_many(
+                    tx,
+                    [
+                        {"user_id": me, "action": BULK_AUDIT_ACTION[body.action], "meta": {"targetUserId": target}}
+                        for target in changed_ids
+                    ],
+                )
+        for link_id in revoked_links:
+            emit_link_changed(link_id)
+        return reply(200, {"changed": len(changed_ids), "unchanged": len(ids) - len(changed_ids)})
+
+    # ---- a user's sessions ----
+
+    # what the admin may see of a session: when, and from which browser. Never its id, which is the hash of the cookie.
+    @router.get("/users/{id}/sessions")
+    async def user_sessions(id: str, request: Request) -> ApiJSONResponse:
+        db = request.app.db
+        uuid_param(id)
+        if await db.fetchrow("select id from users where id = CAST(:i AS uuid)", {"i": id}) is None:
+            raise fail(404, {"error": "not_found"})
+        rows = await db.fetch(
+            """select created_at as "createdAt", last_seen_at as "lastSeenAt", expires_at as "expiresAt", user_agent as "userAgent"
+               from sessions where user_id = CAST(:i AS uuid) and expires_at > now() order by created_at desc""",
+            {"i": id},
+        )
+        return reply(200, rows)
+
+    # "sign out everywhere". Your own session is the one you use: leave with the ordinary sign out.
+    @router.delete("/users/{id}/sessions")
+    async def sign_out_user(id: str, request: Request) -> ApiJSONResponse:
+        db = request.app.db
+        uuid_param(id)
+        if id == request.state.user["id"]:
+            raise fail(400, {"error": "cannot_sign_out_self"})
+        if await db.fetchrow("select id from users where id = CAST(:i AS uuid)", {"i": id}) is None:
+            raise fail(404, {"error": "not_found"})
+        signed_out = await destroy_other_sessions(db, id, None)
+        # signing out someone who was not signed in is not an event
+        if signed_out > 0:
+            await audit(db, user_id=request.state.user["id"], action="user.sign_out", meta={"targetUserId": id})
+        return reply(200, {"signedOut": signed_out})
+
+    # ---- diagrams and their share links ----
+
+    # paged: ?page=&limit=&q= (matches the title) &projectId=
+    @router.get("/diagrams")
+    async def list_diagrams(request: Request) -> ApiJSONResponse:
+        return reply(
+            200, await list_admin_diagrams(request.app.db, check(AdminDiagramsQuery, dict(request.query_params)))
+        )
+
+    @router.get("/diagrams/{id}/share-links")
+    async def diagram_links(id: str, request: Request) -> ApiJSONResponse:
+        db = request.app.db
+        uuid_param(id)
+        if await db.fetchrow("select id from diagrams where id = CAST(:i AS uuid)", {"i": id}) is None:
+            raise fail(404, {"error": "not_found"})
+        return reply(200, await list_diagram_links(db, id))
+
+    # Ends a link at once, including for anyone watching it live. An admin does not have to be a member of the project to
+    # do this: a leaked link is exactly when the owner may not be around.
+    @router.delete("/diagrams/{id}/share-links/{link_id}")
+    async def revoke_link(id: str, link_id: str, request: Request) -> Response:
+        db = request.app.db
+        uuid_param(id)
+        uuid_param(link_id, "linkId")
+        link = await db.fetchrow(
+            """select id, access, created_at as "createdAt" from share_links
+               where id = CAST(:l AS uuid) and diagram_id = CAST(:d AS uuid)""",
+            {"l": link_id, "d": id},
+        )
+        if link is None:
+            raise fail(404, {"error": "not_found"})
+        # only the request that really revokes it records it: two admins revoking at once leave one row
+        revoked = await db.fetch(
+            "update share_links set revoked_at = now(), token_enc = null where id = CAST(:l AS uuid) and revoked_at is null returning id",
+            {"l": link_id},
+        )
+        # cut the viewers off first: a log row that fails must not leave them connected
+        emit_link_changed(link_id)
+        if revoked:
+            await audit(
+                db,
+                user_id=request.state.user["id"],
+                action="share.revoke",
+                diagram_id=id,
+                meta={"linkId": link_id, "access": link["access"], "madeAt": iso(link["createdAt"])},
+            )
+        return no_content()
 
     # ---- projects ----
 

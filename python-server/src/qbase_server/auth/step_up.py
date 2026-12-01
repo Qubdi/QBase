@@ -49,10 +49,7 @@ def create_step_up(*, db: Db, config: Config, guards: AuthGuards, qauth: QauthCl
             fresh = await qauth_access_for(db, config, qauth, token) if token else None
             if not fresh:
                 return JSONResponse({"error": "unauthorized"}, status_code=401)
-            if code is None:
-                await qauth.step_up(fresh["accessToken"], password)
-            else:
-                await qauth.step_up(fresh["accessToken"], password, code)
+            await qauth.step_up(fresh["accessToken"], password, code)
         except Exception as err:
             if isinstance(err, QauthError) and err.refused:
                 if err.code in ("mfa_code_required", "mfa_required"):
