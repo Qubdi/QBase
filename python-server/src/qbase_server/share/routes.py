@@ -171,7 +171,8 @@ def share_management_router(config: Config) -> APIRouter:
                 limit :n""",
             {"d": id, "n": MAX_LISTED_LINKS},
         )
-        return reply(200, [{**_present(r), "token": unsealed(r)} for r in rows])
+        # no token field at all when it cannot be shown (Node's undefined is dropped from the JSON, not sent as null)
+        return reply(200, [{**_present(r), **({"token": t} if (t := unsealed(r)) is not None else {})} for r in rows])
 
     @router.post("/{id}/share-links")
     async def create_link(id: str, request: Request) -> ApiJSONResponse:
