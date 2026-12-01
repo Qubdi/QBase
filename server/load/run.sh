@@ -12,19 +12,27 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-dc() { docker compose -f docker-compose.yml "$@"; }
+# LOAD_APP_IMAGE=<image> runs the Python server (docker-compose.python.yml) instead of the Node one
+compose_files=(-f docker-compose.yml)
+if [ -n "${LOAD_APP_IMAGE:-}" ]; then compose_files+=(-f docker-compose.python.yml); fi
+dc() { docker compose "${compose_files[@]}" "$@"; }
 
 # Secrets for this run only: the database password, the key that encrypts saved
-# connections, and the passwords of the accounts the seed creates. Nothing in
+# connections, QBase's and QAuth's secret keys, QAuth's setup token and administrator
+# password, and the password every account is registered with at QAuth. Nothing in
 # the repository is a credential, and the stack is thrown away at the end. A
 # password needs a capital, a digit and a symbol, so each has "Ld-" and "-1".
 secret() { od -An -N"$1" -tx1 /dev/urandom | tr -d ' \n'; }
 export LOAD_DB_PASSWORD="${LOAD_DB_PASSWORD:-$(secret 16)}"
 export LOAD_CONNECTION_KEY="${LOAD_CONNECTION_KEY:-$(secret 24)}"
-# the first sign-up, which the seed makes, needs this token
+export LOAD_SECRETS_KEY="${LOAD_SECRETS_KEY:-$(secret 24)}"
+export LOAD_QAUTH_SECRET_KEY="${LOAD_QAUTH_SECRET_KEY:-$(secret 24)}"
+# QAuth's first administrator is made with this token
 export LOAD_SETUP_TOKEN="${LOAD_SETUP_TOKEN:-$(secret 16)}"
+export LOAD_ROOT_PASSWORD="${LOAD_ROOT_PASSWORD:-Ld-$(secret 12)-0}"
 export LOAD_PASSWORD="${LOAD_PASSWORD:-Ld-$(secret 12)-1}"
-export LOAD_TEMP_PASSWORD="${LOAD_TEMP_PASSWORD:-Ld-$(secret 12)-2}"
+# the app needs the id QAuth gives it: the placeholder only lets `down` and the first `up` of QAuth parse the file
+export LOAD_QAUTH_CLIENT_ID="${LOAD_QAUTH_CLIENT_ID:-pending}"
 # helpers write into this folder: as the caller, not as root
 as_me=(--user "$(id -u):$(id -g)")
 what="${1:-all}"
@@ -48,6 +56,12 @@ mkdir -p results
 # audit rows) would make the next one slower for reasons that are not its own
 fresh() {
     dc down >/dev/null 2>&1 || true
+    # QAuth first: QBase is registered there as an app and the people are made there, then the app starts with
+    # the id it got and each person signs in once, which makes their QBase account
+    dc up -d --wait qauth || { dc logs qauth | tail -30; return 1; }
+    dc run --rm "${as_me[@]}" seed node seed.mjs provision || return 1
+    LOAD_QAUTH_CLIENT_ID="$(sed -n 's/.*"clientId": *"\([^"]*\)".*/\1/p' .qauth.json)"
+    export LOAD_QAUTH_CLIENT_ID
     dc up -d --wait app || { dc logs app | tail -30; return 1; }
     dc exec -T db psql -U qbase -qc "create extension if not exists pg_stat_statements" >/dev/null
     dc run --rm "${as_me[@]}" seed node seed.mjs

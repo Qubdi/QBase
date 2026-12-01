@@ -1,7 +1,7 @@
 # Load tests
 
 Measure response time and capacity under concurrent users, against a throwaway
-QBase and PostgreSQL in Docker. Nothing touches a real database. You need
+QBase, a real QAuth (the only way to sign in) and PostgreSQL in Docker. Nothing touches a real database. You need
 Docker with Compose v2; k6 and Node run in containers, so nothing else is installed.
 
 ```bash
@@ -16,6 +16,15 @@ Each scenario starts from a fresh database, so the data one leaves behind
 (snapshots, audit rows) does not slow the next. Output is printed and saved in
 `results/` (`<scenario>.txt`, plus k6's `<scenario>.json`). The run exits
 non-zero when a threshold fails, so it can gate CI.
+
+People are made at QAuth: `run.sh` starts QAuth (the published `qubdi/qauth` image, with a PostgreSQL of
+its own), registers QBase there as an app and registers one QAuth account per virtual user (`seed.mjs provision`), starts
+QBase with the id QAuth gave it, and `seed.mjs` signs each person in once, which makes their QBase account. Every
+sign-in in `login-storm` and `mixed` therefore goes through QAuth, which hashes the password, so `login-storm` measures
+QBase and QAuth together; QAuth's per-address limits are raised for the same reason as QBase's.
+
+To run the Python server instead of the Node one, build its image and name it:
+`docker build -f python-server/Dockerfile -t qbase-py:load .` then `LOAD_APP_IMAGE=qbase-py:load npm run load -- mixed`.
 
 ## Scenarios
 
@@ -42,12 +51,13 @@ Set in the environment, e.g. `VUS=200 DURATION=5m npm run load -- mixed`.
 | `LOAD_TABLES` | 35 | tables per diagram, a typical model (5 is small, 100 is large) |
 | `VIEWERS`, `PUBLISHES`, `SSE_P95_MS` | 500, 5, 2000 | the `sse` scenario |
 | `LOAD_APP_CPUS`, `LOAD_APP_MEM` | 2, 1g | what the server container may use |
+| `LOAD_QAUTH_CPUS`, `LOAD_QAUTH_MEM` | 2, 1g | what the QAuth container may use |
+| `LOAD_APP_IMAGE` | unset | run this image (the Python server) instead of the Node server |
 | `DB_POOL_MAX` | 10 | the server's connection pool, as in production |
 
-The database password, the key that encrypts saved connections and the passwords of
-the seeded accounts are random and made for each run by `run.sh` (nothing in the
+The database password, the key that encrypts saved connections and the secrets of QAuth and the password every account is registered with at QAuth are random and made for each run by `run.sh` (nothing in the
 repository is a credential). To fix one, set `LOAD_DB_PASSWORD`, `LOAD_CONNECTION_KEY`,
-`LOAD_PASSWORD` or `LOAD_TEMP_PASSWORD` yourself; an account password needs a capital, a
+`LOAD_PASSWORD`, `LOAD_ROOT_PASSWORD` or `LOAD_SETUP_TOKEN` yourself; an account password needs a capital, a
 digit and a symbol. `docker compose` run directly, without `run.sh`, stops and says so.
 
 The per-address limits (login, share, live viewers) are raised in
