@@ -55,5 +55,5 @@ ignore = ["E501"]
 python_version = "3.14"
 strict = true
 mypy_path = "src:.."
-packages = ["qbase_server"]
+packages = ["qbase_server", "qbase_shared"]
 plugins = ["pydantic.mypy"]

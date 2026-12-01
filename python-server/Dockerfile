@@ -37,7 +37,8 @@ ENV PATH=/opt/venv/bin:$PATH \
 WORKDIR /app/python-server
 COPY --from=deps /opt/venv /opt/venv
 COPY python-server/src ./src
-# the logic shared with the editor tests (qbase_shared, step 3.1) goes here when it exists
+# the Python port of shared/ (lint, drift, reconcile, schema descriptions): on PYTHONPATH as /app/qbase_shared
+COPY qbase_shared /app/qbase_shared
 COPY --from=web /usr/src/app/dist /app/web
 # the licence and notice go with every copy of the image (Apache 2.0, section 4)
 COPY LICENSE NOTICE /app/

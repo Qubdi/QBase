@@ -19,6 +19,10 @@ VECTORS = Path(__file__).resolve().parent.parent / "_spec" / "vectors"
 FILES = sorted(VECTORS.glob("*.json"))
 
 
+# a function the TypeScript has no name for (the collation of its sorts)
+_PYTHON_NAMES = {"localeCompare": "locale_compare"}
+
+
 def snake(name: str) -> str:
     return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", name).lower()
 
@@ -26,7 +30,7 @@ def snake(name: str) -> str:
 @pytest.mark.parametrize("path", FILES, ids=[f.stem for f in FILES])
 def test_answers_as_the_typescript_did(path: Path) -> None:
     spec = json.loads(path.read_text(encoding="utf-8"))
-    fn = getattr(impl(f"qbase_shared.{spec['module'].replace('-', '_')}"), snake(spec["function"]))
+    fn = getattr(impl(f"qbase_shared.{spec['module'].replace('-', '_')}"), _PYTHON_NAMES.get(spec["function"]) or snake(spec["function"]))
     for index, case in enumerate(spec["cases"]):
         # a call may not change what it was given
         args = json.loads(json.dumps(case["args"]))

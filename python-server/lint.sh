@@ -10,4 +10,4 @@ mkdir -p "$CACHE"
 FORMAT="--check"; [ "${1:-}" = "--fix" ] && FORMAT=""
 docker run -e FORMAT="$FORMAT" --rm --user "$(id -u):$(id -g)" -e HOME=/tmp/home -e UV_CACHE_DIR=/tmp/home/.cache/uv \
     -e UV_PROJECT_ENVIRONMENT=/tmp/home/venv -v "$ROOT:/work" -v "$CACHE:/tmp/home" -w /work/python-server \
-    qbase-pytest:3.14 sh -c 'uv sync --quiet --group dev && uv run --quiet ruff check "$@" src && uv run --quiet ruff format $FORMAT src; uv run --quiet mypy' sh "$@"
+    qbase-pytest:3.14 sh -c 'uv sync --quiet --group dev && uv run --quiet ruff check "$@" src ../qbase_shared && uv run --quiet ruff format $FORMAT src ../qbase_shared; uv run --quiet mypy' sh "$@"
