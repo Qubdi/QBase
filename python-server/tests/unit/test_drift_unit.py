@@ -12,6 +12,8 @@ import asyncio
 
 from helpers import Session, impl
 
+QAUTH_ENV = {"QAUTH_URL": "https://qauth.example.com", "QAUTH_CLIENT_ID": "c_qbase_test", "SECRETS_KEY": "k" * 32}
+
 
 def test_says_why_a_check_could_not_start_instead_of_calling_it_a_check_already_running(
     session: Session, database_url
@@ -23,7 +25,7 @@ def test_says_why_a_check_could_not_start_instead_of_calling_it_a_check_already_
     assert res.json()["error"] == "not_configured"
     service = impl("qbase_server.drift.service")
     db_client = impl("qbase_server.db.client")
-    config = impl("qbase_server.config").load_config({"DATABASE_URL": database_url})
+    config = impl("qbase_server.config").load_config({"DATABASE_URL": database_url, **QAUTH_ENV})
 
     async def go():
         db = db_client.create_db(database_url)

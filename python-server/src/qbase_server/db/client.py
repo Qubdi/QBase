@@ -6,11 +6,12 @@ carries the statement and the values (so nothing may log it as it is: see lib/sa
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Mapping, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping, Sequence
 from contextlib import asynccontextmanager
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
+from psycopg.errors import QueryCanceled
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
@@ -81,6 +82,10 @@ class Db:
         try:
             return await conn.execute(text(query), dict(params or {}))
         except DBAPIError as err:
+            # a statement the server cancelled for running too long says only that: no statement and no values
+            for found in (err.orig, getattr(err.orig, "__cause__", None)):
+                if isinstance(found, QueryCanceled):
+                    raise found from None
             raise QueryError(query, dict(params or {}), err.orig) from err.orig
 
     async def execute(self, query: str, params: Mapping[str, Any] | None = None) -> int:
@@ -113,12 +118,14 @@ def create_db(
     *,
     pool_max: int = 10,
     statement_timeout_seconds: int = 0,
+    statement_timeout_ms: int | None = None,
     lock_timeout_ms: int = 0,
     application_name: str = "qbase",
 ) -> Db:
     options: list[str] = []
-    if statement_timeout_seconds > 0:
-        options.append(f"-c statement_timeout={statement_timeout_seconds * 1000}")
+    timeout_ms = statement_timeout_ms if statement_timeout_ms is not None else statement_timeout_seconds * 1000
+    if timeout_ms > 0:
+        options.append(f"-c statement_timeout={timeout_ms}")
     if lock_timeout_ms > 0:
         options.append(f"-c lock_timeout={lock_timeout_ms}")
     connect_args: dict[str, Any] = {"application_name": application_name}
@@ -136,3 +143,35 @@ def create_db(
 
 def row_values(rows: Sequence[Mapping[str, Any]], key: str) -> list[Any]:
     return [r[key] for r in rows]
+
+
+async def with_advisory_lock(
+    db: Db, key: int, fn: Callable[[], Awaitable[Any]], *, wait: bool = True
+) -> dict[str, Any]:
+    """Runs `fn` while this process holds the Postgres advisory lock `key`, on a connection of its own (a crashed process
+    drops it with its connection). With wait=False and the lock taken elsewhere, `fn` does not run. The lock is given back
+    after the work, even when `fn` raises."""
+    conn = await db.engine.connect()
+    try:
+        if wait:
+            await conn.execute(text("select pg_advisory_lock(:k)"), {"k": key})
+            held = True
+        else:
+            held = (await conn.execute(text("select pg_try_advisory_lock(:k)"), {"k": key})).scalar() is True
+    except BaseException:
+        await conn.invalidate()
+        await conn.close()
+        raise
+    if not held:
+        await conn.close()
+        return {"ran": False}
+    try:
+        return {"ran": True, "value": await fn()}
+    finally:
+        try:
+            await conn.execute(text("select pg_advisory_unlock(:k)"), {"k": key})
+            await conn.close()
+        except Exception:
+            # a connection that may still hold the lock must not go back to the pool
+            await conn.invalidate()
+            await conn.close()

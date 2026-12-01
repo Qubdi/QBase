@@ -12,9 +12,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import text
-
-from qbase_server.db.client import Db
+from qbase_server.db.client import Db, with_advisory_lock
 from qbase_server.db.migrate import MAINTENANCE_LOCK
 from qbase_server.lib.safe_error import safe_error
 from qbase_server.share.viewers import purge_expired_viewers
@@ -179,36 +177,14 @@ async def run_maintenance(db: Db, config: Any, now: datetime | None = None) -> d
     return {**removed, "failed": failed}
 
 
-async def _run_if_alone(db: Db, config: Any) -> None:
-    """One replica at a time: the others skip this hour's run, since the pruning scans whole tables and one pass does it all."""
-    conn = await db.engine.connect()
-    try:
-        held = (await conn.execute(text("select pg_try_advisory_lock(:k)"), {"k": MAINTENANCE_LOCK})).scalar() is True
-    except BaseException:
-        await conn.invalidate()
-        await conn.close()
-        raise
-    if not held:
-        await conn.close()
-        return
-    try:
-        await run_maintenance(db, config)
-    finally:
-        try:
-            await conn.execute(text("select pg_advisory_unlock(:k)"), {"k": MAINTENANCE_LOCK})
-            await conn.close()
-        except Exception:
-            await conn.invalidate()
-            await conn.close()
-
-
 def start_maintenance(db: Db, config: Any, interval_ms: int = 3_600_000) -> Callable[[], Awaitable[None]]:
     """Runs the clean-up now and then every `interval_ms`. The returned function stops it and waits for a run that is going."""
     current: asyncio.Task[None] | None = None
 
     async def guarded() -> None:
         try:
-            await _run_if_alone(db, config)
+            # one replica at a time: the others skip this hour's run, since the pruning scans whole tables
+            await with_advisory_lock(db, MAINTENANCE_LOCK, lambda: run_maintenance(db, config), wait=False)
         except Exception as err:
             print("Maintenance failed:", safe_error(err), file=sys.stderr, flush=True)
 

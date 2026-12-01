@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from qbase_server.audit.activity import decode_cursor, list_activity
+from qbase_server.audit.activity import ActivityQuery, decode_cursor, list_activity
 from qbase_server.db.client import Db
 from qbase_server.lib.respond import iso
 
@@ -21,8 +21,14 @@ _FORMULA = re.compile(r"[=+\-@\t\r]")
 _NEEDS_QUOTES = re.compile(r'[",\r\n]')
 
 
-def export_filters(q: dict[str, Any]) -> dict[str, Any]:
+class ExportQuery(ActivityQuery):
+    """The same filters as the Activity list; an export has no page or cursor (a given one is ignored)."""
+
+
+def export_filters(q: dict[str, Any] | ActivityQuery) -> dict[str, Any]:
     """The filters an export was cut with, for its audit row: only those that were set."""
+    if isinstance(q, ActivityQuery):
+        q = q.query()
     out: dict[str, Any] = {}
     for key in ("group", "action", "userId", "diagramId"):
         if q.get(key):
