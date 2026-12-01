@@ -14,10 +14,12 @@ from qbase_server.config import ConfigError, load_config, startup_warnings
 from qbase_server.db.migrate import run_migrations_sync
 from qbase_server.lib.env_file import load_env_file
 from qbase_server.main import CONNECTION_TIMEOUT_MS, create_app
-from qbase_server.server import run_server
+from qbase_server.server import raise_file_limit, run_server
 
 
 def main() -> int:
+    # a container's soft limit of open files (1,024) is too low for the live streams; Node raises it by itself
+    raise_file_limit()
     # settings live in .env (see .env.example); real environment variables win
     load_env_file()
     try:

@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import os
+import resource
 import signal
 import sys
 from collections.abc import Awaitable, Callable, Iterator
@@ -37,6 +38,38 @@ def crash_handler(
         await shutdown(_SIGNAL_NAME.get(kind, "uncaughtException"), True)
 
     return on_error
+
+
+def raise_file_limit() -> int:
+    """Raises the soft limit of open files to the hard one, as Node does at start. A container starts with a soft limit
+    of 1,024, which a few hundred live streams and the requests answered meanwhile go past: accept then fails with
+    "Too many open files". Returns the soft limit in force."""
+    try:
+        soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+        wanted = 1_048_576 if hard == resource.RLIM_INFINITY else hard
+        if soft != resource.RLIM_INFINITY and soft < wanted:
+            resource.setrlimit(resource.RLIMIT_NOFILE, (wanted, hard))
+            soft = wanted
+        return int(soft)
+    except ValueError, OSError:
+        return -1  # not allowed to change it: the limit stays as it is
+
+
+def loop_error_handler(
+    on_error: Callable[[str, BaseException], Awaitable[None]], spawn: Callable[[Awaitable[None]], None]
+) -> Callable[[asyncio.AbstractEventLoop, dict[str, Any]], None]:
+    """The event loop's handler for what nobody caught. An error left in a task or future nobody awaited is Node's
+    unhandled rejection: closing in order and exiting 1. Anything else the loop reports (an accept that failed for lack of
+    file descriptors, a connection that broke) is logged the loop's own way and the server keeps running, as Node does."""
+
+    def handler(loop: asyncio.AbstractEventLoop, ctx: dict[str, Any]) -> None:
+        exc = ctx.get("exception")
+        if exc is not None and ("task" in ctx or "future" in ctx):
+            spawn(on_error("unhandled rejection", exc))
+        else:
+            loop.default_exception_handler(ctx)
+
+    return handler
 
 
 class Server(uvicorn.Server):
@@ -129,12 +162,9 @@ async def run_server(app: Any, config: Config, keep_alive_s: int = 5) -> int:
     def on_signal(name: str) -> None:
         spawn(shutdown(name))
 
-    def on_loop_error(_loop: asyncio.AbstractEventLoop, ctx: dict[str, Any]) -> None:
-        spawn(on_error("unhandled rejection", ctx.get("exception") or RuntimeError(ctx["message"])))
-
     for sig in (signal.SIGTERM, signal.SIGINT):
         loop.add_signal_handler(sig, on_signal, sig.name)
-    loop.set_exception_handler(on_loop_error)
+    loop.set_exception_handler(loop_error_handler(on_error, spawn))
     try:
         await asyncio.shield(serving)
     except Exception as exc:
