@@ -22,6 +22,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from qbase_server.config import Config
 from qbase_server.db.client import Db, create_db
+from qbase_server.lib.body_limit import limited
 from qbase_server.lib.client_ip import client_ip, header, request_protocol
 from qbase_server.lib.log import Logger
 from qbase_server.lib.request_context import request_id as request_id_var
@@ -202,7 +203,8 @@ class ApiShell:
                     if not allowed:
                         await finish(JSONResponse({"error": "bad_origin"}, status_code=403))
                         return
-            await self.app(scope, receive, send_with_headers)
+            # the API's bodies are held to BODY_LIMIT_KB, or the limit the route sets (see lib/body_limit)
+            await self.app(scope, limited(receive, scope, config.body_limit) if is_api else receive, send_with_headers)
         except Exception as err:
             status, body = error_answer(err, log, scope.get("route") and getattr(scope["route"], "path", None))
             if status_sent:

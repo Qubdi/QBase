@@ -12,7 +12,9 @@ import uvicorn
 
 from qbase_server.config import ConfigError, load_config, startup_warnings
 from qbase_server.db.migrate import run_migrations_sync
+from qbase_server.lib.env_file import load_env_file
 from qbase_server.main import CONNECTION_TIMEOUT_MS, create_app
+from qbase_server.startup import announce_first_administrator
 
 
 class Server(uvicorn.Server):
@@ -23,6 +25,8 @@ class Server(uvicorn.Server):
 
 
 def main() -> int:
+    # settings live in .env (see .env.example); real environment variables win
+    load_env_file()
     try:
         config = load_config(dict(os.environ))
     except ConfigError as err:
@@ -33,6 +37,7 @@ def main() -> int:
     # migrations get their own connections with no statement limit: one that rewrites a large table can take longer
     # than any request should
     run_migrations_sync(config.database_url)
+    announce_first_administrator(config.database_url)
     app = create_app(config)
     server = Server(
         uvicorn.Config(
