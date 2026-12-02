@@ -337,7 +337,7 @@ class TestTheExampleSettingsFile:
 
 
 # the bundled QAuth's secrets: dummies like the two above, so Compose starts straight away
-QAUTH_DUMMIES = ("QAUTH_POSTGRES_PASSWORD", "QAUTH_SECRET_KEY", "QAUTH_SETUP_TOKEN")
+QAUTH_DUMMIES = ("QAUTH_POSTGRES_PASSWORD", "QAUTH_SECRET_KEY")
 
 
 class TestTheRepositorysExampleSettingsFile:

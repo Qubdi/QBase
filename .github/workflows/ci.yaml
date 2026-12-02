@@ -200,6 +200,15 @@ jobs:
     name: Docker image build
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # throwaway values for this run only
+      POSTGRES_PASSWORD: ci-only-password
+      CONNECTION_KEY: ci-only-connection-key-0123456789abcdef
+      QAUTH_POSTGRES_PASSWORD: ci-only-qauth-db-password
+      QAUTH_SECRET_KEY: ci-only-qauth-secret-key-0123456789abcdef
+      # QAuth refuses a password that contains the email's name
+      QAUTH_ADMIN_EMAIL: root@ci.test
+      QAUTH_ADMIN_PASSWORD: Ci-only-Passw0rd-xyz-123
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -209,28 +218,24 @@ jobs:
       - name: Build image
         run: docker build -f server/Dockerfile -t qubdi/qbase:ci .
 
-      # the image has to start, migrate and answer, not just build
-      - name: Start the image with its database and check /health
+      # the whole bundled stack has to start: the image with its database, QAuth with its own database, and the one-shot
+      # setup that registers QBase at QAuth. Then somebody has to be able to sign in through all of it.
+      - name: Start the stack and check /health
         run: |
-          docker compose -f docker-compose.yaml -f docker-compose-build.yaml up -d --build --wait --wait-timeout 120
+          docker compose -f docker-compose.yaml -f docker-compose-build.yaml up -d --build --wait --wait-timeout 240
           curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-connrefused http://127.0.0.1:8080/health
-        env:
-          # throwaway values for this run only
-          POSTGRES_PASSWORD: ci-only-password
-          CONNECTION_KEY: ci-only-connection-key-0123456789abcdef
-          # QAuth is only called when somebody signs in: the server starts and answers /health without it
-          QAUTH_URL: http://qauth.invalid:8080
-          QAUTH_CLIENT_ID: ci-only-client-id
 
-      - name: Show the app log if the check failed
+      - name: Sign in through QBase and QAuth as the first administrator
+        run: |
+          answer="$(curl --fail --silent --show-error -X POST -H 'content-type: application/json' \
+            -d "{\"email\":\"$QAUTH_ADMIN_EMAIL\",\"password\":\"$QAUTH_ADMIN_PASSWORD\"}" \
+            http://127.0.0.1:8080/api/auth/login)"
+          echo "$answer"
+          echo "$answer" | grep -q '"isAdmin":true'
+
+      - name: Show the logs if a check failed
         if: failure()
-        run: docker compose -f docker-compose.yaml -f docker-compose-build.yaml logs app
-        env:
-          POSTGRES_PASSWORD: ci-only-password
-          CONNECTION_KEY: ci-only-connection-key-0123456789abcdef
-          # QAuth is only called when somebody signs in: the server starts and answers /health without it
-          QAUTH_URL: http://qauth.invalid:8080
-          QAUTH_CLIENT_ID: ci-only-client-id
+        run: docker compose -f docker-compose.yaml -f docker-compose-build.yaml logs
 
       # the tests and the shipped database must be the same image
       - name: Check the database image is pinned the same everywhere

@@ -117,7 +117,6 @@ DUMMY_POSTGRES_PASSWORD=dummy-db-password-change-me
 DUMMY_CONNECTION_KEY=dummy-connection-key-change-me-0123456789
 DUMMY_QAUTH_POSTGRES_PASSWORD=dummy-qauth-db-password-change-me
 DUMMY_QAUTH_SECRET_KEY=dummy-qauth-secret-key-change-me-0123456789
-DUMMY_QAUTH_SETUP_TOKEN=dummy-qauth-setup-token-change-me-0123456789
 
 # Makes .env from .env.example when there is none, and gives the two values Compose
 # requires random secrets when they are empty or, in the .env just made, still the dummies
@@ -150,7 +149,7 @@ setup_env() {
     fi
     # the bundled QAuth's secrets, the same way; a QAuth of your own (QAUTH_URL set) needs none of them
     local name length dummy
-    for name in QAUTH_POSTGRES_PASSWORD:12:$DUMMY_QAUTH_POSTGRES_PASSWORD QAUTH_SECRET_KEY:24:$DUMMY_QAUTH_SECRET_KEY QAUTH_SETUP_TOKEN:24:$DUMMY_QAUTH_SETUP_TOKEN; do
+    for name in QAUTH_POSTGRES_PASSWORD:12:$DUMMY_QAUTH_POSTGRES_PASSWORD QAUTH_SECRET_KEY:24:$DUMMY_QAUTH_SECRET_KEY; do
         IFS=: read -r name length dummy <<< "$name"
         value=$(env_value "$name")
         if [[ -z "$value" ]] || { $fresh && [[ "$value" == "$dummy" ]]; }; then
