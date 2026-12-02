@@ -217,7 +217,45 @@ def _is_exact_origin(text: str) -> bool:
     return origin == text
 
 
+# Every setting can be written with a QBASE_ prefix (QBASE_SESSION_DAYS for SESSION_DAYS), so QBase's `.env` can be merged with
+# another product's without a clash, as QAuth's QAUTH_ settings can. The prefixed spelling wins when it is set to something; the
+# plain one still works.
+SETTING_PREFIX = "QBASE_"
+SETTING_NAMES = frozenset(
+    {
+        "ALLOW_SHORT_KEYS", "AUDIT_RETENTION_DAYS", "AUDIT_SAVE_MINUTES", "AUTH_LOCKOUT_MINUTES", "AUTH_MAX_FAILURES",
+        "AUTH_RATE_LIMIT", "AUTO_PUBLISH_COALESCE_SECONDS", "BODY_LIMIT_KB", "CONNECTION_KEY", "COOKIE_SECURE",
+        "CORS_ORIGIN", "DATABASE_URL", "DB_POOL_MAX", "DB_STATEMENT_TIMEOUT_SECONDS", "DEAD_LINK_KEEP_DAYS",
+        "DIAGRAM_BODY_LIMIT_MB", "DRIFT_CACHE_SECONDS", "DRIFT_REPORT_KEEP", "HOST", "INTROSPECT_ALLOW_HOSTS",
+        "INTROSPECT_ALLOW_PRIVILEGED", "LINT_RATE_LIMIT", "LOG_LEVEL", "OUTBOUND_RATE_LIMIT", "PORT", "QAUTH_CLIENT_ID",
+        "QAUTH_URL", "SECRETS_KEY", "SESSION_DAYS", "SESSION_IDLE_DAYS", "SHARE_RATE_LIMIT", "SNAPSHOT_KEEP",
+        "SSE_HEARTBEAT_SECONDS", "SSE_MAX_LOCK_PER_USER", "SSE_MAX_PER_IP", "SSE_MAX_PER_LINK", "TRUST_PROXY", "WEB_DIR",
+        "WEBHOOK_ALLOW_HOSTS",
+    }
+)  # fmt: skip
+
+
+def with_prefixed_names(env: Mapping[str, str]) -> tuple[dict[str, str], set[str]]:
+    """The environment with each QBASE_<NAME> that holds a value copied over <NAME>, and the names that were given that way."""
+    merged = dict(env)
+    given: set[str] = set()
+    for name in SETTING_NAMES:
+        value = env.get(SETTING_PREFIX + name)
+        if value is not None and value.strip():
+            merged[name] = value
+            given.add(name)
+    return merged, given
+
+
+def _as_written(problem: str, given: set[str]) -> str:
+    """A problem names a setting by its plain name; when the person wrote it with the prefix, say it that way."""
+    for name in sorted(given, key=len, reverse=True):
+        problem = re.sub(rf"(?<![A-Z0-9_]){name}(?![A-Z0-9_])", SETTING_PREFIX + name, problem)
+    return problem
+
+
 def load_config(env: Mapping[str, str]) -> Config:
+    env, prefixed = with_prefixed_names(env)
     problems: list[str] = []
 
     def raw_of(key: str) -> str:
@@ -353,5 +391,5 @@ def load_config(env: Mapping[str, str]) -> Config:
         drift_cache_seconds=integer("DRIFT_CACHE_SECONDS", 300),
     )
     if problems:
-        raise ConfigError(problems)
+        raise ConfigError([_as_written(p, prefixed) for p in problems])
     return config

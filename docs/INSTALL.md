@@ -32,11 +32,11 @@ A secret in these steps means a long random string. Make one with `openssl rand 
    docker compose up -d     # pulls the published image and starts it with the bundled PostgreSQL
    ```
 
-   `bash run.sh setup` makes `.env` from `.env.example` and replaces its two dummy secrets (`POSTGRES_PASSWORD` and `CONNECTION_KEY`) with random values; it never changes a value you have already set. `docker compose up -d` pulls `qubdi/qbase` from Docker Hub (the editor and its API in one, for amd64 and arm64) as `latest`, the newest release; set `QBASE_VERSION` in `.env` to pin another one (such as `1.0.1`). Both need only Docker; on Windows run `run.sh` in Git Bash or WSL.
+   `bash run.sh setup` makes `.env` from `.env.example` and replaces its two dummy secrets (`QBASE_POSTGRES_PASSWORD` and `QBASE_CONNECTION_KEY`) with random values; it never changes a value you have already set. `docker compose up -d` pulls `qubdi/qbase` from Docker Hub (the editor and its API in one, for amd64 and arm64) as `latest`, the newest release; set `QBASE_VERSION` in `.env` to pin another one (such as `1.0.1`). Both need only Docker; on Windows run `run.sh` in Git Bash or WSL.
 
-   Keep `.env`: it holds your passwords and keys, and losing `CONNECTION_KEY` makes saved database connections unreadable. QBase signs people in only through [QAuth](CONFIGURATION.md#signing-in-through-qauth), and Compose starts one for you (in its own database on the same PostgreSQL) and registers QBase there. Before the first start set `QAUTH_ADMIN_EMAIL` in `.env`: the first administrator, of QAuth and of QBase; `run.sh setup` makes the password (`QAUTH_ADMIN_PASSWORD`, kept in `.env`) and the QAuth secrets. QAuth's own pages are at <http://localhost:8081>. To use a QAuth you run yourself instead, see [the bundled QAuth](CONFIGURATION.md#the-bundled-qauth-and-using-your-own). `SECRETS_KEY` is optional: it encrypts the QAuth refresh tokens kept with sessions (unset = `CONNECTION_KEY`).
+   Keep `.env`: it holds your passwords and keys, and losing `QBASE_CONNECTION_KEY` makes saved database connections unreadable. QBase signs people in only through [QAuth](CONFIGURATION.md#signing-in-through-qauth), and Compose starts one for you (in its own database on the same PostgreSQL) and registers QBase there. Before the first start set `QAUTH_ADMIN_EMAIL` in `.env`: the first administrator, of QAuth and of QBase; `run.sh setup` makes the password (`QAUTH_ADMIN_PASSWORD`, kept in `.env`) and the QAuth secrets. QAuth's own pages are at <http://localhost:8081>. To use a QAuth you run yourself instead, see [the bundled QAuth](CONFIGURATION.md#the-bundled-qauth-and-using-your-own). `QBASE_SECRETS_KEY` is optional: it encrypts the QAuth refresh tokens kept with sessions (unset = `QBASE_CONNECTION_KEY`).
 
-   **The same by hand**, if you prefer: `cp .env.example .env`, then replace the dummy `POSTGRES_PASSWORD` and `CONNECTION_KEY` in it (each a long random string, e.g. `openssl rand -hex 24`; `CONNECTION_KEY` needs at least 32 characters). Compose starts on the dummy values too, but they are public: change them before the first start, because the database keeps the password it was created with. The server prints a warning while it runs on either. Compose refuses to start if either is left empty.
+   **The same by hand**, if you prefer: `cp .env.example .env`, then replace the dummy `QBASE_POSTGRES_PASSWORD` and `QBASE_CONNECTION_KEY` in it (each a long random string, e.g. `openssl rand -hex 24`; `QBASE_CONNECTION_KEY` needs at least 32 characters). Compose starts on the dummy values too, but they are public: change them before the first start, because the database keeps the password it was created with. The server prints a warning while it runs on either. Compose refuses to start if either is left empty.
 
 3. **Or build the image from your checkout** instead of pulling it, to run your own changes:
 
@@ -80,7 +80,7 @@ That image is for your machine's platform only; releases from the tag workflow a
 
 To publish an image by hand, `bash run.sh push <version>` pushes the image you built as `qubdi/qbase:<version>` to Docker Hub, and `bash run.sh push <version> --all-platforms` builds it for amd64 and arm64 first (push only the image built for your machine and `latest` would lose the other platform). A stable version also becomes `latest`, replacing the previous one, which stays on Docker Hub under its own version tag (the script prints its digest and the command to put it back); a prerelease such as `1.0.5-rc1` never moves `latest`, and `--no-latest` leaves it alone too. It asks before pushing, and the image is not scanned or signed as the tag workflow's is.
 
-QBase listens on `127.0.0.1` only. To reach it from other machines, set `APP_BIND_IP` in `.env` (or put a reverse proxy in front). The editor and its API share one address, so there is no CORS or backend URL to set; behind a reverse proxy, also set `TRUST_PROXY`. See [Configuration](CONFIGURATION.md).
+QBase listens on `127.0.0.1` only. To reach it from other machines, set `QBASE_APP_BIND_IP` in `.env` (or put a reverse proxy in front). The editor and its API share one address, so there is no CORS or backend URL to set; behind a reverse proxy, also set `QBASE_TRUST_PROXY`. See [Configuration](CONFIGURATION.md).
 
 ## Option B: Docker, with your own existing PostgreSQL
 
@@ -112,12 +112,12 @@ QBase then does not start a database of its own. You need PostgreSQL 16 or newer
 4. **Point `.env` at your database.**
 
    ```bash
-   POSTGRES_HOST=host.docker.internal    # or the name or IP from step 2
-   POSTGRES_PORT=5432
-   POSTGRES_USER=qbase
-   POSTGRES_PASSWORD=choose-a-password
-   POSTGRES_DB=qbase
-   CONNECTION_KEY=<a secret>             # at least 32 characters
+   QBASE_POSTGRES_HOST=host.docker.internal    # or the name or IP from step 2
+   QBASE_POSTGRES_PORT=5432
+   QBASE_POSTGRES_USER=qbase
+   QBASE_POSTGRES_PASSWORD=choose-a-password
+   QBASE_POSTGRES_DB=qbase
+   QBASE_CONNECTION_KEY=<a secret>             # at least 32 characters
    ```
 
    Use a password of plain letters and digits: Compose pastes it into the connection address as it is, so `@ : / ? # %` would break it.
@@ -139,14 +139,14 @@ QBase then does not start a database of its own. You need PostgreSQL 16 or newer
 
    | The log says | Usually |
    | --- | --- |
-   | `password authentication failed` | wrong `POSTGRES_USER` or `POSTGRES_PASSWORD` |
+   | `password authentication failed` | wrong `QBASE_POSTGRES_USER` or `QBASE_POSTGRES_PASSWORD` |
    | `ECONNREFUSED`, or a timeout | the host or port cannot be reached from the container (step 2, a firewall, `pg_hba.conf`) |
-   | `database "qbase" does not exist` | step 1 was skipped, or `POSTGRES_DB` is spelled differently |
+   | `database "qbase" does not exist` | step 1 was skipped, or `QBASE_POSTGRES_DB` is spelled differently |
    | `permission denied` | the role does not own the database (`ALTER DATABASE qbase OWNER TO qbase;`) |
 
 7. **Open the editor** at <http://localhost:8080> and sign in through QAuth, as in Option A.
 
-The Docker setup cannot ask PostgreSQL for SSL, because Compose builds the connection address from the five values above. If your database requires SSL, use Option C with `?sslmode=require` on `DATABASE_URL`.
+The Docker setup cannot ask PostgreSQL for SSL, because Compose builds the connection address from the five values above. If your database requires SSL, use Option C with `?sslmode=require` on `QBASE_DATABASE_URL`.
 
 ## Option C: from source, for development
 
@@ -157,7 +157,7 @@ The Docker setup cannot ask PostgreSQL for SSL, because Compose builds the conne
    ```bash
    git clone https://github.com/Qubdi/QBase.git
    cd QBase
-   cp .env.example .env              # replace the dummy POSTGRES_PASSWORD and CONNECTION_KEY in it (Compose needs both)
+   cp .env.example .env              # replace the dummy QBASE_POSTGRES_PASSWORD and QBASE_CONNECTION_KEY in it (Compose needs both)
    docker compose up -d db           # PostgreSQL on localhost:5433
    ```
 
@@ -171,10 +171,10 @@ The Docker setup cannot ask PostgreSQL for SSL, because Compose builds the conne
 
    Add these to the `.env` in the repository root (the server reads the `.env` of the directory it starts in; a variable set in your shell wins over the file; `server/.env.example` lists every setting):
 
-   - `DATABASE_URL`: for the bundled database `postgres://qbase:<POSTGRES_PASSWORD>@localhost:5433/qbase`; for yours, its own address. Write special characters in the password as `%`-escapes, and add `?sslmode=require` if it needs SSL.
-   - `CONNECTION_KEY`: a secret of at least 32 characters, e.g. `openssl rand -hex 24` (needed to save database connections; already in `.env` from step 2).
-   - `QAUTH_URL` and `QAUTH_CLIENT_ID`: where QAuth is and the id it gave QBase; `SECRETS_KEY`: another secret of at least 32 characters.
-   - `CORS_ORIGIN=http://localhost:5173`: that is where the editor runs in the next step.
+   - `QBASE_DATABASE_URL`: for the bundled database `postgres://qbase:<QBASE_POSTGRES_PASSWORD>@localhost:5433/qbase`; for yours, its own address. Write special characters in the password as `%`-escapes, and add `?sslmode=require` if it needs SSL.
+   - `QBASE_CONNECTION_KEY`: a secret of at least 32 characters, e.g. `openssl rand -hex 24` (needed to save database connections; already in `.env` from step 2).
+   - `QBASE_QAUTH_URL` and `QBASE_QAUTH_CLIENT_ID`: where QAuth is and the id it gave QBase; `QBASE_SECRETS_KEY`: another secret of at least 32 characters.
+   - `QBASE_CORS_ORIGIN=http://localhost:5173`: that is where the editor runs in the next step.
 
    ```bash
    PYTHONPATH=src uv run python -m qbase
@@ -191,4 +191,4 @@ The Docker setup cannot ask PostgreSQL for SSL, because Compose builds the conne
 
    `.env` from step 2 already has `VITE_QUBDI_BACKEND_URL=http://localhost:3001`. Without that setting the editor runs in local-only mode: it shows no account screens, the diagrams stay in your browser, and accounts, projects, share links and live-database import are not available (schema lint works either way).
 
-5. **Open <http://localhost:5173>** and sign in through QAuth (`QAUTH_URL` and `QAUTH_CLIENT_ID` in `.env`): the first person to sign in becomes the administrator.
+5. **Open <http://localhost:5173>** and sign in through QAuth (`QBASE_QAUTH_URL` and `QBASE_QAUTH_CLIENT_ID` in `.env`): the first person to sign in becomes the administrator.

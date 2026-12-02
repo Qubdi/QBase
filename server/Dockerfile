@@ -65,5 +65,5 @@ USER qbase
 EXPOSE 3001
 # the server answers /health once it is listening; a hung process shows as unhealthy
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD ["python", "-c", "import os,sys,urllib.request as u\ntry:\n u.urlopen('http://127.0.0.1:'+os.environ.get('PORT','3001')+'/health',timeout=4)\nexcept Exception:\n sys.exit(1)"]
+    CMD ["python", "-c", "import os,sys,urllib.request as u\ntry:\n u.urlopen('http://127.0.0.1:'+(os.environ.get('QBASE_PORT') or os.environ.get('PORT') or '3001')+'/health',timeout=4)\nexcept Exception:\n sys.exit(1)"]
 CMD ["python", "-m", "qbase"]

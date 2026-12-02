@@ -71,19 +71,19 @@ You only need [Docker](https://docs.docker.com/get-docker/) with Compose v2. The
 
    ```bash
    # the password of QBase's own database (letters and digits only)
-   POSTGRES_PASSWORD=dummy-db-password-change-me
+   QBASE_POSTGRES_PASSWORD=dummy-db-password-change-me
    # encrypts the database connections you save (at least 32 characters)
-   CONNECTION_KEY=dummy-connection-key-change-me-0123456789
+   QBASE_CONNECTION_KEY=dummy-connection-key-change-me-0123456789
    # QAuth is the only sign-in: where it is, and the id it gave QBase (see docs/CONFIGURATION.md)
-   QAUTH_URL=
-   QAUTH_CLIENT_ID=
+   QBASE_QAUTH_URL=
+   QBASE_QAUTH_CLIENT_ID=
    ```
 
-   Fill `QAUTH_URL` and `QAUTH_CLIENT_ID` too: QBase does not start without them.
+   Fill `QBASE_QAUTH_URL` and `QBASE_QAUTH_CLIENT_ID` too: QBase does not start without them.
 
-   Make each value with `openssl rand -hex 24`, or choose your own. Keep this file: if `CONNECTION_KEY` is lost or changed, saved database connections can no longer be read. While a dummy value is still in use, the server prints a warning in its log (`docker compose logs app`).
+   Make each value with `openssl rand -hex 24`, or choose your own. Keep this file: if `QBASE_CONNECTION_KEY` is lost or changed, saved database connections can no longer be read. While a dummy value is still in use, the server prints a warning in its log (`docker compose logs app`).
 
-   Everything else has a default that suits one machine, so change it only if you need to: `APP_PORT` (8080), `APP_BIND_IP` to reach QBase from other machines, or `QBASE_VERSION` (remove the `#`) to pin a release. `SECRETS_KEY` is an optional extra secret; the comments in the file explain it.
+   Everything else has a default that suits one machine, so change it only if you need to: `QBASE_APP_PORT` (8080), `QBASE_APP_BIND_IP` to reach QBase from other machines, or `QBASE_VERSION` (remove the `#`) to pin a release. `QBASE_SECRETS_KEY` is an optional extra secret; the comments in the file explain it.
 
    On Windows run these commands in Git Bash or WSL, or download `docker-compose.yaml` and `.env.example` from the repository in your browser and save them as `docker-compose.yaml` and `.env`.
 

@@ -110,6 +110,32 @@ set_env() {
     rm -f "$tmp"
 }
 
+# QBase's settings are written QBASE_<NAME> (so this .env can be merged with another product's). An .env made before that has
+# the plain names: rename them here, once. A setting that already has the new name is left alone.
+OLD_ENV_NAMES="POSTGRES_USER POSTGRES_PASSWORD POSTGRES_DB POSTGRES_HOST POSTGRES_PORT POSTGRES_BIND_IP POSTGRES_PUBLISH_PORT
+APP_BIND_IP APP_PORT CONNECTION_KEY SECRETS_KEY ALLOW_SHORT_KEYS QAUTH_URL QAUTH_CLIENT_ID INTROSPECT_ALLOW_HOSTS
+INTROSPECT_ALLOW_PRIVILEGED WEBHOOK_ALLOW_HOSTS CORS_ORIGIN TRUST_PROXY COOKIE_SECURE LOG_LEVEL SESSION_DAYS SESSION_IDLE_DAYS
+AUTH_RATE_LIMIT AUTH_MAX_FAILURES AUTH_LOCKOUT_MINUTES DRIFT_CACHE_SECONDS SHARE_RATE_LIMIT LINT_RATE_LIMIT OUTBOUND_RATE_LIMIT
+BODY_LIMIT_KB DIAGRAM_BODY_LIMIT_MB SNAPSHOT_KEEP AUTO_PUBLISH_COALESCE_SECONDS DRIFT_REPORT_KEEP DEAD_LINK_KEEP_DAYS
+AUDIT_RETENTION_DAYS AUDIT_SAVE_MINUTES SSE_MAX_PER_LINK SSE_MAX_PER_IP SSE_MAX_LOCK_PER_USER SSE_HEARTBEAT_SECONDS DB_POOL_MAX
+DB_STATEMENT_TIMEOUT_SECONDS"
+rename_old_env() {
+    local old new tmp
+    for old in $OLD_ENV_NAMES; do
+        new="QBASE_$old"
+        grep -q "^$old=" .env || continue
+        if grep -q "^$new=" .env; then
+            warn "$old and $new are both in .env: $new is used; delete $old."
+            continue
+        fi
+        tmp=$(mktemp)
+        awk -v old="$old" -v new="$new" 'BEGIN { FS = OFS = "=" } $1 == old { $1 = new } { print }' .env > "$tmp"
+        cat "$tmp" > .env   # keeps the file's permissions
+        rm -f "$tmp"
+        ok "Renamed $old to $new in .env"
+    done
+}
+
 # The dummy secrets .env.example ships, so that QBase starts straight away. They are
 # public: the server warns while it runs on one, and a test keeps these in step with
 # .env.example and src/qbase/config.py.
@@ -134,20 +160,21 @@ setup_env() {
     else
         echo "  .env exists: only empty required values are filled in; a dummy value is only warned about."
     fi
+    rename_old_env
     local made=false value
-    value=$(env_value POSTGRES_PASSWORD)
+    value=$(env_value QBASE_POSTGRES_PASSWORD)
     if [[ -z "$value" ]] || { $fresh && [[ "$value" == "$DUMMY_POSTGRES_PASSWORD" ]]; }; then
-        set_env POSTGRES_PASSWORD "$(random_secret 12)"
-        ok "Made POSTGRES_PASSWORD"
+        set_env QBASE_POSTGRES_PASSWORD "$(random_secret 12)"
+        ok "Made QBASE_POSTGRES_PASSWORD"
         made=true
     fi
-    value=$(env_value CONNECTION_KEY)
+    value=$(env_value QBASE_CONNECTION_KEY)
     if [[ -z "$value" ]] || { $fresh && [[ "$value" == "$DUMMY_CONNECTION_KEY" ]]; }; then
-        set_env CONNECTION_KEY "$(random_secret 24)"
-        ok "Made CONNECTION_KEY"
+        set_env QBASE_CONNECTION_KEY "$(random_secret 24)"
+        ok "Made QBASE_CONNECTION_KEY"
         made=true
     fi
-    # the bundled QAuth's secrets, the same way; a QAuth of your own (QAUTH_URL set) needs none of them
+    # the bundled QAuth's secrets, the same way; a QAuth of your own (QBASE_QAUTH_URL set) needs none of them
     local name length dummy
     for name in QAUTH_POSTGRES_PASSWORD:12:$DUMMY_QAUTH_POSTGRES_PASSWORD QAUTH_SECRET_KEY:24:$DUMMY_QAUTH_SECRET_KEY; do
         IFS=: read -r name length dummy <<< "$name"
@@ -158,7 +185,7 @@ setup_env() {
             made=true
         fi
     done
-    if [[ -z "$(env_value QAUTH_URL)" ]]; then
+    if [[ -z "$(env_value QBASE_QAUTH_URL)" ]]; then
         if [[ -z "$(env_value QAUTH_ADMIN_PASSWORD)" ]]; then
             set_env QAUTH_ADMIN_PASSWORD "Qb!$(random_secret 12)-7"   # QAuth wants upper and lower case, a digit and a symbol
             ok "Made QAUTH_ADMIN_PASSWORD (the password of the first administrator; it is in .env, and QAuth lets you change it)"
@@ -167,18 +194,18 @@ setup_env() {
         if [[ -z "$(env_value QAUTH_ADMIN_EMAIL)" ]]; then
             warn "Set QAUTH_ADMIN_EMAIL in .env: the address of the first administrator of the QAuth that Compose starts, and of QBase."
         fi
-    elif [[ -z "$(env_value QAUTH_CLIENT_ID)" ]]; then
-        warn "QAUTH_URL is set but QAUTH_CLIENT_ID is empty: set the id your QAuth gave QBase (docs/CONFIGURATION.md)."
+    elif [[ -z "$(env_value QBASE_QAUTH_CLIENT_ID)" ]]; then
+        warn "QBASE_QAUTH_URL is set but QBASE_QAUTH_CLIENT_ID is empty: set the id your QAuth gave QBase (docs/CONFIGURATION.md)."
     fi
     if $made; then
         warn ".env now holds passwords and keys: keep it private and never commit it."
-        warn "Back up CONNECTION_KEY with your database backups: without it, saved database connections cannot be read."
+        warn "Back up QBASE_CONNECTION_KEY with your database backups: without it, saved database connections cannot be read."
     fi
-    if [[ "$(env_value POSTGRES_PASSWORD)" == "$DUMMY_POSTGRES_PASSWORD" ]]; then
-        warn "POSTGRES_PASSWORD in .env is still the dummy value from .env.example, which anyone can read. Set your own before the first start: an existing database keeps the password it was created with."
+    if [[ "$(env_value QBASE_POSTGRES_PASSWORD)" == "$DUMMY_POSTGRES_PASSWORD" ]]; then
+        warn "QBASE_POSTGRES_PASSWORD in .env is still the dummy value from .env.example, which anyone can read. Set your own before the first start: an existing database keeps the password it was created with."
     fi
-    if [[ "$(env_value CONNECTION_KEY)" == "$DUMMY_CONNECTION_KEY" ]]; then
-        warn "CONNECTION_KEY in .env is still the dummy value from .env.example, which anyone can read. Set your own before you save any database connection."
+    if [[ "$(env_value QBASE_CONNECTION_KEY)" == "$DUMMY_CONNECTION_KEY" ]]; then
+        warn "QBASE_CONNECTION_KEY in .env is still the dummy value from .env.example, which anyone can read. Set your own before you save any database connection."
     fi
 }
 
@@ -261,7 +288,7 @@ run() {
             "${BUILD[@]}" up -d --build --wait --wait-timeout 300 || { err "Failed. See: bash run.sh logs"; return 1; }
             report "${BUILD[@]}" ps --format "$PS_FORMAT"
             local port
-            port=$(env_value APP_PORT)
+            port=$(env_value QBASE_APP_PORT)
             echo "  Open ${BOLD}http://localhost:${port:-8080}${RESET} and sign in through QAuth: the first person to do so becomes the administrator."
             ;;
         build)
@@ -282,7 +309,7 @@ run() {
             step "Start QBase"
             set_version "${1:-}"
             "${BASE[@]}" up -d && report "${BASE[@]}" ps --format "$PS_FORMAT" || { err "Failed."; return 1; }
-            echo "  Open ${BOLD}http://localhost:${APP_PORT:-8080}${RESET}"
+            echo "  Open ${BOLD}http://localhost:${QBASE_APP_PORT:-8080}${RESET}"
             ;;
         down)
             if [[ "${1:-}" == "-v" ]]; then

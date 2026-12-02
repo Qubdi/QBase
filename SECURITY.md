@@ -20,7 +20,7 @@ Only the latest release is supported with security fixes.
 ## Two-factor sign-in
 
 Accounts can add an authenticator app (TOTP, RFC 6238) to the password. The
-secret is encrypted with `SECRETS_KEY` (or `CONNECTION_KEY`), recovery codes
+secret is encrypted with `QBASE_SECRETS_KEY` (or `QBASE_CONNECTION_KEY`), recovery codes
 are stored hashed, a code works once, and the second step has its own attempt
 limits. Keep the key and the server clock safe; see
 [Two-factor sign-in](docs/SECURITY-MODEL.md#two-factor-sign-in-authenticator-app).
@@ -32,5 +32,5 @@ from this repository.
 
 Out of scope: problems that need a malicious server administrator, and
 findings that only apply to a deployment with the documented secrets
-(`SECRETS_KEY`, `CONNECTION_KEY`, database passwords) left unset or weak.
+(`QBASE_SECRETS_KEY`, `QBASE_CONNECTION_KEY`, database passwords) left unset or weak.
 Set your own before exposing QBase.

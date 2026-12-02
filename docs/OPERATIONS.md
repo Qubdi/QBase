@@ -21,7 +21,7 @@ docker compose up -d app
 docker volume rm qbase_qbase-data        # `docker volume ls` shows the exact name
 ```
 
-A fresh install needs none of this. If you use your own Postgres (`POSTGRES_HOST`), nothing changes: QBase runs on 16 and newer.
+A fresh install needs none of this. If you use your own Postgres (`QBASE_POSTGRES_HOST`), nothing changes: QBase runs on 16 and newer.
 
 ## Notes
 
@@ -37,7 +37,7 @@ A fresh install needs none of this. If you use your own Postgres (`POSTGRES_HOST
   request is counted in the memory of its own process instead (a warning is logged, at
   most once a minute), so an outage neither turns requests away nor locks people out, and
   the limits hold per process until it passes. The open live-viewer caps per link and per
-  address (`SSE_MAX_PER_LINK`, `SSE_MAX_PER_IP`) hold across replicas too: each open stream
+  address (`QBASE_SSE_MAX_PER_LINK`, `QBASE_SSE_MAX_PER_IP`) hold across replicas too: each open stream
   is a row of the unlogged table `live_viewers` (migration `0030`), renewed on every
   heartbeat and counted for three heartbeats after the last renewal, so a replica that dies
   frees its viewers by itself; the hourly clean-up deletes the expired rows. Opening a
@@ -63,15 +63,15 @@ A fresh install needs none of this. If you use your own Postgres (`POSTGRES_HOST
   under an exclusive lock (its `id` becomes a `bigint`) and builds its indexes without
   `CONCURRENTLY`, so every action that writes an audit row (saves, sign-ins, admin changes)
   waits meanwhile. The time grows with the number of rows.
-  It happens once; do it in a quiet moment, and lower `AUDIT_RETENTION_DAYS` and let the
+  It happens once; do it in a quiet moment, and lower `QBASE_AUDIT_RETENTION_DAYS` and let the
   clean-up run first if the log is very large.
 
 - Languages: the editor and the screens that talk to the server (sign-in, projects, members,
   share links, connections, drift, admin) are translated into German, French, Italian and Russian.
-- The default `DIAGRAM_BODY_LIMIT_MB` went from 50 to 25. A diagram body is parsed, checked and
+- The default `QBASE_DIAGRAM_BODY_LIMIT_MB` went from 50 to 25. A diagram body is parsed, checked and
   written on the server's single event loop (about 0.9 s at 40 MB), and reading one back costs
   the parse again in the database driver. An installation that saves diagrams over 25 MB (a
-  save of one answers 413) sets `DIAGRAM_BODY_LIMIT_MB` in its `.env` to keep them.
+  save of one answers 413) sets `QBASE_DIAGRAM_BODY_LIMIT_MB` in its `.env` to keep them.
 - DBML import reads at most 2,000,000 characters (a few thousand tables): the parser it uses slows
   down faster than the input grows (10k tables take about 12 s). Split a larger file.
 
@@ -80,8 +80,8 @@ A fresh install needs none of this. If you use your own Postgres (`POSTGRES_HOST
 One server process and the bundled database take a team a long way: a save is about 5 ms
 and 21 KB of WAL on a laptop. To go further:
 
-- **Connections.** Each process opens up to `DB_POOL_MAX` connections plus one more for the
-  live-update listener. Postgres' `max_connections` must cover `replicas x (DB_POOL_MAX + 1)`
+- **Connections.** Each process opens up to `QBASE_DB_POOL_MAX` connections plus one more for the
+  live-update listener. Postgres' `max_connections` must cover `replicas x (QBASE_DB_POOL_MAX + 1)`
   and keep 3 for superusers. The bundled `db` allows 200: about 17 replicas at the default
   pool of 10. Raise `max_connections` (and the memory behind it) before adding more. A
   connection pooler must run in *session* mode: the live-update listener and the advisory
@@ -89,9 +89,9 @@ and 21 KB of WAL on a laptop. To go further:
 - **Memory.** The bundled `db` is tuned for about 2 GB (`shared_buffers=256MB`,
   `effective_cache_size=768MB`, `work_mem=8MB`, 256 MB `/dev/shm`). On a bigger machine raise
   `shared_buffers` to a quarter of the RAM and `effective_cache_size` to three quarters.
-- **What grows.** Snapshots (`SNAPSHOT_KEEP` per diagram, full copies), drift reports
-  (`DRIFT_REPORT_KEEP`) and the audit log (`AUDIT_RETENTION_DAYS`, and at most one row per
-  person, diagram and `AUDIT_SAVE_MINUTES` for saves) are pruned every hour. Lower
+- **What grows.** Snapshots (`QBASE_SNAPSHOT_KEEP` per diagram, full copies), drift reports
+  (`QBASE_DRIFT_REPORT_KEEP`) and the audit log (`QBASE_AUDIT_RETENTION_DAYS`, and at most one row per
+  person, diagram and `QBASE_AUDIT_SAVE_MINUTES` for saves) are pruned every hour. Lower
   the numbers if the database is large.
 - **Backups.** The dump above is a manual step. Run it from cron, for example
   `docker compose exec -T db pg_dump -U qbase -Fc qbase > qbase-$(date +%F).dump`,
@@ -99,7 +99,7 @@ and 21 KB of WAL on a laptop. To go further:
   `docker compose exec -T db pg_restore -U qbase -d qbase --no-owner < qbase-2026-01-01.dump`
   (add `--clean --if-exists` to replace what is already there). For point-in-time recovery use WAL archiving
   (`archive_mode`, `archive_command`) or a managed Postgres.
-  **Keep `CONNECTION_KEY` (and `SECRETS_KEY`, if you set it) with the backup, in a separate
+  **Keep `QBASE_CONNECTION_KEY` (and `QBASE_SECRETS_KEY`, if you set it) with the backup, in a separate
   secret store, not inside the dump.** The dump holds saved database passwords, share-link
   tokens and the QAuth refresh tokens of sessions only in encrypted form. Restored with a
   different key, saved connections and share-link URLs cannot be read and people have to

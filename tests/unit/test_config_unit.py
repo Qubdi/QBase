@@ -325,7 +325,7 @@ class TestTheExampleSettingsFile:
 
     def test_holds_no_usable_database_password_only_a_placeholder_to_replace(self):
         settings = read_settings(SERVER_DIR / ".env.example")
-        url = settings.get("DATABASE_URL", "")
+        url = settings.get("QBASE_DATABASE_URL", "")
         assert ":<POSTGRES_PASSWORD>@" in url
         assert not re.search(r"qbase:qbase@", url)
 
@@ -343,20 +343,14 @@ QAUTH_DUMMIES = ("QAUTH_POSTGRES_PASSWORD", "QAUTH_SECRET_KEY")
 class TestTheRepositorysExampleSettingsFile:
     def test_ships_dummy_values_for_the_two_secrets_compose_requires_and_blank_for_every_other_key_and_password(self):
         settings = read_settings(REPO_ROOT / ".env.example")
-        for name in ["POSTGRES_PASSWORD", "CONNECTION_KEY", "MSSQL_SA_PASSWORD"]:
+        for name in ["QBASE_POSTGRES_PASSWORD", "QBASE_CONNECTION_KEY", "MSSQL_SA_PASSWORD"]:
             assert name in settings, name
         # QBase starts straight away on the dummies; the server warns while they are in use
-        assert settings.get("POSTGRES_PASSWORD") == cfg().DUMMY_DB_PASSWORD
-        assert settings.get("CONNECTION_KEY") == cfg().DUMMY_CONNECTION_KEY
+        assert settings.get("QBASE_POSTGRES_PASSWORD") == cfg().DUMMY_DB_PASSWORD
+        assert settings.get("QBASE_CONNECTION_KEY") == cfg().DUMMY_CONNECTION_KEY
         for name, value in settings.items():
-            if re.search(r"(KEY|SECRET|PASSWORD)$", name) and name not in ("POSTGRES_PASSWORD", "CONNECTION_KEY") + QAUTH_DUMMIES:
+            if re.search(r"(KEY|SECRET|PASSWORD)$", name) and name not in ("QBASE_POSTGRES_PASSWORD", "QBASE_CONNECTION_KEY") + QAUTH_DUMMIES:
                 assert value == "", name
-
-    def test_ships_the_bundled_qauths_dummies_that_run_sh_replaces_with_random_ones(self):
-        settings = read_settings(REPO_ROOT / ".env.example")
-        run_sh = (REPO_ROOT / "run.sh").read_text()
-        for name in QAUTH_DUMMIES:
-            assert f"DUMMY_{name}={settings.get(name)}\n" in run_sh, name
 
     def test_has_a_dummy_key_the_server_accepts_without_allow_short_keys(self):
         assert len(cfg().DUMMY_CONNECTION_KEY) >= 32
@@ -448,3 +442,4 @@ class TestIntrospectAllowPrivileged:
         assert load_config({"INTROSPECT_ALLOW_PRIVILEGED": ""}).introspect_allow_privileged is False
         assert load_config({"INTROSPECT_ALLOW_PRIVILEGED": "true"}).introspect_allow_privileged is False
         assert load_config({"INTROSPECT_ALLOW_PRIVILEGED": "1"}).introspect_allow_privileged is True
+

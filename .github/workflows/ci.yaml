@@ -202,8 +202,8 @@ jobs:
     timeout-minutes: 30
     env:
       # throwaway values for this run only
-      POSTGRES_PASSWORD: ci-only-password
-      CONNECTION_KEY: ci-only-connection-key-0123456789abcdef
+      QBASE_POSTGRES_PASSWORD: ci-only-password
+      QBASE_CONNECTION_KEY: ci-only-connection-key-0123456789abcdef
       QAUTH_POSTGRES_PASSWORD: ci-only-qauth-db-password
       QAUTH_SECRET_KEY: ci-only-qauth-secret-key-0123456789abcdef
       # QAuth refuses a password that contains the email's name

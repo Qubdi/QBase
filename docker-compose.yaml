@@ -7,7 +7,7 @@
 # secrets). `bash run.sh start` builds the image from this checkout instead of pulling it.
 # QAuth, the only sign-in, is bundled too: its own database and login on the same PostgreSQL (made by qauth-db-init) and the
 # server (qauth), which makes its first administrator and registers QBase as an app when it starts (QAUTH_INIT_*). To use a QAuth
-# you run elsewhere, shared by several apps, set QAUTH_URL and QAUTH_CLIENT_ID in .env and start only the app:
+# you run elsewhere, shared by several apps, set QBASE_QAUTH_URL and QBASE_QAUTH_CLIENT_ID in .env and start only the app:
 # `docker compose up -d --no-deps app`.
 # If an image cannot be pulled (a QBASE_VERSION that is not published), `docker compose up`
 # stops with "not found": use docker-compose-build.yaml (or run.sh start). The defaults
@@ -22,9 +22,9 @@ services:
     # version moves on purpose, with the data volume: see docs/OPERATIONS.md)
     image: postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-qbase}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
-      POSTGRES_DB: ${POSTGRES_DB:-qbase}
+      POSTGRES_USER: ${QBASE_POSTGRES_USER:-qbase}
+      POSTGRES_PASSWORD: ${QBASE_POSTGRES_PASSWORD:?Set QBASE_POSTGRES_PASSWORD in .env (copy .env.example)}
+      POSTGRES_DB: ${QBASE_POSTGRES_DB:-qbase}
     # Postgres' stock settings suit a laptop: 128 MB of shared buffers, 100
     # connections and a 64 MB /dev/shm. Sized for a server with 2 GB or more for
     # the database; lower them on a smaller one. See docs/OPERATIONS.md, "Scaling".
@@ -42,7 +42,7 @@ services:
       - -c
       - maintenance_work_mem=64MB
     ports:
-      - "${POSTGRES_BIND_IP:-127.0.0.1}:${POSTGRES_PUBLISH_PORT:-5433}:5432"
+      - "${QBASE_POSTGRES_BIND_IP:-127.0.0.1}:${QBASE_POSTGRES_PUBLISH_PORT:-5433}:5432"
     volumes:
       # PostgreSQL 18 images keep the data in a version folder below this path, so the
       # mount is /var/lib/postgresql, not .../data. A new volume name on purpose: the old
@@ -78,49 +78,49 @@ services:
       qauth:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-qbase}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}@${POSTGRES_HOST:-db}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-qbase}
-      CONNECTION_KEY: ${CONNECTION_KEY:?Set CONNECTION_KEY in .env (copy .env.example)}
-      SECRETS_KEY: ${SECRETS_KEY:-}
-      ALLOW_SHORT_KEYS: ${ALLOW_SHORT_KEYS:-}
+      QBASE_DATABASE_URL: postgres://${QBASE_POSTGRES_USER:-qbase}:${QBASE_POSTGRES_PASSWORD:?Set QBASE_POSTGRES_PASSWORD in .env (copy .env.example)}@${QBASE_POSTGRES_HOST:-db}:${QBASE_POSTGRES_PORT:-5432}/${QBASE_POSTGRES_DB:-qbase}
+      QBASE_CONNECTION_KEY: ${QBASE_CONNECTION_KEY:?Set QBASE_CONNECTION_KEY in .env (copy .env.example)}
+      QBASE_SECRETS_KEY: ${QBASE_SECRETS_KEY:-}
+      QBASE_ALLOW_SHORT_KEYS: ${QBASE_ALLOW_SHORT_KEYS:-}
       # QAuth is the only sign-in
       # unset = the QAuth bundled below; set both to use another one
-      QAUTH_URL: ${QAUTH_URL:-http://qauth:8080}
+      QBASE_QAUTH_URL: ${QBASE_QAUTH_URL:-http://qauth:8080}
       # the id the bundled QAuth gives QBase (it is told it below, QAUTH_INIT_APP_CLIENT_ID); the id your own QAuth gave it
-      QAUTH_CLIENT_ID: ${QAUTH_CLIENT_ID:-qbase}
-      INTROSPECT_ALLOW_HOSTS: ${INTROSPECT_ALLOW_HOSTS:-}
-      INTROSPECT_ALLOW_PRIVILEGED: ${INTROSPECT_ALLOW_PRIVILEGED:-}
-      WEBHOOK_ALLOW_HOSTS: ${WEBHOOK_ALLOW_HOSTS:-}
-      PORT: "3001"
+      QBASE_QAUTH_CLIENT_ID: ${QBASE_QAUTH_CLIENT_ID:-qbase}
+      QBASE_INTROSPECT_ALLOW_HOSTS: ${QBASE_INTROSPECT_ALLOW_HOSTS:-}
+      QBASE_INTROSPECT_ALLOW_PRIVILEGED: ${QBASE_INTROSPECT_ALLOW_PRIVILEGED:-}
+      QBASE_WEBHOOK_ALLOW_HOSTS: ${QBASE_WEBHOOK_ALLOW_HOSTS:-}
+      QBASE_PORT: "3001"
       # the rest of the server's settings (see server/.env.example); the
       # defaults here are the server's own
-      SESSION_DAYS: ${SESSION_DAYS:-30}
-      SESSION_IDLE_DAYS: ${SESSION_IDLE_DAYS:-14}
-      COOKIE_SECURE: ${COOKIE_SECURE:-auto}
-      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-20}
-      AUTH_MAX_FAILURES: ${AUTH_MAX_FAILURES:-10}
-      AUTH_LOCKOUT_MINUTES: ${AUTH_LOCKOUT_MINUTES:-15}
-      DRIFT_CACHE_SECONDS: ${DRIFT_CACHE_SECONDS:-300}
-      SHARE_RATE_LIMIT: ${SHARE_RATE_LIMIT:-60}
-      LINT_RATE_LIMIT: ${LINT_RATE_LIMIT:-30}
-      OUTBOUND_RATE_LIMIT: ${OUTBOUND_RATE_LIMIT:-20}
-      BODY_LIMIT_KB: ${BODY_LIMIT_KB:-1024}
-      DIAGRAM_BODY_LIMIT_MB: ${DIAGRAM_BODY_LIMIT_MB:-25}
-      SNAPSHOT_KEEP: ${SNAPSHOT_KEEP:-200}
-      AUTO_PUBLISH_COALESCE_SECONDS: ${AUTO_PUBLISH_COALESCE_SECONDS:-300}
-      DRIFT_REPORT_KEEP: ${DRIFT_REPORT_KEEP:-50}
-      DEAD_LINK_KEEP_DAYS: ${DEAD_LINK_KEEP_DAYS:-30}
-      AUDIT_RETENTION_DAYS: ${AUDIT_RETENTION_DAYS:-365}
-      AUDIT_SAVE_MINUTES: ${AUDIT_SAVE_MINUTES:-60}
-      SSE_MAX_PER_LINK: ${SSE_MAX_PER_LINK:-100}
-      SSE_MAX_PER_IP: ${SSE_MAX_PER_IP:-20}
-      SSE_MAX_LOCK_PER_USER: ${SSE_MAX_LOCK_PER_USER:-20}
-      SSE_HEARTBEAT_SECONDS: ${SSE_HEARTBEAT_SECONDS:-25}
-      TRUST_PROXY: ${TRUST_PROXY:-}
-      LOG_LEVEL: ${LOG_LEVEL:-info}
-      DB_POOL_MAX: ${DB_POOL_MAX:-10}
-      DB_STATEMENT_TIMEOUT_SECONDS: ${DB_STATEMENT_TIMEOUT_SECONDS:-120}
+      QBASE_SESSION_DAYS: ${QBASE_SESSION_DAYS:-30}
+      QBASE_SESSION_IDLE_DAYS: ${QBASE_SESSION_IDLE_DAYS:-14}
+      QBASE_COOKIE_SECURE: ${QBASE_COOKIE_SECURE:-auto}
+      QBASE_AUTH_RATE_LIMIT: ${QBASE_AUTH_RATE_LIMIT:-20}
+      QBASE_AUTH_MAX_FAILURES: ${QBASE_AUTH_MAX_FAILURES:-10}
+      QBASE_AUTH_LOCKOUT_MINUTES: ${QBASE_AUTH_LOCKOUT_MINUTES:-15}
+      QBASE_DRIFT_CACHE_SECONDS: ${QBASE_DRIFT_CACHE_SECONDS:-300}
+      QBASE_SHARE_RATE_LIMIT: ${QBASE_SHARE_RATE_LIMIT:-60}
+      QBASE_LINT_RATE_LIMIT: ${QBASE_LINT_RATE_LIMIT:-30}
+      QBASE_OUTBOUND_RATE_LIMIT: ${QBASE_OUTBOUND_RATE_LIMIT:-20}
+      QBASE_BODY_LIMIT_KB: ${QBASE_BODY_LIMIT_KB:-1024}
+      QBASE_DIAGRAM_BODY_LIMIT_MB: ${QBASE_DIAGRAM_BODY_LIMIT_MB:-25}
+      QBASE_SNAPSHOT_KEEP: ${QBASE_SNAPSHOT_KEEP:-200}
+      QBASE_AUTO_PUBLISH_COALESCE_SECONDS: ${QBASE_AUTO_PUBLISH_COALESCE_SECONDS:-300}
+      QBASE_DRIFT_REPORT_KEEP: ${QBASE_DRIFT_REPORT_KEEP:-50}
+      QBASE_DEAD_LINK_KEEP_DAYS: ${QBASE_DEAD_LINK_KEEP_DAYS:-30}
+      QBASE_AUDIT_RETENTION_DAYS: ${QBASE_AUDIT_RETENTION_DAYS:-365}
+      QBASE_AUDIT_SAVE_MINUTES: ${QBASE_AUDIT_SAVE_MINUTES:-60}
+      QBASE_SSE_MAX_PER_LINK: ${QBASE_SSE_MAX_PER_LINK:-100}
+      QBASE_SSE_MAX_PER_IP: ${QBASE_SSE_MAX_PER_IP:-20}
+      QBASE_SSE_MAX_LOCK_PER_USER: ${QBASE_SSE_MAX_LOCK_PER_USER:-20}
+      QBASE_SSE_HEARTBEAT_SECONDS: ${QBASE_SSE_HEARTBEAT_SECONDS:-25}
+      QBASE_TRUST_PROXY: ${QBASE_TRUST_PROXY:-}
+      QBASE_LOG_LEVEL: ${QBASE_LOG_LEVEL:-info}
+      QBASE_DB_POOL_MAX: ${QBASE_DB_POOL_MAX:-10}
+      QBASE_DB_STATEMENT_TIMEOUT_SECONDS: ${QBASE_DB_STATEMENT_TIMEOUT_SECONDS:-120}
     ports:
-      - "${APP_BIND_IP:-127.0.0.1}:${APP_PORT:-8080}:3001"
+      - "${QBASE_APP_BIND_IP:-127.0.0.1}:${QBASE_APP_PORT:-8080}:3001"
 
   # --- QAuth, bundled: one instance for QBase, in its own database (docs/CONFIGURATION.md) ------------
   # makes QAuth's own database and login on the same PostgreSQL as QBase's (nothing is shared but the server);
@@ -133,10 +133,10 @@ services:
       db:
         condition: service_healthy
     environment:
-      PGHOST: ${POSTGRES_HOST:-db}
-      PGPORT: ${POSTGRES_PORT:-5432}
-      PGUSER: ${POSTGRES_USER:-qbase}
-      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
+      PGHOST: ${QBASE_POSTGRES_HOST:-db}
+      PGPORT: ${QBASE_POSTGRES_PORT:-5432}
+      PGUSER: ${QBASE_POSTGRES_USER:-qbase}
+      PGPASSWORD: ${QBASE_POSTGRES_PASSWORD:?Set QBASE_POSTGRES_PASSWORD in .env (copy .env.example)}
       QAUTH_POSTGRES_PASSWORD: ${QAUTH_POSTGRES_PASSWORD:?Set QAUTH_POSTGRES_PASSWORD in .env (copy .env.example)}
     entrypoint:
       - sh
@@ -162,7 +162,7 @@ services:
       qauth-db-init:
         condition: service_completed_successfully
     environment:
-      QAUTH_DATABASE_URL: postgresql+asyncpg://qauth:${QAUTH_POSTGRES_PASSWORD:?Set QAUTH_POSTGRES_PASSWORD in .env (copy .env.example)}@${POSTGRES_HOST:-db}:${POSTGRES_PORT:-5432}/qauth
+      QAUTH_DATABASE_URL: postgresql+asyncpg://qauth:${QAUTH_POSTGRES_PASSWORD:?Set QAUTH_POSTGRES_PASSWORD in .env (copy .env.example)}@${QBASE_POSTGRES_HOST:-db}:${QBASE_POSTGRES_PORT:-5432}/qauth
       QAUTH_SECRET_KEY: ${QAUTH_SECRET_KEY:?Set QAUTH_SECRET_KEY in .env (copy .env.example)}
       # made when QAuth starts, if missing; nothing that exists is changed (docs/CONFIGURATION.md): QAuth's first administrator
       # (this also replaces the setup token), QBase as an app with the id QBase is told, and the same person as QBase's first
@@ -170,7 +170,7 @@ services:
       QAUTH_INIT_ADMIN_EMAIL: ${QAUTH_ADMIN_EMAIL:?Set QAUTH_ADMIN_EMAIL in .env (copy .env.example)}
       QAUTH_INIT_ADMIN_PASSWORD: ${QAUTH_ADMIN_PASSWORD:?Set QAUTH_ADMIN_PASSWORD in .env (copy .env.example)}
       QAUTH_INIT_APP_NAME: QBase
-      QAUTH_INIT_APP_CLIENT_ID: ${QAUTH_CLIENT_ID:-qbase}
+      QAUTH_INIT_APP_CLIENT_ID: ${QBASE_QAUTH_CLIENT_ID:-qbase}
       # QBase uses QAuth's REST calls, not the redirect pages; QAuth requires the addresses
       QAUTH_INIT_APP_REDIRECT_URIS: ${QBASE_PUBLIC_URL:-http://localhost:8080}/cb
       QAUTH_INIT_APP_LOGOUT_URIS: ${QBASE_PUBLIC_URL:-http://localhost:8080}/signed-out
