@@ -30,6 +30,8 @@ from psycopg_pool.base import AttemptWithBackoff
 
 # like Node's pool: a request waits at most this long for a free connection, then fails, instead of queueing for good
 CONNECTION_WAIT_SECONDS = 5.0
+# the longest a connection may sit inside an open transaction doing nothing (Node's default: one minute; 0 turns it off)
+IDLE_IN_TRANSACTION_TIMEOUT_MS = 60_000
 # an idle connection is closed after this long (Node: idleTimeoutMillis 30 s)
 IDLE_CLOSE_SECONDS = 30.0
 # a pooled connection that has not been used for this long is tested before it is handed out again (a database restart or a
@@ -249,6 +251,7 @@ def create_db(
     statement_timeout_seconds: int = 0,
     statement_timeout_ms: int | None = None,
     lock_timeout_ms: int = 0,
+    idle_in_transaction_timeout_ms: int = IDLE_IN_TRANSACTION_TIMEOUT_MS,
     application_name: str = "qbase",
 ) -> Db:
     options: list[str] = []
@@ -257,6 +260,8 @@ def create_db(
         options.append(f"-c statement_timeout={timeout_ms}")
     if lock_timeout_ms > 0:
         options.append(f"-c lock_timeout={lock_timeout_ms}")
+    # a transaction left open (a crashed handler, a lost client) keeps its locks and its connection until the database ends it
+    options.append(f"-c idle_in_transaction_session_timeout={max(idle_in_transaction_timeout_ms, 0)}")
     kwargs: dict[str, Any] = {"application_name": application_name, "autocommit": True, "row_factory": dict_row}
     if options:
         kwargs["options"] = " ".join(options)

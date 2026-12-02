@@ -8,6 +8,7 @@ import asyncio
 import time
 from urllib.parse import urlsplit, urlunsplit
 
+import psycopg
 import pytest
 from conftest import pg_url
 from faults import FaultProxy
@@ -90,5 +91,38 @@ def test_a_database_that_is_down_fails_a_request_and_the_next_one_works_when_it_
         finally:
             await db.close()
             proxy.close()
+
+    asyncio.run(go())
+
+
+def test_a_transaction_left_open_is_ended_by_the_database_after_a_minute_by_default(database_url):
+    async def go():
+        db = client.create_db(database_url)
+        off = client.create_db(database_url, idle_in_transaction_timeout_ms=0)
+        try:
+            assert await db.fetchval("show idle_in_transaction_session_timeout") == "1min"
+            assert await off.fetchval("show idle_in_transaction_session_timeout") == "0"
+        finally:
+            await db.close()
+            await off.close()
+
+    asyncio.run(go())
+
+
+def test_a_connection_idle_inside_a_transaction_is_ended_and_the_pool_carries_on(database_url):
+    async def go():
+        db = client.create_db(database_url, idle_in_transaction_timeout_ms=300)
+        try:
+            with pytest.raises(client.QueryError) as caught:
+                async with db.transaction() as tx:
+                    await tx.fetchval("select 1")
+                    await asyncio.sleep(0.9)  # idle inside the transaction: the database ends the session
+                    await tx.fetchval("select 1")
+            # the database's own reason is the cause
+            assert isinstance(caught.value.cause, psycopg.errors.IdleInTransactionSessionTimeout)
+            # the dead connection is not handed out again
+            assert await asyncio.wait_for(db.fetchval("select 1"), 3) == 1
+        finally:
+            await db.close()
 
     asyncio.run(go())
