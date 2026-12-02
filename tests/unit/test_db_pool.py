@@ -1,0 +1,94 @@
+"""The database client's own behaviour (src/qbase/db/client.py): how it hands SQL to the driver, and how the pool treats
+connections that the other side has cut. The black-box suite covers the queries themselves; these are the two things only
+the client can get wrong without any route noticing at once."""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from urllib.parse import urlsplit, urlunsplit
+
+import pytest
+from conftest import pg_url
+from faults import FaultProxy
+
+from qbase.db import client
+
+
+class TestHowSqlIsHandedToTheDriver:
+    def test_named_binds_become_the_drivers_placeholders(self):
+        assert client.to_psycopg("select * from t where a = :a and b = :b_2") == b"select * from t where a = %(a)s and b = %(b_2)s"
+
+    def test_a_cast_is_not_a_bind(self):
+        # as with SQLAlchemy's text(), `:x::text` is not a bind (this code base writes CAST(:x AS text)); `now()::date` is a cast
+        assert client.to_psycopg("select CAST(:x AS text), now()::date") == b"select CAST(%(x)s AS text), now()::date"
+
+    def test_a_literal_percent_sign_is_doubled(self):
+        assert client.to_psycopg("select 1 where a like 'ab%' and b = :b") == b"select 1 where a like 'ab%%' and b = %(b)s"
+
+    def test_an_escaped_colon_stays_a_colon(self):
+        assert client.to_psycopg(r"select '12\:30', :t") == b"select '12:30', %(t)s"
+
+    def test_the_same_statement_is_converted_once(self):
+        first = client.to_psycopg("select :once")
+        assert client.to_psycopg("select :once") is first
+
+    def test_a_non_postgres_url_is_refused(self):
+        with pytest.raises(ValueError, match="PostgreSQL"):
+            client.create_db("mysql://x@y/z")
+
+
+def test_runs_percent_signs_and_colons_through_a_real_database(database_url):
+    async def go():
+        db = client.create_db(database_url)
+        try:
+            row = await db.fetchrow("select 'ab%' like 'ab%' as p, CAST(:t AS text) as t, '12\\:30' as c", {"t": "x"})
+            assert row == {"p": True, "t": "x", "c": "12:30"}
+        finally:
+            await db.close()
+
+    asyncio.run(go())
+
+
+def test_a_connection_cut_while_idle_is_replaced_without_a_failed_request(database_url):
+    """The server, a proxy or a firewall may close an idle connection. The next request must not pay for it: the pool finds the
+    connection dead when it is handed out and opens another (this used to fail once per cut connection)."""
+
+    async def go():
+        parts = urlsplit(pg_url("qbase_spec"))
+        proxy = FaultProxy("127.0.0.1", urlsplit(database_url).port or 5432)
+        url = urlunsplit(parts._replace(netloc=f"{parts.netloc.rsplit('@', 1)[0]}@127.0.0.1:{proxy.port}"))
+        db = client.create_db(url)
+        try:
+            assert await db.fetchval("select 1") == 1
+            for _ in range(3):
+                proxy.set_mode("refuse")  # drops every open connection
+                proxy.set_mode("ok")
+                started = time.monotonic()
+                assert await asyncio.wait_for(db.fetchval("select 1"), 3) == 1
+                assert time.monotonic() - started < 1.5
+        finally:
+            await db.close()
+            proxy.close()
+
+    asyncio.run(go())
+
+
+def test_a_database_that_is_down_fails_a_request_and_the_next_one_works_when_it_is_back(database_url):
+    async def go():
+        parts = urlsplit(pg_url("qbase_spec"))
+        proxy = FaultProxy("127.0.0.1", urlsplit(database_url).port or 5432)
+        url = urlunsplit(parts._replace(netloc=f"{parts.netloc.rsplit('@', 1)[0]}@127.0.0.1:{proxy.port}"))
+        db = client.create_db(url)
+        try:
+            assert await db.fetchval("select 1") == 1
+            proxy.set_mode("refuse")
+            with pytest.raises(Exception):  # noqa: B017, PT011  (a timeout or a driver error: the point is that it fails)
+                await asyncio.wait_for(db.fetchval("select 1"), 1)
+            proxy.set_mode("ok")
+            assert await asyncio.wait_for(db.fetchval("select 1"), 3) == 1
+        finally:
+            await db.close()
+            proxy.close()
+
+    asyncio.run(go())

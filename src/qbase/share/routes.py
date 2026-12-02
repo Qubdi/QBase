@@ -409,8 +409,36 @@ def public_share_router(config: Config) -> APIRouter:
             return fail(401, {"error": "login_required"})
         return fail(404, {"error": "not_found"})
 
+    # The answer for a snapshot is the same bytes for every viewer of the link (only `live` differs), and the snapshot cache hands
+    # out one object for a diagram until it reloads or a publish drops it. So the answer is encoded once per snapshot object,
+    # not once per request: the diagram can be hundreds of kilobytes. An entry is good only while the cache still returns the
+    # very object it was made from (`is`), so a new version can never be served as the old one.
+    encoded: dict[str, tuple[dict[str, Any], dict[bool, bytes]]] = {}
+    MAX_ENCODED = 16
+
+    def encoded_answer(diagram_id: str, snap: dict[str, Any], live: bool) -> bytes:
+        entry = encoded.get(diagram_id)
+        if entry is None or entry[0] is not snap:
+            entry = (snap, {})
+            encoded[diagram_id] = entry
+            while len(encoded) > MAX_ENCODED:
+                del encoded[next(iter(encoded))]
+        body = entry[1].get(live)
+        if body is None:
+            body = ApiJSONResponse(None).render(
+                {
+                    "title": snap["title"],
+                    "content": snap["content"],
+                    "version": snap["version"],
+                    "publishedAt": snap["published_at"],
+                    "live": live,
+                }
+            )
+            entry[1][live] = body
+        return body
+
     @router.get("/{token}")
-    async def shared_diagram(token: str, request: Request) -> ApiJSONResponse:
+    async def shared_diagram(token: str, request: Request) -> Response:
         app = request.app
         check_result = await resolve_token(app.db, token, request.state.user)
         if not check_result["ok"]:
@@ -419,15 +447,10 @@ def public_share_router(config: Config) -> APIRouter:
         # the link is fine; nothing has been published to show yet
         if not snap:
             raise fail(404, {"error": "not_published"})
-        return reply(
-            200,
-            {
-                "title": snap["title"],
-                "content": snap["content"],
-                "version": snap["version"],
-                "publishedAt": snap["published_at"],
-                "live": check_result["link"].live,
-            },
+        return Response(
+            encoded_answer(check_result["link"].diagram_id, snap, check_result["link"].live),
+            status_code=200,
+            media_type="application/json",
         )
 
     @router.get("/{token}/events")

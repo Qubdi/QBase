@@ -8,8 +8,6 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import text
-
 from qbase.config import Config
 from qbase.db.client import Db
 from qbase.diagrams.summary import DIAGRAM_BYTES_SQL
@@ -49,28 +47,26 @@ async def hold_drift_lock(db: Db, diagram_id: str) -> Callable[[], Awaitable[Non
     """Takes a Postgres advisory lock on the diagram's drift check, on a connection held until the returned function is called
     (a crashed process drops it with its connection). None when another server process holds it."""
     name = f"drift:{diagram_id}"
-    conn = await db.engine.connect()
+    conn = await db.acquire()
     try:
-        result = await conn.execute(text("select pg_try_advisory_lock(hashtextextended(:n, 0)) as ok"), {"n": name})
-        held = result.scalar() is True
+        cursor = await db.run(conn, "select pg_try_advisory_lock(hashtextextended(:n, 0)) as ok", {"n": name})
+        row = await cursor.fetchone()
+        held = row is not None and row["ok"] is True
     except BaseException:
-        await conn.invalidate()
-        await conn.close()
+        await db.discard(conn)
         raise
     if not held:
-        await conn.close()
+        await db.release(conn)
         return None
 
     async def release() -> None:
         try:
-            await conn.execute(text("select pg_advisory_unlock(hashtextextended(:n, 0))"), {"n": name})
-            released = True
+            await db.run(conn, "select pg_advisory_unlock(hashtextextended(:n, 0))", {"n": name})
         except Exception:
-            released = False
-        # a connection that may still hold the lock must not go back to the pool
-        if not released:
-            await conn.invalidate()
-        await conn.close()
+            # a connection that may still hold the lock must not go back to the pool
+            await db.discard(conn)
+            return
+        await db.release(conn)
 
     return release
 
