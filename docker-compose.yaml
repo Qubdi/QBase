@@ -5,6 +5,9 @@
 # docker-compose-build.yaml; to work on the code itself, see "Option C" in docs/INSTALL.md.
 # Configuration comes from .env (see .env.example; `bash run.sh setup` makes it with random
 # secrets). `bash run.sh start` builds the image from this checkout instead of pulling it.
+# QAuth, the only sign-in, is bundled too: its own database and login on the same PostgreSQL (made by qauth-db-init), the server (qauth) and a one-shot
+# setup (qauth-init) that registers QBase there. To use a QAuth you run elsewhere, shared by several apps, set
+# QAUTH_URL and QAUTH_CLIENT_ID in .env and start only the app: `docker compose up -d --no-deps app`.
 # If an image cannot be pulled (a QBASE_VERSION that is not published), `docker compose up`
 # stops with "not found": use docker-compose-build.yaml (or run.sh start). The defaults
 # suit local development.
@@ -70,14 +73,27 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      # the bundled QAuth is set up (QBase registered, its id written) before QBase starts
+      qauth-init:
+        condition: service_completed_successfully
+    # QAUTH_CLIENT_ID in .env wins (a QAuth you run yourself); otherwise the id the bundled setup wrote
+    entrypoint:
+      - sh
+      - -c
+      - '[ -n "$$QAUTH_CLIENT_ID" ] || QAUTH_CLIENT_ID=$$(cat /qauth/client_id); export QAUTH_CLIENT_ID; exec "$$@"'
+      - qbase
+    command: ["python", "-m", "qbase"]
+    volumes:
+      - qauth-shared:/qauth:ro
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-qbase}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}@${POSTGRES_HOST:-db}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-qbase}
       CONNECTION_KEY: ${CONNECTION_KEY:?Set CONNECTION_KEY in .env (copy .env.example)}
       SECRETS_KEY: ${SECRETS_KEY:-}
       ALLOW_SHORT_KEYS: ${ALLOW_SHORT_KEYS:-}
       # QAuth is the only sign-in
-      QAUTH_URL: ${QAUTH_URL:?Set QAUTH_URL in .env (where QAuth is, see docs/CONFIGURATION.md)}
-      QAUTH_CLIENT_ID: ${QAUTH_CLIENT_ID:?Set QAUTH_CLIENT_ID in .env (the id QAuth gave QBase)}
+      # empty = the QAuth bundled below; set both to use another one
+      QAUTH_URL: ${QAUTH_URL:-http://qauth:8080}
+      QAUTH_CLIENT_ID: ${QAUTH_CLIENT_ID:-}
       INTROSPECT_ALLOW_HOSTS: ${INTROSPECT_ALLOW_HOSTS:-}
       INTROSPECT_ALLOW_PRIVILEGED: ${INTROSPECT_ALLOW_PRIVILEGED:-}
       WEBHOOK_ALLOW_HOSTS: ${WEBHOOK_ALLOW_HOSTS:-}
@@ -113,5 +129,98 @@ services:
     ports:
       - "${APP_BIND_IP:-127.0.0.1}:${APP_PORT:-8080}:3001"
 
+  # --- QAuth, bundled: one instance for QBase, in its own database (docs/CONFIGURATION.md) ------------
+  # makes QAuth's own database and login on the same PostgreSQL as QBase's (nothing is shared but the server);
+  # safe to run again: it only creates what is missing and keeps the password in step with .env
+  qauth-db-init:
+    container_name: qbase-qauth-db-init
+    image: postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: ${POSTGRES_HOST:-db}
+      PGPORT: ${POSTGRES_PORT:-5432}
+      PGUSER: ${POSTGRES_USER:-qbase}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
+      QAUTH_POSTGRES_PASSWORD: ${QAUTH_POSTGRES_PASSWORD:?Set QAUTH_POSTGRES_PASSWORD in .env (copy .env.example)}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        psql -v ON_ERROR_STOP=1 -d postgres -v pw="$$QAUTH_POSTGRES_PASSWORD" <<'SQL'
+        SELECT format('CREATE ROLE qauth LOGIN PASSWORD %L', :'pw') WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'qauth') \gexec
+        SELECT format('ALTER ROLE qauth PASSWORD %L', :'pw') \gexec
+        SELECT 'CREATE DATABASE qauth OWNER qauth' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'qauth') \gexec
+        SQL
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  qauth:
+    container_name: qbase-qauth
+    restart: unless-stopped
+    image: ${QAUTH_IMAGE:-qubdi/qauth}:${QAUTH_VERSION:-1.0.1}
+    stop_grace_period: 40s
+    depends_on:
+      qauth-db-init:
+        condition: service_completed_successfully
+    environment:
+      QAUTH_DATABASE_URL: postgresql+asyncpg://qauth:${QAUTH_POSTGRES_PASSWORD:?Set QAUTH_POSTGRES_PASSWORD in .env (copy .env.example)}@${POSTGRES_HOST:-db}:${POSTGRES_PORT:-5432}/qauth
+      QAUTH_SECRET_KEY: ${QAUTH_SECRET_KEY:?Set QAUTH_SECRET_KEY in .env (copy .env.example)}
+      QAUTH_SETUP_TOKEN: ${QAUTH_SETUP_TOKEN:?Set QAUTH_SETUP_TOKEN in .env (copy .env.example)}
+      # the address people type to reach QAuth's own pages (two-step setup, invitations, administration)
+      QAUTH_PUBLIC_URL: ${QAUTH_PUBLIC_URL:-http://localhost:8081}
+      QAUTH_COOKIE_SECURE: ${QAUTH_COOKIE_SECURE:-false}
+      QAUTH_AUTO_MIGRATE: "true"
+      # QBase signs people in through QAuth's REST calls and keeps the refresh token it is given
+      QAUTH_OIDC_PROVIDER_ENABLED: "true"
+      QAUTH_REFRESH_IN_BODY: "true"
+      # QBase forwards each browser's address in X-Forwarded-For; only this network may say so
+      QAUTH_TRUSTED_PROXIES: ${QBASE_SUBNET:-172.30.78.0/24}
+    ports:
+      - "${QAUTH_BIND_IP:-127.0.0.1}:${QAUTH_PORT:-8081}:8080"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  # runs once per `up` and exits: registers QBase at QAuth and leaves its id for the app (deploy/qauth-init.py)
+  qauth-init:
+    container_name: qbase-qauth-init
+    image: ${QAUTH_IMAGE:-qubdi/qauth}:${QAUTH_VERSION:-1.0.1}
+    restart: "no"
+    user: "0:0"
+    depends_on:
+      qauth:
+        condition: service_healthy
+    entrypoint: ["python", "/init/qauth-init.py"]
+    environment:
+      QAUTH_URL: http://qauth:8080
+      QAUTH_ADMIN_EMAIL: ${QAUTH_ADMIN_EMAIL:-}
+      QAUTH_ADMIN_PASSWORD: ${QAUTH_ADMIN_PASSWORD:-}
+      QAUTH_SETUP_TOKEN: ${QAUTH_SETUP_TOKEN:?Set QAUTH_SETUP_TOKEN in .env (copy .env.example)}
+      QBASE_PUBLIC_URL: ${QBASE_PUBLIC_URL:-http://localhost:8080}
+    volumes:
+      - qauth-shared:/qauth
+      - ./deploy/qauth-init.py:/init/qauth-init.py:ro
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  default:
+    ipam:
+      config:
+        # fixed, so QAuth can trust exactly this network to say who the browser is; change it if it clashes
+        - subnet: ${QBASE_SUBNET:-172.30.78.0/24}
+
 volumes:
+  qauth-shared:
   postgres-data:

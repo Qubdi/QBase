@@ -64,4 +64,13 @@ QAuth is the only sign-in: the people live there. QBase's sign-in screens call i
 - **Sessions**: after QAuth vouches for the person, QBase opens its own session as before. Every five minutes a session asks QAuth whether the person is still signed in there (a refresh): signing out at QAuth, a password change or a disabled account ends the QBase session too. If QAuth cannot be reached the session keeps working and asks again on the next request. Signing out of QBase signs out at QAuth.
 - **Client address**: QAuth throttles by client address and sees QBase as the client, so QBase sends the browser's address in `X-Forwarded-For`; set `QAUTH_TRUSTED_PROXIES` at QAuth to QBase's address so it is believed, and `TRUST_PROXY` here as for any proxy.
 
+### The bundled QAuth, and using your own
+
+`docker compose up -d` starts, next to QBase, one QAuth, kept in its own database (`qauth`, with its own login, made by the one-shot `qauth-db-init`) on the same PostgreSQL as QBase's, and a one-shot `qauth-init` ([`deploy/qauth-init.py`](../deploy/qauth-init.py)). On the first start `qauth-init` makes QAuth's first administrator from `QAUTH_ADMIN_EMAIL` and `QAUTH_ADMIN_PASSWORD`, registers QBase there as an app, invites the same address as QBase's first administrator, and leaves the client id in a shared volume that the QBase container reads. On later starts it finds the id and does nothing. All of it is set in the same `.env` as QBase (see "QAuth, bundled" in `.env.example`); `bash run.sh setup` makes the secrets. The password in `.env` is only used for that first setup: change it in QAuth afterwards.
+
+- QAuth's own pages (two-step setup, invitations, administration) are at `QAUTH_PUBLIC_URL`, <http://localhost:8081> by default. Behind a reverse proxy set `QAUTH_PUBLIC_URL`, `QBASE_PUBLIC_URL` and, on https, `QAUTH_COOKIE_SECURE=true`.
+- QBase reaches it at `http://qauth:8080` on the Compose network and sends the browser's address in `X-Forwarded-For`; QAuth believes it only from the network named by `QBASE_SUBNET`.
+- **A QAuth you run yourself, shared by several apps:** register QBase there as an app, put its address in `QAUTH_URL` and the id in `QAUTH_CLIENT_ID`, and start only the app: `docker compose up -d --no-deps app`. The bundled QAuth then stays off, and `QAUTH_ADMIN_*` are not needed.
+- If you lose the `qauth-shared` volume but keep the `qauth` database, `qauth-init` registers QBase a second time and QBase gets a new client id: remove the old app in QAuth.
+
 `scripts/qauth-integration/run.sh` starts the real QAuth image (`qubdi/qauth` from Docker Hub) and a real QBase in Docker and drives the whole flow (sign-in, two-step, QBase roles, password change, a sign-in ended at QAuth, sign-out).

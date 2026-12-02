@@ -115,6 +115,9 @@ set_env() {
 # .env.example and src/qbase/config.py.
 DUMMY_POSTGRES_PASSWORD=dummy-db-password-change-me
 DUMMY_CONNECTION_KEY=dummy-connection-key-change-me-0123456789
+DUMMY_QAUTH_POSTGRES_PASSWORD=dummy-qauth-db-password-change-me
+DUMMY_QAUTH_SECRET_KEY=dummy-qauth-secret-key-change-me-0123456789
+DUMMY_QAUTH_SETUP_TOKEN=dummy-qauth-setup-token-change-me-0123456789
 
 # Makes .env from .env.example when there is none, and gives the two values Compose
 # requires random secrets when they are empty or, in the .env just made, still the dummies
@@ -145,8 +148,28 @@ setup_env() {
         ok "Made CONNECTION_KEY"
         made=true
     fi
-    if [[ -z "$(env_value QAUTH_URL)" || -z "$(env_value QAUTH_CLIENT_ID)" ]]; then
-        warn "QAUTH_URL and QAUTH_CLIENT_ID in .env are empty: QAuth is the only sign-in, so QBase does not start without them (docs/CONFIGURATION.md)."
+    # the bundled QAuth's secrets, the same way; a QAuth of your own (QAUTH_URL set) needs none of them
+    local name length dummy
+    for name in QAUTH_POSTGRES_PASSWORD:12:$DUMMY_QAUTH_POSTGRES_PASSWORD QAUTH_SECRET_KEY:24:$DUMMY_QAUTH_SECRET_KEY QAUTH_SETUP_TOKEN:24:$DUMMY_QAUTH_SETUP_TOKEN; do
+        IFS=: read -r name length dummy <<< "$name"
+        value=$(env_value "$name")
+        if [[ -z "$value" ]] || { $fresh && [[ "$value" == "$dummy" ]]; }; then
+            set_env "$name" "$(random_secret "$length")"
+            ok "Made $name"
+            made=true
+        fi
+    done
+    if [[ -z "$(env_value QAUTH_URL)" ]]; then
+        if [[ -z "$(env_value QAUTH_ADMIN_PASSWORD)" ]]; then
+            set_env QAUTH_ADMIN_PASSWORD "Qb!$(random_secret 12)-7"   # QAuth wants upper and lower case, a digit and a symbol
+            ok "Made QAUTH_ADMIN_PASSWORD (the password of the first administrator; it is in .env, and QAuth lets you change it)"
+            made=true
+        fi
+        if [[ -z "$(env_value QAUTH_ADMIN_EMAIL)" ]]; then
+            warn "Set QAUTH_ADMIN_EMAIL in .env: the address of the first administrator of the QAuth that Compose starts, and of QBase."
+        fi
+    elif [[ -z "$(env_value QAUTH_CLIENT_ID)" ]]; then
+        warn "QAUTH_URL is set but QAUTH_CLIENT_ID is empty: set the id your QAuth gave QBase (docs/CONFIGURATION.md)."
     fi
     if $made; then
         warn ".env now holds passwords and keys: keep it private and never commit it."
