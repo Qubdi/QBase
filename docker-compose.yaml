@@ -91,6 +91,8 @@ services:
       QBASE_QAUTH_URL: ${QBASE_QAUTH_URL:-http://qauth:8080}
       # the id the bundled QAuth gives QBase (it is told it below, QAUTH_INIT_APP_CLIENT_ID); the id your own QAuth gave it
       QBASE_QAUTH_CLIENT_ID: ${QBASE_QAUTH_CLIENT_ID:-qbase}
+      # only this address becomes QBase's administrator (QAuth's own administrator does not, unless it is this address)
+      QBASE_ADMIN_EMAIL: ${QBASE_ADMIN_EMAIL:-}
       QBASE_INTROSPECT_ALLOW_HOSTS: ${QBASE_INTROSPECT_ALLOW_HOSTS:-}
       QBASE_INTROSPECT_ALLOW_PRIVILEGED: ${QBASE_INTROSPECT_ALLOW_PRIVILEGED:-}
       QBASE_WEBHOOK_ALLOW_HOSTS: ${QBASE_WEBHOOK_ALLOW_HOSTS:-}
@@ -156,8 +158,8 @@ services:
       QAUTH_DB_ADMIN_URL: ${QAUTH_DB_ADMIN_URL-postgresql+asyncpg://${QBASE_POSTGRES_USER:-qbase}:${QBASE_POSTGRES_PASSWORD:-}@${QBASE_POSTGRES_HOST:-db}:${QBASE_POSTGRES_PORT:-5432}/postgres}
       QAUTH_SECRET_KEY: ${QAUTH_SECRET_KEY:-}
       # made when QAuth starts, if missing; nothing that exists is changed (docs/CONFIGURATION.md): QAuth's first administrator
-      # (this also replaces the setup token), QBase as an app with the id QBase is told, and the same person as QBase's first
-      # administrator, in the app's own pool, so they can sign in to QBase
+      # (this also replaces the setup token), QBase as an app with the id QBase is told, and QBase's own first administrator
+      # (QBASE_ADMIN_EMAIL / QBASE_ADMIN_PASSWORD, a different person from QAuth's), in the app's own pool, so they can sign in to QBase
       QAUTH_INIT_ADMIN_EMAIL: ${QAUTH_ADMIN_EMAIL:-}
       QAUTH_INIT_ADMIN_PASSWORD: ${QAUTH_ADMIN_PASSWORD:-}
       QAUTH_INIT_APP_NAME: QBase
@@ -165,8 +167,8 @@ services:
       # QBase uses QAuth's REST calls, not the redirect pages; QAuth requires the addresses
       QAUTH_INIT_APP_REDIRECT_URIS: ${QBASE_PUBLIC_URL:-http://localhost:8080}/cb
       QAUTH_INIT_APP_LOGOUT_URIS: ${QBASE_PUBLIC_URL:-http://localhost:8080}/signed-out
-      QAUTH_INIT_APP_ADMIN_EMAIL: ${QAUTH_ADMIN_EMAIL:-}
-      QAUTH_INIT_APP_ADMIN_PASSWORD: ${QAUTH_ADMIN_PASSWORD:-}
+      QAUTH_INIT_APP_ADMIN_EMAIL: ${QBASE_ADMIN_EMAIL:-}
+      QAUTH_INIT_APP_ADMIN_PASSWORD: ${QBASE_ADMIN_PASSWORD:-}
       # the address people type to reach QAuth's own pages (two-step setup, invitations, administration)
       QAUTH_PUBLIC_URL: ${QAUTH_PUBLIC_URL:-http://localhost:8081}
       QAUTH_COOKIE_SECURE: ${QAUTH_COOKIE_SECURE:-false}

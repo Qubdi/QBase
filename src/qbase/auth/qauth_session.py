@@ -33,10 +33,11 @@ def open_refresh(secrets_key: str, sealed: str) -> str:
     return crypto_box_for(secrets_key, PURPOSE).decrypt(sealed)
 
 
-async def account_for_person(db: Db, person: dict[str, Any]) -> dict[str, Any]:
+async def account_for_person(db: Db, person: dict[str, Any], admin_email: str = "") -> dict[str, Any]:
     """The QBase account of a person QAuth vouches for: found by QAuth's person id; else an existing local account with
-    the same address that QAuth has verified (linked, so its projects and diagrams carry over); else a new one. The very
-    first person to sign in becomes QBase's administrator, as the first account of a local install does.
+    the same address that QAuth has verified (linked, so its projects and diagrams carry over); else a new one. With
+    `admin_email` set, a new account is an administrator only if it has that address (nobody else, however early they
+    sign in); with it empty, the very first person to sign in becomes QBase's administrator.
 
     Returns {"ok": True, "userId", "isActive"} or {"ok": False, "error": "account_exists"}."""
     try:
@@ -68,11 +69,14 @@ async def account_for_person(db: Db, person: dict[str, Any]) -> dict[str, Any]:
                     {"sub": person["id"], "id": by_email["id"]},
                 )
                 return {"ok": True, "userId": by_email["id"], "isActive": by_email["is_active"]}
-            anyone = await tx.fetchrow("select id from users limit 1")
+            if admin_email:
+                make_admin = person["email"].strip().lower() == admin_email
+            else:
+                make_admin = await tx.fetchrow("select id from users limit 1") is None
             created = await tx.fetchrow(
                 """insert into users (email, password_hash, qauth_sub, is_admin) values (:e, NULL, :sub, :admin)
                    returning id::text as id, is_active""",
-                {"e": person["email"], "sub": person["id"], "admin": anyone is None},
+                {"e": person["email"], "sub": person["id"], "admin": make_admin},
             )
             assert created is not None
             return {"ok": True, "userId": created["id"], "isActive": created["is_active"]}

@@ -111,6 +111,8 @@ class Config:
     qauth_url: str
     # the id QAuth gave QBase when it was registered as an app (QAUTH_CLIENT_ID, required)
     qauth_client_id: str
+    # the one address whose first sign-in makes an administrator (ADMIN_EMAIL); empty = the very first person to sign in
+    admin_email: str
     # how long a drift report may stand in for a new check, in seconds; 0 always reads the database
     drift_cache_seconds: int
 
@@ -223,7 +225,7 @@ def _is_exact_origin(text: str) -> bool:
 SETTING_PREFIX = "QBASE_"
 SETTING_NAMES = frozenset(
     {
-        "ALLOW_SHORT_KEYS", "AUDIT_RETENTION_DAYS", "AUDIT_SAVE_MINUTES", "AUTH_LOCKOUT_MINUTES", "AUTH_MAX_FAILURES",
+        "ADMIN_EMAIL", "ALLOW_SHORT_KEYS", "AUDIT_RETENTION_DAYS", "AUDIT_SAVE_MINUTES", "AUTH_LOCKOUT_MINUTES", "AUTH_MAX_FAILURES",
         "AUTH_RATE_LIMIT", "AUTO_PUBLISH_COALESCE_SECONDS", "BODY_LIMIT_KB", "CONNECTION_KEY", "COOKIE_SECURE",
         "CORS_ORIGIN", "DATABASE_URL", "DB_POOL_MAX", "DB_STATEMENT_TIMEOUT_SECONDS", "DEAD_LINK_KEEP_DAYS",
         "DIAGRAM_BODY_LIMIT_MB", "DRIFT_CACHE_SECONDS", "DRIFT_REPORT_KEEP", "HOST", "INTROSPECT_ALLOW_HOSTS",
@@ -388,6 +390,7 @@ def load_config(env: Mapping[str, str]) -> Config:
         secrets_key=secrets_key or "",
         qauth_url=qauth_url,
         qauth_client_id=qauth_client_id,
+        admin_email=raw_of("ADMIN_EMAIL").strip().lower(),
         drift_cache_seconds=integer("DRIFT_CACHE_SECONDS", 300),
     )
     if problems:

@@ -192,9 +192,14 @@ setup_env() {
             ok "Made QAUTH_ADMIN_PASSWORD (the password of the first administrator; it is in .env, and QAuth lets you change it)"
             made=true
         fi
+        if [[ -n "$(env_value QBASE_ADMIN_EMAIL)" && -z "$(env_value QBASE_ADMIN_PASSWORD)" ]]; then
+            set_env QBASE_ADMIN_PASSWORD "Qb!$(random_secret 12)-7"
+            ok "Made QBASE_ADMIN_PASSWORD (the password of QBase's administrator; it is in .env, and QAuth lets you change it)"
+            made=true
+        fi
         value=$(env_value QAUTH_ADMIN_EMAIL)
         if [[ -z "$value" ]]; then
-            warn "Set QAUTH_ADMIN_EMAIL in .env: the address of the first administrator of the QAuth that Compose starts, and of QBase."
+            warn "Set QAUTH_ADMIN_EMAIL in .env: the address of the first administrator of the QAuth that Compose starts (QBase's own administrator is QBASE_ADMIN_EMAIL)."
         elif [[ "$value" == "$DUMMY_QAUTH_ADMIN_EMAIL" ]]; then
             warn "QAUTH_ADMIN_EMAIL in .env is still the dummy $DUMMY_QAUTH_ADMIN_EMAIL from .env.example, which has no mailbox. Set the address of the first administrator before the first start (QAuth makes that account once)."
         fi

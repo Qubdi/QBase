@@ -141,6 +141,11 @@ class TestQauthSettings:
         assert c.qauth_url == "https://qauth.example.com"
         assert c.qauth_client_id == "c_1"
 
+    def test_the_admin_email_is_optional_and_read_trimmed_and_lowercased(self):
+        assert load_config().admin_email == ""
+        assert load_config({"ADMIN_EMAIL": " DBA@Corp.Test "}).admin_email == "dba@corp.test"
+        assert load_config({"QBASE_ADMIN_EMAIL": "dba@corp.test"}).admin_email == "dba@corp.test"
+
     def test_take_the_connection_key_as_the_secrets_key_when_secrets_key_is_not_set(self):
         key = "c" * 32
         c = load_config_from(

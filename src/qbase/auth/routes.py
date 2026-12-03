@@ -83,7 +83,7 @@ def auth_router(auth_rate_limit: int) -> APIRouter:
         """QAuth vouched for the person: open QBase's own session for their account."""
         app = request.app
         person = await app.qauth.me(tokens["accessToken"])
-        found = await account_for_person(app.db, person)
+        found = await account_for_person(app.db, person, app.config.admin_email)
 
         async def withdraw() -> None:
             with contextlib.suppress(Exception):
