@@ -175,18 +175,18 @@ setup_env() {
         ok "Made QBASE_CONNECTION_KEY"
         made=true
     fi
-    # the bundled QAuth's secrets, the same way; a QAuth of your own (QBASE_QAUTH_URL set) needs none of them
     local name length dummy
-    for name in QAUTH_POSTGRES_PASSWORD:12:$DUMMY_QAUTH_POSTGRES_PASSWORD QAUTH_SECRET_KEY:24:$DUMMY_QAUTH_SECRET_KEY; do
-        IFS=: read -r name length dummy <<< "$name"
-        value=$(env_value "$name")
-        if [[ -z "$value" ]] || { $fresh && [[ "$value" == "$dummy" ]]; }; then
-            set_env "$name" "$(random_secret "$length")"
-            ok "Made $name"
-            made=true
-        fi
-    done
     if [[ -z "$(env_value QBASE_QAUTH_URL)" ]]; then
+        # the bundled QAuth's secrets, the same way; a QAuth of your own (QBASE_QAUTH_URL set) needs none of them
+        for name in QAUTH_POSTGRES_PASSWORD:12:$DUMMY_QAUTH_POSTGRES_PASSWORD QAUTH_SECRET_KEY:24:$DUMMY_QAUTH_SECRET_KEY; do
+            IFS=: read -r name length dummy <<< "$name"
+            value=$(env_value "$name")
+            if [[ -z "$value" ]] || { $fresh && [[ "$value" == "$dummy" ]]; }; then
+                set_env "$name" "$(random_secret "$length")"
+                ok "Made $name"
+                made=true
+            fi
+        done
         if [[ -z "$(env_value QAUTH_ADMIN_PASSWORD)" ]]; then
             set_env QAUTH_ADMIN_PASSWORD "Qb!$(random_secret 12)-7"   # QAuth wants upper and lower case, a digit and a symbol
             ok "Made QAUTH_ADMIN_PASSWORD (the password of the first administrator; it is in .env, and QAuth lets you change it)"

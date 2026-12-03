@@ -218,8 +218,8 @@ jobs:
       - name: Build image
         run: docker build -f server/Dockerfile -t qubdi/qbase:ci .
 
-      # the whole bundled stack has to start: the image with its database, QAuth with its own database, and the one-shot
-      # setup that registers QBase at QAuth. Then somebody has to be able to sign in through all of it.
+      # the whole bundled stack has to start: the image with its database, and QAuth, which makes its own database and login
+      # and registers QBase when it starts. Then somebody has to be able to sign in through all of it.
       - name: Start the stack and check /health
         run: |
           docker compose -f docker-compose.yaml -f docker-compose-build.yaml up -d --build --wait --wait-timeout 240

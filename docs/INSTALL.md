@@ -34,7 +34,7 @@ A secret in these steps means a long random string. Make one with `openssl rand 
 
    `bash run.sh setup` makes `.env` from `.env.example` and replaces its two dummy secrets (`QBASE_POSTGRES_PASSWORD` and `QBASE_CONNECTION_KEY`) with random values; it never changes a value you have already set. `docker compose up -d` pulls `qubdi/qbase` from Docker Hub (the editor and its API in one, for amd64 and arm64) as `latest`, the newest release; set `QBASE_VERSION` in `.env` to pin another one (such as `1.0.1`). Both need only Docker; on Windows run `run.sh` in Git Bash or WSL.
 
-   Keep `.env`: it holds your passwords and keys, and losing `QBASE_CONNECTION_KEY` makes saved database connections unreadable. QBase signs people in only through [QAuth](CONFIGURATION.md#signing-in-through-qauth), and Compose starts one for you (in its own database on the same PostgreSQL) and registers QBase there. Before the first start set `QAUTH_ADMIN_EMAIL` in `.env`: the first administrator, of QAuth and of QBase; `run.sh setup` makes the password (`QAUTH_ADMIN_PASSWORD`, kept in `.env`) and the QAuth secrets. QAuth's own pages are at <http://localhost:8081>. To use a QAuth you run yourself instead, see [the bundled QAuth](CONFIGURATION.md#the-bundled-qauth-and-using-your-own). `QBASE_SECRETS_KEY` is optional: it encrypts the QAuth refresh tokens kept with sessions (unset = `QBASE_CONNECTION_KEY`).
+   Keep `.env`: it holds your passwords and keys, and losing `QBASE_CONNECTION_KEY` makes saved database connections unreadable. QBase signs people in only through [QAuth](CONFIGURATION.md#signing-in-through-qauth), and Compose starts one for you (in its own database on the same PostgreSQL, which QAuth makes itself when it starts) and registers QBase there. Before the first start set `QAUTH_ADMIN_EMAIL` in `.env`: the first administrator, of QAuth and of QBase; `run.sh setup` makes the password (`QAUTH_ADMIN_PASSWORD`, kept in `.env`) and the QAuth secrets. QAuth's own pages are at <http://localhost:8081>. To use a QAuth you run yourself instead, see [the bundled QAuth](CONFIGURATION.md#the-bundled-qauth-and-using-your-own). `QBASE_SECRETS_KEY` is optional: it encrypts the QAuth refresh tokens kept with sessions (unset = `QBASE_CONNECTION_KEY`).
 
    **The same by hand**, if you prefer: `cp .env.example .env`, then replace the dummy `QBASE_POSTGRES_PASSWORD` and `QBASE_CONNECTION_KEY` in it (each a long random string, e.g. `openssl rand -hex 24`; `QBASE_CONNECTION_KEY` needs at least 32 characters). Compose starts on the dummy values too, but they are public: change them before the first start, because the database keeps the password it was created with. The server prints a warning while it runs on either. Compose refuses to start if either is left empty.
 
@@ -118,9 +118,11 @@ QBase then does not start a database of its own. You need PostgreSQL 16 or newer
    QBASE_POSTGRES_PASSWORD=choose-a-password
    QBASE_POSTGRES_DB=qbase
    QBASE_CONNECTION_KEY=<a secret>             # at least 32 characters
+   QBASE_QAUTH_URL=https://id.example.com      # your QAuth: `--no-deps` below keeps the bundled one off too
+   QBASE_QAUTH_CLIENT_ID=qbase                 # the id it gave QBase
    ```
 
-   Use a password of plain letters and digits: Compose pastes it into the connection address as it is, so `@ : / ? # %` would break it.
+   Use a password of plain letters and digits: Compose pastes it into the connection address as it is, so `@ : / ? # %` would break it. How to set up that QAuth is in [the bundled QAuth, and using your own](CONFIGURATION.md#the-bundled-qauth-and-using-your-own).
 
 5. **Start only the server and the editor.** `--no-deps` is what keeps the bundled database from starting. This pulls the published image; to build it from your checkout instead, add `-f docker-compose-build.yaml` after `-f docker-compose.yaml` and `--build` after `up -d`.
 

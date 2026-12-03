@@ -361,6 +361,33 @@ class TestTheRepositorysExampleSettingsFile:
         assert f"DUMMY_POSTGRES_PASSWORD={cfg().DUMMY_DB_PASSWORD}\n" in run_sh
         assert f"DUMMY_CONNECTION_KEY={cfg().DUMMY_CONNECTION_KEY}\n" in run_sh
 
+    def test_turns_the_bundled_qauths_database_provisioning_on_and_leaves_its_admin_url_unset(self):
+        settings = read_settings(REPO_ROOT / ".env.example")
+        assert settings.get("QAUTH_DB_PROVISION") == "true"
+        # docker-compose.yaml builds QAUTH_DB_ADMIN_URL itself unless the name is set in .env, and a name that is set but
+        # empty means "pass none" (provisioning off): an uncommented empty line here would switch the default off
+        assert "QAUTH_DB_ADMIN_URL" not in settings
+        assert settings.get("QAUTH_POSTGRES_DB") == "qauth" and settings.get("QAUTH_POSTGRES_USER") == "qauth"
+
+
+class TestTheComposeFile:
+    def compose(self) -> str:
+        return (REPO_ROOT / "docker-compose.yaml").read_text(encoding="utf8")
+
+    def test_asks_for_no_qauth_value_when_compose_loads_it(self):
+        """Compose checks the whole file even when only one service is started, so a required QAuth value
+        (`${QAUTH_X:?...}`) would stop `docker compose up -d --no-deps app` (a QAuth you run yourself, which has none of
+        them) with an error about a QAuth that is not running. What the bundled QAuth cannot start without is checked
+        where it starts."""
+        assert re.findall(r"\$\{QAUTH_\w+:\?", self.compose()) == []
+
+    def test_makes_qauths_database_inside_qauth_not_in_a_container_of_its_own(self):
+        text = self.compose()
+        assert "qauth-db-init" not in text
+        assert "QAUTH_DB_PROVISION: ${QAUTH_DB_PROVISION:-true}" in text
+        # `-` and not `:-`: a name set to nothing in .env stays nothing, which is how provisioning is switched off cleanly
+        assert "QAUTH_DB_ADMIN_URL: ${QAUTH_DB_ADMIN_URL-" in text
+
 
 class TestStartupWarnings:
     def test_warns_when_the_cookie_flag_is_auto_and_no_proxy_is_trusted(self):
