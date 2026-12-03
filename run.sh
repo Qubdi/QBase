@@ -143,6 +143,7 @@ DUMMY_POSTGRES_PASSWORD=dummy-db-password-change-me
 DUMMY_CONNECTION_KEY=dummy-connection-key-change-me-0123456789
 DUMMY_QAUTH_POSTGRES_PASSWORD=dummy-qauth-db-password-change-me
 DUMMY_QAUTH_SECRET_KEY=dummy-qauth-secret-key-change-me-0123456789
+DUMMY_QAUTH_ADMIN_EMAIL=admin@example.com   # not a secret, and no mailbox: only warned about
 
 # Makes .env from .env.example when there is none, and gives the two values Compose
 # requires random secrets when they are empty or, in the .env just made, still the dummies
@@ -191,8 +192,11 @@ setup_env() {
             ok "Made QAUTH_ADMIN_PASSWORD (the password of the first administrator; it is in .env, and QAuth lets you change it)"
             made=true
         fi
-        if [[ -z "$(env_value QAUTH_ADMIN_EMAIL)" ]]; then
+        value=$(env_value QAUTH_ADMIN_EMAIL)
+        if [[ -z "$value" ]]; then
             warn "Set QAUTH_ADMIN_EMAIL in .env: the address of the first administrator of the QAuth that Compose starts, and of QBase."
+        elif [[ "$value" == "$DUMMY_QAUTH_ADMIN_EMAIL" ]]; then
+            warn "QAUTH_ADMIN_EMAIL in .env is still the dummy $DUMMY_QAUTH_ADMIN_EMAIL from .env.example, which has no mailbox. Set the address of the first administrator before the first start (QAuth makes that account once)."
         fi
     elif [[ -z "$(env_value QBASE_QAUTH_CLIENT_ID)" ]]; then
         warn "QBASE_QAUTH_URL is set but QBASE_QAUTH_CLIENT_ID is empty: set the id your QAuth gave QBase (docs/CONFIGURATION.md)."
