@@ -13,7 +13,7 @@
 #   bash run.sh rebuild [version]   build from scratch (no cache, fresh base images), then start it
 #   bash run.sh up      [version]   start QBase: the local image of that version if there is
 #                                   one, otherwise it is pulled from Docker Hub
-#   bash run.sh down                stop; the data stays in the postgres-data volume
+#   bash run.sh down                stop; the data stays in the postgres19-data volume
 #   bash run.sh down -v             stop AND delete all data (asks first)
 #   bash run.sh push    <version>   push qubdi/qbase:<version> to Docker Hub (asks first), and
 #                                   move latest to it, replacing the previous latest; a
@@ -318,7 +318,7 @@ run() {
         down)
             if [[ "${1:-}" == "-v" ]]; then
                 step "Stop and delete all data"
-                warn "This deletes the postgres-data volume: every account, project and diagram."
+                warn "This deletes the postgres19-data volume: every account, project and diagram."
                 confirm "Delete ALL QBase data?" || return 1
                 report "${BASE[@]}" down -v
             else

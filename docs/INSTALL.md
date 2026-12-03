@@ -61,7 +61,7 @@ Day to day:
 
 ```bash
 docker compose logs -f app        # follow the log
-docker compose down               # stop; your data stays in the postgres-data volume
+docker compose down               # stop; your data stays in the postgres19-data volume
 docker compose up -d              # start again
 docker compose pull && docker compose up -d   # update (to latest, or to the QBASE_VERSION in .env)
 docker compose down -v            # stop AND delete all data

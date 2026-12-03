@@ -14,7 +14,7 @@ QAUTH_IMAGE="${QAUTH_IMAGE:-qubdi/qauth}:${QAUTH_VERSION:-1.0.1}"
 docker pull -q "$QAUTH_IMAGE" >/dev/null
 docker network create $NET >/dev/null
 docker run -d --name $QDB --network $NET -e POSTGRES_USER=qauth -e POSTGRES_PASSWORD=live -e POSTGRES_DB=qauth postgres:19@sha256:766ddae4967301b9802b341bb596905f11dd5c558149690a7a4d80c2f61bbcf9 >/dev/null
-docker run -d --name $BDB --network $NET -e POSTGRES_USER=qbase -e POSTGRES_PASSWORD=live -e POSTGRES_DB=qbase postgres:18-alpine >/dev/null
+docker run -d --name $BDB --network $NET -e POSTGRES_USER=qbase -e POSTGRES_PASSWORD=live -e POSTGRES_DB=qbase postgres:19-alpine >/dev/null
 for _ in $(seq 1 40); do docker exec $QDB pg_isready -U qauth -d qauth >/dev/null 2>&1 && docker exec $BDB pg_isready -U qbase -d qbase >/dev/null 2>&1 && break; sleep 1; done; sleep 2
 docker run -d --name $QA --network $NET -p 127.0.0.1:18080:8080 \
   -e QAUTH_DATABASE_URL=postgresql+asyncpg://qauth:live@$QDB:5432/qauth -e QAUTH_SECRET_KEY=live-secret-key-0123456789abcdef0123 \

@@ -2,9 +2,11 @@
 
 [← Back to the README](../README.md)
 
-## Upgrading the bundled database (PostgreSQL 16 to 18)
+## Upgrading the bundled database (PostgreSQL 18 to 19)
 
-The bundled `db` container now runs PostgreSQL 18 on a new volume, `postgres-data` (`qbase_postgres-data` in `docker volume ls`). A PostgreSQL 16 data folder cannot be opened by 18, so your data moves by a dump and restore. Do it before you pull the new `docker-compose.yaml`, or `git stash` it for the first step. Your old volume `qbase-data` is never modified, so you can go back until you delete it yourself.
+The bundled `db` container now runs PostgreSQL 19 on a new volume, `postgres19-data` (`qbase_postgres19-data` in `docker volume ls`). A data folder of one PostgreSQL major version cannot be opened by another: the 19 image refuses to start on a volume that holds the data of 18 (it stops with a message about `pg_upgrade`), so your data moves by a dump and restore. Do it before you pull the new `docker-compose.yaml`, or `git stash` it for the first step. Your old volume (`qbase_postgres-data`, from PostgreSQL 18) is never modified, so you can go back until you delete it yourself. From PostgreSQL 16 the steps are the same; the old volume is then `qbase_qbase-data`.
+
+The dump holds every database of the bundled PostgreSQL, so it carries the bundled QAuth's database (its accounts and settings) along with QBase's.
 
 ```bash
 # 1. with the OLD setup still running: dump everything (database, users, passwords).
@@ -12,14 +14,16 @@ The bundled `db` container now runs PostgreSQL 18 on a new volume, `postgres-dat
 docker compose exec -T db pg_dumpall -U qbase > qbase-backup.sql
 # 2. stop it, then switch to the new docker-compose.yaml (git pull)
 docker compose down
-docker compose up -d db                      # starts empty on the new volume
-# 3. restore, then start the rest
+docker compose up -d --wait db               # PostgreSQL 19, empty, on the new volume
+# 3. restore, then start the rest (QAuth finds its database, accounts and QBase's app already there)
 docker compose exec -T db psql -U qbase -d postgres < qbase-backup.sql
 #    two "already exists" errors (the qbase role and database) are expected
-docker compose up -d app
-# 4. when you have checked everything works, remove the old data
-docker volume rm qbase_qbase-data        # `docker volume ls` shows the exact name
+docker compose up -d
+# 4. when you have checked everything works (sign in, open a diagram), remove the old data
+docker volume rm qbase_postgres-data     # `docker volume ls` shows the exact name
 ```
+
+Start only the `db` service before the restore. If you started everything first by mistake, the new QAuth has already made its own administrator and the dump would clash with it: run `docker compose down -v` (it removes only the new volume; the old one is not part of the new file) and begin again at step 2.
 
 A fresh install needs none of this. If you use your own Postgres (`QBASE_POSTGRES_HOST`), nothing changes: QBase runs on 16 and newer.
 

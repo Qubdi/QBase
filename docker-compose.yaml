@@ -21,7 +21,7 @@ services:
     restart: unless-stopped
     # the official image, pinned by digest (Dependabot keeps it current; the major
     # version moves on purpose, with the data volume: see docs/OPERATIONS.md)
-    image: postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
+    image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
     environment:
       POSTGRES_USER: ${QBASE_POSTGRES_USER:-qbase}
       POSTGRES_PASSWORD: ${QBASE_POSTGRES_PASSWORD:?Set QBASE_POSTGRES_PASSWORD in .env (copy .env.example)}
@@ -45,11 +45,14 @@ services:
     ports:
       - "${QBASE_POSTGRES_BIND_IP:-127.0.0.1}:${QBASE_POSTGRES_PUBLISH_PORT:-5433}:5432"
     volumes:
-      # PostgreSQL 18 images keep the data in a version folder below this path, so the
-      # mount is /var/lib/postgresql, not .../data. A new volume name on purpose: the old
-      # qbase-data holds PostgreSQL 16 files and is left untouched (see "Upgrading the
-      # bundled database" in docs/OPERATIONS.md)
-      - postgres-data:/var/lib/postgresql
+      # PostgreSQL 18 and later images keep the data in a version folder below this path
+      # (18/docker, 19/docker), so the mount is /var/lib/postgresql, not .../data. An image of
+      # another major REFUSES to start on a volume that holds the data of the one before it,
+      # and pg_upgrade needs both versions installed, which no single image has. So each major
+      # gets a volume named for it and your data moves by a dump and restore (see "Upgrading
+      # the bundled database" in docs/OPERATIONS.md). The old ones, postgres-data (PostgreSQL
+      # 18) and qbase-data (PostgreSQL 16), are left untouched
+      - postgres19-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
       interval: 3s
@@ -189,4 +192,4 @@ networks:
         - subnet: ${QBASE_SUBNET:-172.30.78.0/24}
 
 volumes:
-  postgres-data:
+  postgres19-data:

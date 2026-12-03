@@ -13,7 +13,7 @@ name: qbase-load
 
 services:
   db:
-    image: postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
+    image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
     environment:
       POSTGRES_USER: qbase
       POSTGRES_PASSWORD: ${LOAD_DB_PASSWORD:?run this through run.sh, which makes the passwords for each run}
@@ -42,7 +42,7 @@ services:
 
   # the published QAuth image: every sign-in and every account is made here
   qauth-db:
-    image: postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5
+    image: postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
     environment:
       POSTGRES_USER: qauth
       POSTGRES_PASSWORD: ${LOAD_DB_PASSWORD:?run this through run.sh}

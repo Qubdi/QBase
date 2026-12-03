@@ -15,7 +15,7 @@ NODE_HOME="${NODE_HOME:-$(dirname "$(dirname "$(command -v node || echo "$HOME/.
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/qbase-pytest"
 mkdir -p "$CACHE"
 IMAGE=qbase-pytest:3.14
-PG_IMAGE=postgres:18-alpine
+PG_IMAGE=postgres:19-alpine
 
 docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -q -t "$IMAGE" -f Dockerfile.test . >/dev/null || exit 1
 

@@ -10,7 +10,7 @@
 #   APP_IMAGE=<image> e2e/run-server-flows.sh   (run this image, e.g. the Node reference image
 #       qbase-node:ref built from the node-reference tag; default: the image built from this checkout)
 #   QAUTH_VERSION=1.0.1 picks another QAuth release (image qubdi/qauth).
-# Needs the images postgres:18-alpine, postgres:19, qubdi/qauth, python:3.14-slim and mcr.microsoft.com/playwright:v1.49.1-noble@sha256:70e367e0cbf60340a5b5fd562f6247a34eb3196efab9f88a3dd56482d9fe09d2
+# Needs the images postgres:19-alpine, postgres:19, qubdi/qauth, python:3.14-slim and mcr.microsoft.com/playwright:v1.49.1-noble@sha256:70e367e0cbf60340a5b5fd562f6247a34eb3196efab9f88a3dd56482d9fe09d2
 # (docker pull once). The app image qbtest-app is built from this checkout on every run and
 # removed again at the end (KEEP_IMAGE=1 keeps it; REUSE=<id> reuses the image and the stack).
 # SQL Server is not started (its image needs an accepted EULA).
@@ -25,7 +25,7 @@ QADB="qbtest-qadb-$ID"
 QA="qbtest-qauth-$ID"
 SRCDB="qbtest-srcdb-$ID"
 APP="qbtest-app-$ID"
-PGIMG="postgres:18-alpine"
+PGIMG="postgres:19-alpine"
 BUILT=0
 SECRETS="/tmp/qbtest-$ID.env"
 PW_CACHE="${PW_CACHE:-/tmp/qbase-e2e-pw}"
