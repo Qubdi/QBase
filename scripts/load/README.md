@@ -46,12 +46,12 @@ Set in the environment, e.g. `VUS=200 DURATION=5m bash scripts/load/run.sh mixed
 | --- | --- | --- |
 | `VUS` | 50 | concurrent virtual users (`mixed`, `share-read`) |
 | `DURATION` | 2m | time at full load |
-| `RATE` | 100 | sign-ins per second (`login-storm`) |
+| `RATE` | 6 | sign-ins per second (`login-storm`); a 2-CPU QAuth hashes about 13 a second at most, so 6 leaves headroom |
 | `LOAD_USERS` | max(200, VUS); 10 for `share-read` and `sse` | accounts created; a virtual user needs its own, because signing in ends an account's older session |
 | `LOAD_TABLES` | 35 | tables per diagram, a typical model (5 is small, 100 is large) |
 | `VIEWERS`, `PUBLISHES`, `SSE_P95_MS` | 500, 5, 2000 | the `sse` scenario |
 | `LOAD_APP_CPUS`, `LOAD_APP_MEM` | 2, 1g | what the server container may use |
-| `LOAD_QAUTH_CPUS`, `LOAD_QAUTH_MEM` | 2, 1g | what the QAuth container may use |
+| `LOAD_QAUTH_CPUS`, `LOAD_QAUTH_MEM` | 2, 2g | what the QAuth container may use |
 | `LOAD_APP_IMAGE` | built from this checkout | the server image to test (for example the Node reference image `qbase-node:ref`) |
 | `DB_POOL_MAX` | 10 | the server's connection pool, as in production |
 

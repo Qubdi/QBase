@@ -4,9 +4,12 @@
 // hashing is starving the rest of the server.
 import http from 'k6/http';
 import { check } from 'k6';
+import exec from 'k6/execution';
 import { seed, BASE, json } from './lib.js';
 
-const RATE = Number(__ENV.RATE || 100);
+// Every sign-in is hashed by QAuth (argon2id, about 115 ms of CPU each), so a 2-CPU QAuth sustains about 13 a second
+// and comfortably 6-10. The default sits inside that; raise RATE together with LOAD_QAUTH_CPUS to look for the limit.
+const RATE = Number(__ENV.RATE || 6);
 
 export const options = {
     scenarios: {
@@ -42,9 +45,9 @@ export const options = {
 };
 
 export function login() {
-    // each iteration takes the next account: one session per account, so two
-    // overlapping sign-ins of the same one would be a different test
-    const user = seed.users[(__ITER * 997 + __VU) % seed.users.length];
+    // each sign-in takes the next account in turn, counted across the whole scenario (not per virtual user), so two
+    // overlapping sign-ins of one account never happen: QAuth handles one account's attempts one after another
+    const user = seed.users[exec.scenario.iterationInTest % seed.users.length];
     const res = http.post(
         `${BASE}/auth/login`,
         JSON.stringify({ email: user.email, password: seed.password }),

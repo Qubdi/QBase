@@ -61,7 +61,7 @@ services:
       qauth-db:
         condition: service_healthy
     cpus: ${LOAD_QAUTH_CPUS:-2}
-    mem_limit: ${LOAD_QAUTH_MEM:-1g}
+    mem_limit: ${LOAD_QAUTH_MEM:-2g}
     environment:
       QAUTH_DATABASE_URL: postgresql+asyncpg://qauth:${LOAD_DB_PASSWORD:?run this through run.sh}@qauth-db:5432/qauth
       QAUTH_SECRET_KEY: ${LOAD_QAUTH_SECRET_KEY:?run this through run.sh}
@@ -161,4 +161,4 @@ services:
       BASE_URL: http://app:3001
       VUS: ${VUS:-50}
       DURATION: ${DURATION:-2m}
-      RATE: ${RATE:-100}
+      RATE: ${RATE:-6}
