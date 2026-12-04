@@ -38,7 +38,7 @@ if [[ -z "${TEST_PG_PORT:-}" ]]; then
 fi
 
 # the host network lets the container reach PostgreSQL and the servers it starts on 127.0.0.1
-docker run --rm --network host --user "$(id -u):$(id -g)" \
+docker run --rm --memory "${TEST_MEMORY:-3g}" --memory-swap "${TEST_MEMORY:-3g}" --network host --user "$(id -u):$(id -g)" \
     -e HOME=/tmp/home -e UV_CACHE_DIR=/tmp/home/.cache/uv \
     -e UV_PROJECT_ENVIRONMENT=/tmp/home/venv \
     -e NODE=/opt/node/bin/node -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/work/src \

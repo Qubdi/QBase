@@ -20,6 +20,7 @@ import os
 import re
 import shutil
 import socket
+import signal
 import subprocess
 import sys
 import time
@@ -151,12 +152,21 @@ class Target:
         self.log = log
 
     def stop(self) -> None:
+        # the server runs under `sh -c` in its own process group: signal the group, or the server outlives the shell
         if self.proc and self.proc.poll() is None:
-            self.proc.terminate()
+            _signal_group(self.proc, signal.SIGTERM)
             try:
                 self.proc.wait(timeout=15)
             except subprocess.TimeoutExpired:
-                self.proc.kill()
+                _signal_group(self.proc, signal.SIGKILL)
+                self.proc.wait()
+
+
+def _signal_group(proc: subprocess.Popen[bytes], sig: int) -> None:
+    try:
+        os.killpg(proc.pid, sig)
+    except ProcessLookupError:
+        pass
 
 
 def _start_cmd() -> str:
@@ -209,12 +219,15 @@ def start_target(
         launched[0] += 1
         log = logs / f"target-{launched[0]}.log"
         with log.open("wb") as out:
-            proc = subprocess.Popen(_start_cmd(), shell=True, cwd=cwd, env=env, stdout=out, stderr=subprocess.STDOUT)
+            proc = subprocess.Popen(
+                _start_cmd(), shell=True, cwd=cwd, env=env, stdout=out, stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
         base_url = f"http://127.0.0.1:{port}"
         try:
             _wait_for_answer(base_url, proc, log)
         except BaseException:
-            proc.terminate()
+            Target(base_url, proc, log).stop()
             raise
         return Target(base_url, proc, log)
 
