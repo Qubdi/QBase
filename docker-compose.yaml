@@ -138,6 +138,9 @@ services:
     restart: unless-stopped
     image: ${QAUTH_IMAGE:-qubdi/qauth}:${QAUTH_VERSION:-1.0.1}
     stop_grace_period: 40s
+    # each sign-in is an argon2 hash (about 115 ms of CPU, 64 MiB): 2 CPUs take about 12 a second, and 512m is too little
+    cpus: ${QAUTH_CPUS:-2}
+    mem_limit: ${QAUTH_MEM_LIMIT:-2g}
     depends_on:
       db:
         condition: service_healthy

@@ -93,6 +93,12 @@ and 21 KB of WAL on a laptop. To go further:
 - **Memory.** The bundled `db` is tuned for about 2 GB (`shared_buffers=256MB`,
   `effective_cache_size=768MB`, `work_mem=8MB`, 256 MB `/dev/shm`). On a bigger machine raise
   `shared_buffers` to a quarter of the RAM and `effective_cache_size` to three quarters.
+- **Sign-ins (QAuth).** Every sign-in is an argon2 password hash at QAuth, about 115 ms of CPU and 64 MiB, so it
+  is the part that runs out first. The bundled QAuth gets `QAUTH_CPUS` (2) and `QAUTH_MEM_LIMIT` (2g) from `.env`;
+  measured with QBase in front, 2 CPUs and 2 GB take about 12 sign-ins a second at most (up to about 10 with
+  p95 under 150 ms) and used 395 MiB at the peak. Plan for 4 to 6 a second to leave room for a burst. Past the
+  limit sign-ins wait up to 5 seconds and then fail with 503 `auth_unavailable`; more CPU is the only fix
+  (QAuth's `docs/PERFORMANCE.md` has the figures). Everything else QBase does is far lighter: see `scripts/load/`.
 - **What grows.** Snapshots (`QBASE_SNAPSHOT_KEEP` per diagram, full copies), drift reports
   (`QBASE_DRIFT_REPORT_KEEP`) and the audit log (`QBASE_AUDIT_RETENTION_DAYS`, and at most one row per
   person, diagram and `QBASE_AUDIT_SAVE_MINUTES` for saves) are pruned every hour. Lower

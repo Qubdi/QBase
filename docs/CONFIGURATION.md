@@ -11,7 +11,7 @@ All settings live in `.env` files, none are hard-coded. `.env` is git-ignored.
 
 ## Backend settings
 
-Every setting is written with the `QBASE_` prefix (`QBASE_SESSION_DAYS`), as QAuth's are written `QAUTH_`, so QBase's `.env` can be merged with another product's without a clash. The server also still accepts the name without the prefix (`SESSION_DAYS`), so an `.env` or a script written before the prefix keeps working; when both are set the prefixed one wins, and an empty prefixed one is ignored. `bash run.sh setup` renames the settings of an existing `.env`. A message about a bad value names the setting the way you wrote it. Variables that Compose alone reads (`QBASE_VERSION`, `QBASE_PUBLIC_URL`, `QBASE_SUBNET`, the `QBASE_POSTGRES_*` and `QBASE_APP_*` ones) and the settings of the bundled QAuth (`QAUTH_*`) are not server settings.
+Every setting is written with the `QBASE_` prefix (`QBASE_SESSION_DAYS`), as QAuth's are written `QAUTH_`, so QBase's `.env` can be merged with another product's without a clash. The server also still accepts the name without the prefix (`SESSION_DAYS`), so an `.env` or a script written before the prefix keeps working; when both are set the prefixed one wins, and an empty prefixed one is ignored. `bash run.sh setup` renames the settings of an existing `.env`. A message about a bad value names the setting the way you wrote it. Variables that Compose alone reads (`QBASE_VERSION`, `QBASE_PUBLIC_URL`, `QBASE_SUBNET`, the `QBASE_POSTGRES_*` and `QBASE_APP_*` ones, and `QAUTH_CPUS` and `QAUTH_MEM_LIMIT`, which size the bundled QAuth container) and the settings of the bundled QAuth (`QAUTH_*`) are not server settings.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
