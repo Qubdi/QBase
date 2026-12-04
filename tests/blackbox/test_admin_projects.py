@@ -94,12 +94,17 @@ class TestAdminOnlyAccess:
             proj = call(w, "POST", "/admin/projects", u, {"name": "Mine"})
             assert proj.status_code == 404
 
-    def test_has_no_create_user_qauth_makes_people_an_admin_promotes_them_once_they_have_signed_in(self, w):
-        res = call(w, "POST", "/admin/users", w.admin, {"email": "New.Person@Example.com", "password": "Password-123!"})
-        assert res.status_code == 409
-        assert res.json() == {"error": "managed_by_qauth"}
-        # the account appears when the person first signs in
-        login = w.s.register_user("new.person@example.com")
+    def test_creates_a_user_at_qauth_with_the_password_given_and_signs_them_in_with_it(self, w):
+        body = {"email": "New.Person@Example.com", "password": "Password-123!"}
+        # QAuth wants the admin's own password first
+        no_proof = call(w, "POST", "/admin/users", w.admin, body)
+        assert no_proof.status_code == 403 and no_proof.json() == {"error": "step_up_required"}
+        res = call(w, "POST", "/admin/users", w.admin, {**body, **PROOF})
+        assert res.status_code == 201
+        assert res.json()["email"] == "new.person@example.com" and res.json()["isAdmin"] is False
+        assert call(w, "POST", "/admin/users", w.admin, {**body, **PROOF}).status_code == 409
+        # the new person signs in with that password and is not an admin
+        login = w.s.login_user("new.person@example.com", "Password-123!")
         assert call(w, "GET", "/auth/me", login).json()["isAdmin"] is False
         promote = call(w, "PATCH", f"/admin/users/{login.id}", w.admin, {"isAdmin": True, "adminPassword": "Password-123!"})
         assert promote.status_code == 200

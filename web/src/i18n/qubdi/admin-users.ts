@@ -56,6 +56,10 @@ export const adminUsers = {
         formLabel: 'Create user',
         email: 'Email',
         temporaryPassword: 'Temporary password',
+        confirmCreate:
+            'QAuth creates the account, so it asks for your own password to confirm it is you.',
+        confirmCreateCode:
+            'QAuth creates the account, so it asks for your own password and a code from your authenticator app (or a recovery code).',
         makeAdmin: 'Make this user an admin',
         cancel: 'Cancel',
         create: 'Create user',

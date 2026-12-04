@@ -9,7 +9,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/platform/ui/dialog';
-import { errorMessage } from '@/lib/qubdi/api';
+import { ApiError, errorMessage } from '@/lib/qubdi/api';
 import { PasswordField } from '@/components/qubdi/password-field';
 import { usePasswordMinLength } from '@/hooks/use-password-min-length';
 import { useQubdi } from '@/hooks/use-qubdi';
@@ -24,7 +24,7 @@ export interface NewUserDialogProps {
         email: string;
         password: string;
         isAdmin: boolean;
-        /** the acting admin's own proof, sent only when the new account is an admin */
+        /** the acting admin's own proof, sent when the new account is an admin or QAuth asked for it */
         adminPassword?: string;
         adminCode?: string;
     }) => Promise<void>;
@@ -47,8 +47,11 @@ export const NewUserDialog: React.FC<NewUserDialogProps> = ({
     const needsOwnCode = me?.mfaEnabled === true;
     const [ownPassword, setOwnPassword] = useState('');
     const [ownCode, setOwnCode] = useState('');
+    // QAuth makes the account and may ask for the same proof even when it is not an admin: shown once it asks
+    const [qauthAsked, setQauthAsked] = useState(false);
+    const askProof = isAdmin || qauthAsked;
     const proofMissing =
-        isAdmin &&
+        askProof &&
         (ownPassword === '' || (needsOwnCode && ownCode.trim() === ''));
     const minLength = usePasswordMinLength(open);
     const weak =
@@ -64,6 +67,7 @@ export const NewUserDialog: React.FC<NewUserDialogProps> = ({
             setIsAdmin(false);
             setOwnPassword('');
             setOwnCode('');
+            setQauthAsked(false);
             setError(null);
         }
     }
@@ -77,7 +81,7 @@ export const NewUserDialog: React.FC<NewUserDialogProps> = ({
                 email: email.trim(),
                 password,
                 isAdmin,
-                ...(isAdmin
+                ...(askProof
                     ? {
                           adminPassword: ownPassword,
                           ...(needsOwnCode
@@ -88,7 +92,12 @@ export const NewUserDialog: React.FC<NewUserDialogProps> = ({
             });
             onOpenChange(false);
         } catch (err) {
-            setError(errorMessage(err));
+            if (err instanceof ApiError && err.code === 'step_up_required') {
+                // not an error to show: the password field appears
+                setQauthAsked(true);
+            } else {
+                setError(errorMessage(err));
+            }
         } finally {
             setBusy(false);
         }
@@ -138,12 +147,16 @@ export const NewUserDialog: React.FC<NewUserDialogProps> = ({
                         />
                         {t('qubdi.adminUsers.newUser.makeAdmin')}
                     </label>
-                    {isAdmin ? (
+                    {askProof ? (
                         <ProofFields
                             message={t(
-                                needsOwnCode
-                                    ? 'qubdi.adminUsers.users.confirmGrantCode'
-                                    : 'qubdi.adminUsers.users.confirmGrant'
+                                isAdmin
+                                    ? needsOwnCode
+                                        ? 'qubdi.adminUsers.users.confirmGrantCode'
+                                        : 'qubdi.adminUsers.users.confirmGrant'
+                                    : needsOwnCode
+                                      ? 'qubdi.adminUsers.newUser.confirmCreateCode'
+                                      : 'qubdi.adminUsers.newUser.confirmCreate'
                             )}
                             needsCode={needsOwnCode}
                             password={ownPassword}

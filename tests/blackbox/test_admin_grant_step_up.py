@@ -56,15 +56,24 @@ def user_count(w) -> int:
 
 
 class TestCreatingAnAccount:
-    # people are made at QAuth and appear here at their first sign-in, so there is no administrator to create here
-    # with or without proof; promoting (below) is the way
-    def test_is_not_done_here_qauth_makes_people_with_or_without_proof_and_nothing_is_created(self, w):
+    # the person is made at QAuth (needs the admin's own password there), then their account here
+    def test_needs_the_admins_own_password_and_makes_nothing_without_it(self, w):
         before = user_count(w)
-        for extra in ({}, {"isAdmin": False}, {"isAdmin": True}, {"isAdmin": True, "adminPassword": PASSWORD}):
+        for extra in ({}, {"isAdmin": False}, {"isAdmin": True}):
             res = create(w, **extra)
-            assert res.status_code == 409
-            assert res.json() == {"error": "managed_by_qauth"}
+            assert res.status_code == 403
+            assert res.json() == {"error": "step_up_required"}
+        wrong = create(w, adminPassword="wrong")
+        assert wrong.status_code == 403 and wrong.json() == {"error": "wrong_password"}
         assert user_count(w) == before
+
+    def test_makes_the_account_with_proof_an_admin_only_when_asked(self, w):
+        plain = create(w, adminPassword=PASSWORD)
+        assert plain.status_code == 201
+        assert admin_flag(w, plain.json()["id"]) is False
+        admin = create(w, isAdmin=True, adminPassword=PASSWORD)
+        assert admin.status_code == 201
+        assert admin_flag(w, admin.json()["id"]) is True
 
 
 class TestPromotingAnAccount:

@@ -40,6 +40,8 @@ class FakeQauth:
         self.down = False
         self.locked = False
         self.logged_out: list[str] = []
+        self.stepped: set[str] = set()
+        self.invites: set[str] = set()
         self.seen_ips: list[str] = []
         self._n = itertools.count(1)
 
@@ -75,6 +77,7 @@ class FakeQauth:
             ticket = f"ticket-{next(self._n)}"
             self.tickets[ticket] = person
             return {"kind": "mfa", "ticket": ticket}
+        self.stepped.discard(person["email"])  # a new sign-in is a new session
         return {"kind": "ok", "tokens": self._tokens_for(person)}
 
     async def verify_mfa(self, ticket, code):
@@ -128,6 +131,32 @@ class FakeQauth:
             raise self._error(403, "mfa_code_required")
         if person.get("mfaCode") and code != person["mfaCode"]:
             raise self._error(403, "invalid_code")
+        self.stepped.add(person["email"])
+
+    async def invite_person(self, access_token):
+        self._check()
+        person = self.people.get(self.access.get(access_token, ""))
+        if not person:
+            raise self._error(401, "invalid_token")
+        if person["email"] not in self.stepped:
+            raise self._error(403, "step_up_required")
+        if not person.get("poolAdmin", True):
+            raise self._error(403, "forbidden")
+        token = f"invite-{next(self._n)}"
+        self.invites.add(token)
+        return token
+
+    async def register_person(self, invitation, email, password):
+        self._check()
+        if invitation not in self.invites:
+            raise self._error(400, "invalid_invitation")
+        if email in self.people:
+            raise self._error(409, "email_taken")
+        if len(password) < 12:
+            raise self._error(422, "weak_password", None, {"rules": ["min_length"]})
+        self.invites.discard(invitation)
+        person = self.add(email, password, poolAdmin=False)
+        return {"id": person["id"], "email": email}
 
     def end_sign_ins(self, email):
         """the person signs out at QAuth (or QAuth ends their sign-ins): every refresh token dies"""
@@ -341,20 +370,86 @@ class TestAuthProviderQauth:
         assert change("Pw-from-QAuth-1!", "A-new-long-password-1!").status_code == 200
         assert ctx.qauth.people["pw@example.com"]["password"] == "A-new-long-password-1!"
 
-    def test_leaves_accounts_to_qauth_no_creating_people_or_resetting_passwords_here(self, ctx):
+    def test_leaves_passwords_to_qauth_no_resetting_them_here(self, ctx):
         _, admin_cookie = ctx.sign_in("ann@example.com")
-        create = ctx.request(
-            "POST", "/admin/users", headers={"cookie": admin_cookie},
-            json={"email": "new@example.com", "password": "Whatever-123!"},
-        )
-        assert create.status_code == 409
-        assert create.json() == {"error": "managed_by_qauth"}
         bob = ctx.user("bob@example.com")
         reset = ctx.request(
             "PATCH", f"/admin/users/{bob['id']}", headers={"cookie": admin_cookie},
             json={"password": "Another-long-pass-1!"},
         )
         assert reset.status_code == 409
+
+    def test_makes_a_person_at_qauth_with_the_password_given_and_then_their_account_here(self, ctx):
+        _, admin_cookie = ctx.sign_in("ann@example.com")
+        ctx.admin_cookie_cached = admin_cookie
+
+        def create(**extra):
+            return ctx.request(
+                "POST", "/admin/users", headers={"cookie": admin_cookie},
+                json={"email": "New.Person@Example.com", "password": "Whatever-123!", **extra},
+            )
+
+        # QAuth wants the administrator's own password first: nothing is made without it
+        assert create().json() == {"error": "step_up_required"}
+        assert "new.person@example.com" not in ctx.qauth.people
+        assert create(adminPassword="wrong").json() == {"error": "wrong_password"}
+        made = create(adminPassword="Pw-from-QAuth-1!")
+        assert made.status_code == 201
+        body = made.json()
+        assert body["email"] == "new.person@example.com"
+        assert body["isAdmin"] is False and body["isActive"] is True and body["projects"] == 0
+        # the person exists at QAuth with that password, and signs in here with it
+        assert ctx.qauth.people["new.person@example.com"]["password"] == "Whatever-123!"
+        row = ctx.user("new.person@example.com")
+        assert row["qauth_sub"] == ctx.qauth.people["new.person@example.com"]["id"]
+        assert row["password_hash"] is None and row["is_admin"] is False
+        res, cookie = ctx.sign_in("new.person@example.com", "Whatever-123!")
+        assert res.status_code == 200 and cookie
+        # the same address again
+        again = create(adminPassword="Pw-from-QAuth-1!")
+        assert again.status_code == 409 and again.json() == {"error": "account_exists"}
+
+    def test_makes_an_administrator_only_here_and_refuses_a_weak_password(self, ctx):
+        admin_cookie = ctx.admin_cookie_cached
+        proof = {"adminPassword": "Pw-from-QAuth-1!"}
+        weak = ctx.request(
+            "POST", "/admin/users", headers={"cookie": admin_cookie},
+            json={"email": "weak@example.com", "password": "short", **proof},
+        )
+        assert weak.status_code == 400 and weak.json()["error"] == "weak_password"
+        assert ctx.rows("select 1 from users where email = %s", ("weak@example.com",)) == []
+        made = ctx.request(
+            "POST", "/admin/users", headers={"cookie": admin_cookie},
+            json={"email": "second.admin@example.com", "password": "Whatever-123!", "isAdmin": True, **proof},
+        )
+        assert made.status_code == 201 and made.json()["isAdmin"] is True
+        assert ctx.user("second.admin@example.com")["is_admin"] is True
+
+    def test_refuses_when_the_admin_is_not_an_administrator_of_the_pool_at_qauth(self, ctx):
+        # ann is an administrator of QBase; at QAuth she is only an administrator if QAuth says so
+        ctx.qauth.people["ann@example.com"]["poolAdmin"] = False
+        try:
+            admin_cookie = ctx.admin_cookie_cached
+            res = ctx.request(
+                "POST", "/admin/users", headers={"cookie": admin_cookie},
+                json={"email": "nope@example.com", "password": "Whatever-123!", "adminPassword": "Pw-from-QAuth-1!"},
+            )
+            assert res.status_code == 403 and res.json() == {"error": "qauth_forbidden"}
+            assert ctx.rows("select 1 from users where email = %s", ("nope@example.com",)) == []
+        finally:
+            ctx.qauth.people["ann@example.com"]["poolAdmin"] = True
+
+    def test_says_so_when_qauth_cannot_be_reached_and_makes_no_account(self, ctx):
+        admin_cookie = ctx.admin_cookie_cached
+        ctx.qauth.stepped.add("ann@example.com")
+        ctx.qauth.down = True
+        res = ctx.request(
+            "POST", "/admin/users", headers={"cookie": admin_cookie},
+            json={"email": "down@example.com", "password": "Whatever-123!"},
+        )
+        assert res.status_code == 503
+        ctx.qauth.down = False
+        assert ctx.rows("select 1 from users where email = %s", ("down@example.com",)) == []
 
     def test_asks_qauth_to_confirm_the_admin_before_making_another_admin(self, ctx):
         _, admin_cookie = ctx.sign_in("ann@example.com")

@@ -12,10 +12,12 @@
 //   POST /logout          Bearer                           -> 204
 //   POST /change-password Bearer {current_password, new_password, mfa_code}
 //   POST /step-up         Bearer {password, mfa_code}
+//   POST /admin/projects/{id}/invitations  Bearer (stepped up, and poolAdmin) {send_email, max_uses, ttl_days} -> 201 {token}
+//   POST /register        {token, email, password}         -> 201 {id, email}
 //
 // Test controls (not part of QAuth), all under /__test:
 //   POST /reset                                     forget everything
-//   POST /people   {email, password?, verified?, mfaCode?}   add or replace a person
+//   POST /people   {email, password?, verified?, mfaCode?, poolAdmin?}   add or replace a person (poolAdmin, default true: may invite)
 //   POST /state    {down?, locked?}                 down: drop every connection; locked: answer 429
 //   POST /end-sign-ins {email}                      every refresh token of that person dies
 //   POST /set-email {email, to}                     the person's address changes at QAuth
@@ -34,6 +36,8 @@ export function createFakeQauth() {
         refreshTokens: new Map(), // refresh token -> email
         access: new Map(), // access token -> email
         tickets: new Map(), // mfa ticket -> email
+        stepped: new Set(), // emails that stepped up
+        invites: new Set(), // invitation tokens not yet used
         down: false,
         locked: false,
         loggedOut: [],
@@ -107,6 +111,7 @@ export function createFakeQauth() {
                 password: body.password ?? DEFAULT_PASSWORD,
                 verified: body.verified ?? true,
                 mfaCode: body.mfaCode,
+                poolAdmin: body.poolAdmin ?? true,
             });
             return send(res, 200, { id: s.people.get(email).id });
         } else if (path === '/__test/state') {
@@ -170,6 +175,7 @@ export function createFakeQauth() {
                     mfa_ticket: ticket,
                 });
             }
+            s.stepped.delete(p.email); // a new sign-in is a new session
             return send(res, 200, tokensFor(p));
         }
         if (req.method === 'POST' && path === '/auth/mfa/verify') {
@@ -178,6 +184,7 @@ export function createFakeQauth() {
             if (!p) return fail(res, 401, 'invalid_ticket');
             if (body.code !== p.mfaCode) return fail(res, 401, 'invalid_code');
             s.tickets.delete(body.ticket);
+            s.stepped.delete(p.email);
             return send(res, 200, tokensFor(p));
         }
         if (req.method === 'POST' && path === '/auth/refresh') {
@@ -236,7 +243,41 @@ export function createFakeQauth() {
                 return fail(res, 403, 'mfa_code_required');
             if (p.mfaCode && body.mfa_code !== p.mfaCode)
                 return fail(res, 403, 'invalid_code');
+            s.stepped.add(p.email);
             return send(res, 204);
+        }
+        if (
+            req.method === 'POST' &&
+            /^\/auth\/admin\/projects\/[^/]+\/invitations$/.test(path)
+        ) {
+            const p = person(req);
+            if (!p) return fail(res, 401, 'invalid_token');
+            if (!s.stepped.has(p.email))
+                return fail(res, 403, 'step_up_required');
+            if (!p.poolAdmin) return fail(res, 403, 'forbidden');
+            const token = `invite-${++s.n}`;
+            s.invites.add(token);
+            return send(res, 201, { id: String(s.n), token, email: null });
+        }
+        if (req.method === 'POST' && path === '/auth/register') {
+            if (!s.invites.has(body.token))
+                return fail(res, 400, 'invalid_invitation');
+            const email = String(body.email ?? '').toLowerCase();
+            if (s.people.has(email)) return fail(res, 409, 'email_taken');
+            if (String(body.password ?? '').length < MIN_PASSWORD)
+                return fail(res, 422, 'weak_password', {
+                    rules: ['min_length'],
+                });
+            s.invites.delete(body.token);
+            const p = {
+                id: `sub-${++s.n}`,
+                email,
+                password: body.password,
+                verified: true,
+                poolAdmin: false,
+            };
+            s.people.set(email, p);
+            return send(res, 201, { id: p.id, email });
         }
         return fail(res, 404, 'not_found');
     }

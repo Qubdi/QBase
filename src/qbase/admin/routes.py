@@ -20,7 +20,9 @@ from qbase.audit.activity import ActivityQuery, list_activity
 from qbase.audit.audit import audit, audit_many
 from qbase.audit.export import export_activity_csv, export_filters
 from qbase.auth.hook import require_user
-from qbase.auth.sessions import destroy_other_sessions
+from qbase.auth.qauth import QauthError
+from qbase.auth.qauth_session import qauth_access_for, reply_for_qauth_error
+from qbase.auth.sessions import destroy_other_sessions, is_secure_request, session_token_of
 from qbase.auth.step_up import StepUpFields
 from qbase.db.client import Db, Tx
 from qbase.events import emit_link_changed
@@ -108,6 +110,21 @@ class RoleBody(BaseModel):
         if value not in ("editor", "viewer"):
             raise ValueError("Invalid option: expected one of editor|viewer")
         return value
+
+
+class CreateUserBody(StepUpFields):
+    model_config = ConfigDict(strict=True)
+    email: str
+    password: str = Field(max_length=200)
+    isAdmin: bool = False
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, value: str) -> str:
+        text = value.strip(WHITESPACE).lower()
+        if not 3 <= len(text) <= 254 or "@" not in text:
+            raise ValueError("Invalid email address")
+        return text
 
 
 class UpdateUserBody(StepUpFields):
@@ -302,9 +319,60 @@ def admin_router() -> APIRouter:
         return reply(200, page_of([{**u, "lastActiveAt": last_active.get(u["id"])} for u in items], total, paging))
 
     @router.post("/users")
-    async def create_user() -> ApiJSONResponse:
-        # people are made at QAuth: they appear here when they first sign in
-        return reply(409, {"error": "managed_by_qauth"})
+    async def create_user(request: Request) -> ApiJSONResponse:
+        """Makes the person at QAuth, as the signed-in administrator (an invitation to QBase's pool, used at once with the
+        email and password given), then their QBase account. The password is QAuth's: QBase keeps none. QAuth wants the
+        administrator's own password for it (their QAuth sign-in must have stepped up recently)."""
+        app = request.app
+        db = app.db
+        me = request.state.user
+        body = check(CreateUserBody, await read_json(request))
+        email = body.email
+        if body.isAdmin or body.adminPassword:
+            answered = await app.step_up(request, me["id"], body)
+            if answered is not None:
+                return answered  # type: ignore[no-any-return]
+        try:
+            access = getattr(request.state, "qauth_access", None)
+            if access is None:
+                token = session_token_of(request.cookies, is_secure_request(request.state.protocol, app.config.cookie_secure))
+                fresh = await qauth_access_for(db, app.config, app.qauth, token) if token else None
+                if not fresh:
+                    raise fail(401, {"error": "unauthorized"})
+                access = fresh["accessToken"]
+            invitation = await app.qauth.invite_person(access)
+            person = await app.qauth.register_person(invitation, email, body.password)
+        except QauthError as err:
+            if err.code == "step_up_required":
+                raise fail(403, {"error": "step_up_required"}) from err
+            if err.status == 403:
+                # not an administrator of QBase's pool at QAuth (a role given here in QBase does not count there)
+                raise fail(403, {"error": "qauth_forbidden"}) from err
+            if err.status == 422:
+                extra = {"rules": err.extra["rules"]} if err.extra and "rules" in err.extra else {}
+                raise fail(400, {"error": "weak_password" if "password" in err.code else err.code, **extra}) from err
+            if err.status in (400, 409):
+                raise fail(409, {"error": "account_exists"}) from err
+            return reply_for_qauth_error(err)  # type: ignore[return-value]
+        try:
+            created = await db.fetchrow(
+                """insert into users (email, password_hash, qauth_sub, is_admin) values (:e, NULL, :sub, :admin)
+                   returning id::text as id, email, is_admin as "isAdmin", is_active as "isActive",
+                             created_at as "createdAt", last_login_at as "lastLoginAt" """,
+                {"e": person["email"], "sub": person["id"], "admin": body.isAdmin},
+            )
+        except Exception as err:
+            if is_unique_violation(err):
+                raise fail(409, {"error": "account_exists"}) from err
+            raise
+        assert created is not None
+        await audit(
+            db,
+            user_id=me["id"],
+            action="user.create",
+            meta={"targetUserId": created["id"], "isAdmin": body.isAdmin},
+        )
+        return reply(201, {**created, "mfaEnabled": False, "projects": 0, "lastActiveAt": None})
 
     @router.patch("/users/{id}")
     async def update_user(id: str, request: Request) -> ApiJSONResponse:

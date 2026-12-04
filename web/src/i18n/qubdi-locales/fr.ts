@@ -18,6 +18,8 @@ export const fr = {
                 'Ce code est incorrect. Vérifiez l’application et réessayez.',
             managed_by_qauth:
                 'Les comptes et les mots de passe sont gérés dans QAuth. Adressez-vous à votre administrateur QAuth.',
+            qauth_forbidden:
+                "Vous n'êtes pas administrateur de cette application dans QAuth : vous ne pouvez pas y créer de personnes. Contactez votre administrateur QAuth.",
             auth_unavailable:
                 'La connexion est indisponible pour le moment : QAuth est injoignable. Réessayez dans un instant.',
             account_exists:
@@ -673,6 +675,10 @@ export const fr = {
             formLabel: 'Créer un utilisateur',
             email: 'E-mail',
             temporaryPassword: 'Mot de passe temporaire',
+            confirmCreate:
+                "QAuth crée le compte et demande donc votre propre mot de passe pour confirmer que c'est bien vous.",
+            confirmCreateCode:
+                "QAuth crée le compte et demande donc votre propre mot de passe et un code de votre application d'authentification (ou un code de récupération).",
             makeAdmin: 'Faire de cet utilisateur un administrateur',
             cancel: 'Annuler',
             create: 'Créer l’utilisateur',

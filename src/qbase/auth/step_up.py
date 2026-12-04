@@ -63,6 +63,8 @@ def create_step_up(*, db: Db, config: Config, guards: AuthGuards, qauth: QauthCl
                 return JSONResponse({"error": "wrong_password"}, status_code=403)
             return JSONResponse({"error": "auth_unavailable"}, status_code=503)
         await guards.failures.reset(key)
+        # the QAuth sign-in that just stepped up: a call made next with it is allowed what needs a recent step-up
+        request.state.qauth_access = fresh["accessToken"]
         return None
 
     return step_up

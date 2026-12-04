@@ -18,6 +18,8 @@ export const it = {
                 "Il codice non è corretto. Controlla l'app e riprova.",
             managed_by_qauth:
                 'Gli account e le password sono gestiti in QAuth. Rivolgiti al tuo amministratore QAuth.',
+            qauth_forbidden:
+                'In QAuth non sei amministratore di questa app, quindi non puoi creare persone qui. Rivolgiti al tuo amministratore QAuth.',
             auth_unavailable:
                 "L'accesso non è disponibile al momento: QAuth non è raggiungibile. Riprova tra poco.",
             account_exists:
@@ -660,6 +662,10 @@ export const it = {
             formLabel: 'Crea utente',
             email: 'Email',
             temporaryPassword: 'Password temporanea',
+            confirmCreate:
+                "QAuth crea l'account e chiede quindi la tua password per confermare che sei tu.",
+            confirmCreateCode:
+                "QAuth crea l'account e chiede quindi la tua password e un codice della tua app di autenticazione (o un codice di recupero).",
             makeAdmin: 'Rendi questo utente un admin',
             cancel: 'Annulla',
             create: 'Crea utente',

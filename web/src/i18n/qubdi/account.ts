@@ -18,6 +18,8 @@ export const account = {
         invalid_code: 'That code is not right. Check the app and try again.',
         managed_by_qauth:
             'Accounts and passwords are kept in QAuth. Ask your QAuth administrator.',
+        qauth_forbidden:
+            'You are not an administrator of this app in QAuth, so you cannot create people here. Ask your QAuth administrator.',
         auth_unavailable:
             'Sign-in is not available right now: QAuth cannot be reached. Try again in a moment.',
         account_exists:

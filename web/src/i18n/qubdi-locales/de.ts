@@ -18,6 +18,8 @@ export const de = {
                 'Dieser Code ist nicht korrekt. Prüfen Sie die App und versuchen Sie es erneut.',
             managed_by_qauth:
                 'Konten und Passwörter werden in QAuth verwaltet. Wenden Sie sich an Ihren QAuth-Administrator.',
+            qauth_forbidden:
+                'Sie sind in QAuth kein Administrator dieser App und können hier keine Personen anlegen. Wenden Sie sich an Ihren QAuth-Administrator.',
             auth_unavailable:
                 'Die Anmeldung ist gerade nicht möglich: QAuth ist nicht erreichbar. Versuchen Sie es gleich noch einmal.',
             account_exists:
@@ -673,6 +675,10 @@ export const de = {
             formLabel: 'Benutzer erstellen',
             email: 'E-Mail',
             temporaryPassword: 'Temporäres Passwort',
+            confirmCreate:
+                'QAuth legt das Konto an und fragt deshalb nach Ihrem eigenen Passwort, um zu bestätigen, dass Sie es sind.',
+            confirmCreateCode:
+                'QAuth legt das Konto an und fragt deshalb nach Ihrem eigenen Passwort und einem Code aus Ihrer Authenticator-App (oder einem Wiederherstellungscode).',
             makeAdmin: 'Diesen Benutzer zum Admin machen',
             cancel: 'Abbrechen',
             create: 'Benutzer erstellen',

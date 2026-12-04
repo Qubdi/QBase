@@ -6,6 +6,7 @@ const acting = vi.hoisted(() => ({ mfaEnabled: false }));
 vi.mock('@/hooks/use-qubdi', () => ({
     useQubdi: () => ({ user: { id: 'me', mfaEnabled: acting.mfaEnabled } }),
 }));
+import { ApiError } from '@/lib/qubdi/api';
 import { NewUserDialog } from '../new-user-dialog';
 
 const fill = (email: string, password: string) => {
@@ -154,5 +155,38 @@ describe('NewUserDialog password rules', () => {
                 }) as HTMLButtonElement
             ).disabled
         ).toBe(true);
+    });
+
+    it('asks for your own password when QAuth asks for it, even for an ordinary user, and sends it on the retry', async () => {
+        acting.mfaEnabled = false;
+        const onCreate = vi
+            .fn()
+            .mockRejectedValueOnce(new ApiError(403, 'step_up_required'))
+            .mockResolvedValue(undefined);
+        render(
+            <NewUserDialog open onOpenChange={vi.fn()} onCreate={onCreate} />
+        );
+        fill('ann@corp.io', 'Long-enough-pw-1!');
+        expect(screen.queryByLabelText('Your password')).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'Create user' }));
+        // no error message: the password field appears and Create waits for it
+        await screen.findByLabelText('Your password');
+        expect(screen.queryByRole('alert')).toBeNull();
+        const create = screen.getByRole('button', {
+            name: 'Create user',
+        }) as HTMLButtonElement;
+        expect(create.disabled).toBe(true);
+        fireEvent.change(screen.getByLabelText('Your password'), {
+            target: { value: 'my-own-password' },
+        });
+        fireEvent.click(create);
+        await waitFor(() =>
+            expect(onCreate).toHaveBeenLastCalledWith({
+                email: 'ann@corp.io',
+                password: 'Long-enough-pw-1!',
+                isAdmin: false,
+                adminPassword: 'my-own-password',
+            })
+        );
     });
 });

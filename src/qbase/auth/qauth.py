@@ -188,6 +188,31 @@ class QauthClient:
         if r.status not in (200, 204):
             _fail(r)
 
+    async def invite_person(self, access_token: str) -> str:
+        """A single-use invitation to QBase's pool, made as the signed-in administrator (who must have stepped up and
+        be an administrator of the app there). Returns its token; QAuth does not send an email."""
+        r = await self._call(
+            "POST",
+            f"/admin/projects/{self.client_id}/invitations",
+            bearer=access_token,
+            body={"send_email": False, "max_uses": 1, "ttl_days": 1},
+        )
+        if r.status not in (200, 201):
+            _fail(r)
+        token = r.body.get("token")
+        if not isinstance(token, str) or not token:
+            raise QauthError(502, "bad_answer")
+        return token
+
+    async def register_person(self, invitation: str, email: str, password: str) -> dict[str, Any]:
+        """Makes the account the invitation is for, with the password the administrator chose."""
+        r = await self._call("POST", "/register", body={"token": invitation, "email": email, "password": password})
+        if r.status not in (200, 201):
+            _fail(r)
+        if not isinstance(r.body.get("id"), str):
+            raise QauthError(502, "bad_answer")
+        return {"id": r.body["id"], "email": str(r.body.get("email") or email).lower()}
+
 
 def create_qauth_client(*, qauth_url: str, qauth_client_id: str) -> QauthClient:
     return QauthClient(qauth_url, qauth_client_id)

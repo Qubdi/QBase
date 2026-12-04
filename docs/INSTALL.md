@@ -46,7 +46,7 @@ A secret in these steps means a long random string. Make one with `openssl rand 
 
    It makes `.env` as above if there is none, builds the image from your checkout, starts QBase with its bundled PostgreSQL, waits until both are healthy, and prints the address. The first build takes a few minutes. By hand: `docker compose -f docker-compose.yaml -f docker-compose-build.yaml up -d --build --wait`. If `docker compose up -d` stops with "not found" (a pinned `QBASE_VERSION` that is not published), this is the way to get a working image.
 
-4. **Open the editor** at <http://localhost:8080> and sign in through QAuth with `QBASE_ADMIN_EMAIL` and `QBASE_ADMIN_PASSWORD`. That person is the administrator (QAuth's own administrator signs in at <http://localhost:8081> and is not one of QBase). QBase has no sign-up of its own: people are made at QAuth, and the administrator gives them access to projects under *Admin > Users*.
+4. **Open the editor** at <http://localhost:8080> and sign in through QAuth with `QBASE_ADMIN_EMAIL` and `QBASE_ADMIN_PASSWORD`. That person is the administrator (QAuth's own administrator signs in at <http://localhost:8081> and is not one of QBase). QBase has no sign-up of its own. The administrator makes people under *Admin > Users > New user* (email and a temporary password; QBase makes the person at QAuth for them and asks for the administrator's own password to confirm it), then gives them access to projects. People can also be invited at QAuth's own pages.
 
 5. **Check that it is up** (optional). `db` should be `healthy` and `app` `running` (its health says `starting` for the first half minute).
 
