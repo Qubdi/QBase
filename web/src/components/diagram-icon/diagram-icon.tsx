@@ -37,20 +37,13 @@ export const DiagramIcon: React.FC<DiagramIconProps> = ({
     return (
         <Tooltip>
             <TooltipTrigger asChild>
-                <span
-                    role="button"
-                    tabIndex={0}
-                    className="inline-flex cursor-pointer"
+                <button
+                    type="button"
+                    className="inline-flex cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={onClick}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            onClick();
-                        }
-                    }}
                 >
                     {image}
-                </span>
+                </button>
             </TooltipTrigger>
             <TooltipContent>{label}</TooltipContent>
         </Tooltip>
