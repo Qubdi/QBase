@@ -1,0 +1,12 @@
+/* The first paint, before the app and its language have loaded: a small spinner
+   on the page background, so the page is never blank. It lives in a file so the
+   Content-Security-Policy needs no inline styles. The app replaces it. */
+html { background: #fff; }
+html.dark { background: #0a0a0a; }
+.qb-boot {
+  width: 28px; height: 28px; margin: 40vh auto 0;
+  border: 3px solid rgba(128, 128, 128, 0.3); border-top-color: rgba(128, 128, 128, 0.9);
+  border-radius: 50%; animation: qb-boot-spin 0.8s linear infinite;
+}
+@keyframes qb-boot-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .qb-boot { animation: none; } }

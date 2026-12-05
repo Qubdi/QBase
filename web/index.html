@@ -5,9 +5,21 @@
         <title>QBase - Database schema diagrams</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="noindex, max-image-preview:large" />
+        <meta
+            name="description"
+            content="Database schema diagrams: import a live database, publish versions, share read-only links, re-sync and detect drift."
+        />
+        <meta name="theme-color" content="#ffffff" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="QBase - Database schema diagrams" />
+        <meta
+            property="og:description"
+            content="Database schema diagrams: import a live database, publish versions, share read-only links, re-sync and detect drift."
+        />
         <!-- the server writes this page's style nonce here (see web.ts) -->
         <meta name="csp-nonce" content="__CSP_NONCE__" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+        <link href="/boot.css" rel="stylesheet" />
         <!-- shows a notice instead of a blank page in browsers that are too old -->
         <script src="/browser-check.js"></script>
         <!-- runs before first paint so the saved theme does not flash -->
@@ -17,7 +29,9 @@
     </head>
     <body>
         <main id="root">
-            <!-- replaced when the app starts; shown only without JavaScript -->
+            <!-- replaced when the app starts: a spinner while the app and its language load -->
+            <div class="qb-boot" aria-hidden="true"></div>
+            <!-- shown only without JavaScript -->
             <noscript>
                 <p>QBase needs JavaScript. Turn it on and reload the page.</p>
             </noscript>
