@@ -30,6 +30,7 @@ export const de = {
                 notFound: {
                     title: 'Hier fehlt etwas.',
                     body: 'Die gesuchte Seite wurde nicht gefunden. Sie wurde möglicherweise verschoben oder der Link ist falsch.',
+                    home: 'Zur Startseite',
                 },
                 problem: {
                     title: 'Etwas ist schiefgelaufen.',

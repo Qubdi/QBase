@@ -29,6 +29,7 @@ export const it = {
                 notFound: {
                     title: 'Manca qualcosa.',
                     body: 'Non è stato possibile trovare la pagina cercata. Potrebbe essere stata spostata oppure il link potrebbe essere errato.',
+                    home: 'Vai alla pagina iniziale',
                 },
                 problem: {
                     title: 'Qualcosa è andato storto.',

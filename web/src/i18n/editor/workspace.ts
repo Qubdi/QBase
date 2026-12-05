@@ -28,6 +28,7 @@ export const workspaceStrings = {
         notFound: {
             title: "Something's missing.",
             body: "Sorry, we can't find that page. You'll find lots to explore on the home page.",
+            home: 'Go to the home page',
         },
         problem: {
             title: 'Something went wrong.',

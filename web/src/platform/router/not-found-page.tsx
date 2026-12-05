@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageFooter } from '@/components/qubdi/powered-by';
+import { Button } from '@/platform/ui/button';
 
 /** The page for an address that leads nowhere: one centred column at the top, footer at the bottom. */
 export const NotFoundPage: React.FC = () => {
@@ -17,6 +18,9 @@ export const NotFoundPage: React.FC = () => {
                 <p className="mt-4 text-lg leading-7 font-light text-muted-foreground">
                     {t('editor.common.notFound.body')}
                 </p>
+                <Button asChild className="mt-6">
+                    <a href="/">{t('editor.common.notFound.home')}</a>
+                </Button>
             </div>
             <PageFooter />
         </div>
