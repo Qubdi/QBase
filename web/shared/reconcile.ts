@@ -326,7 +326,6 @@ function diffMatchedTable(
     d: TableDesc,
     i: TableDesc,
     opts: ReconcileOptions,
-    threshold: number,
     renames: PossibleRename[],
     /** collects, per table, which diagram column name maps to which database name */
     colMaps?: Map<string, Map<string, string>>
@@ -461,7 +460,6 @@ function diffMatchedTable(
             });
         }
     }
-    void threshold;
     return changes;
 }
 
@@ -494,7 +492,7 @@ export function reconcile(
         matched.push({ diagramKey: d.key, dbKey: i.key, diagramId: d.id });
         dToDb.set(d.key, i.key);
         changes.push(
-            ...diffMatchedTable(d, i, opts, threshold, renames, colMaps)
+            ...diffMatchedTable(d, i, opts, renames, colMaps)
         );
     }
 
@@ -514,7 +512,7 @@ export function reconcile(
             from: d.key,
             to: i.key,
             score,
-            followUps: diffMatchedTable(d, i, opts, threshold, []),
+            followUps: diffMatchedTable(d, i, opts, []),
         });
     }
 
