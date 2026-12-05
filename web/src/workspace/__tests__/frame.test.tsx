@@ -191,7 +191,7 @@ describe('diagram name (SHL-035)', () => {
 });
 
 describe('import into the open diagram (IMP-075, IMP-076, spec 16.2)', () => {
-    it('adds the pasted tables, says how many, and clears the history', async () => {
+    it('adds the pasted tables, says how many, and is one undo step', async () => {
         const { store } = renderInEditor(
             <ImportDatabaseDialog
                 dialog={{ open: true, methods: ['sql'], initial: 'sql' }}
@@ -223,7 +223,7 @@ describe('import into the open diagram (IMP-075, IMP-076, spec 16.2)', () => {
         );
         fireEvent.click(apply);
         expect(store.getState().design.entities.order).toHaveLength(3);
-        expect(store.getState().history.undo).toHaveLength(0);
+        expect(store.getState().history.undo).toHaveLength(1);
         expect(store.getState().session.dirty).toBe(true);
     });
 });

@@ -123,7 +123,7 @@ const Body: React.FC<{ desktop: boolean }> = ({ desktop }) => {
         <div
             className={
                 desktop
-                    ? 'flex h-screen w-screen flex-col'
+                    ? 'flex h-screen supports-[height:100dvh]:h-dvh w-screen flex-col'
                     : 'flex h-dvh w-dvw flex-col'
             }
         >

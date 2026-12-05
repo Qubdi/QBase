@@ -20,6 +20,9 @@ import '@xyflow/react/dist/style.css';
 import { Helmet } from 'react-helmet-async';
 import { PoweredByMark } from '@/components/qubdi/powered-by';
 import { Input } from '@/platform/ui/input';
+import { LocalConfigProvider } from '@/context/local-config-context/local-config-provider';
+import { useTheme } from '@/platform/theme/theme-context';
+import { ThemeProvider } from '@/platform/theme/theme-provider';
 import { Button } from '@/platform/ui/button';
 import { AuthDialog } from '@/components/qubdi/auth-dialog';
 import { useQubdi } from '@/hooks/use-qubdi';
@@ -70,6 +73,7 @@ function versionOfPing(data: unknown): number | null {
  * and uses none of the editor's providers.
  */
 const ViewerBody: React.FC = () => {
+    const { resolvedTheme } = useTheme();
     const { t: tr } = useTranslation();
     const { token = '' } = useParams<{ token: string }>();
     const { user } = useQubdi();
@@ -307,7 +311,7 @@ const ViewerBody: React.FC = () => {
     const { share } = state;
     return (
         <div
-            className="flex h-screen w-screen flex-col"
+            className="flex h-screen supports-[height:100dvh]:h-dvh w-screen flex-col"
             data-testid="viewer-readonly"
         >
             <Helmet>
@@ -354,6 +358,7 @@ const ViewerBody: React.FC = () => {
             <div className="relative flex min-h-0 flex-1">
                 <div className="min-w-0 flex-1">
                     <ReactFlow
+                        colorMode={resolvedTheme}
                         nodes={nodes}
                         edges={edges}
                         nodeTypes={nodeTypes}
@@ -385,7 +390,7 @@ const ViewerBody: React.FC = () => {
 };
 
 const Centered: React.FC<React.PropsWithChildren> = ({ children }) => (
-    <div className="flex h-screen w-screen flex-col items-center justify-center gap-3 p-6 text-center">
+    <div className="flex h-screen supports-[height:100dvh]:h-dvh w-screen flex-col items-center justify-center gap-3 p-6 text-center">
         {children}
     </div>
 );
@@ -398,7 +403,12 @@ export const ShareViewerPage: React.FC = () => {
             <Helmet>
                 <title>{t('qubdi.workspace.viewerPage.pageTitle')}</title>
             </Helmet>
-            <ViewerBody />
+            {/* the theme the visitor chose elsewhere, and the OS one by default (FE-014) */}
+            <LocalConfigProvider>
+                <ThemeProvider>
+                    <ViewerBody />
+                </ThemeProvider>
+            </LocalConfigProvider>
         </>
     );
 };
