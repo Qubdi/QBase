@@ -68,7 +68,7 @@ export const PasswordField: React.FC<PasswordFieldProps> = ({
                             className={cn(
                                 'flex items-center gap-1.5',
                                 met
-                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                    ? 'text-emerald-700 dark:text-emerald-400'
                                     : 'text-muted-foreground'
                             )}
                         >

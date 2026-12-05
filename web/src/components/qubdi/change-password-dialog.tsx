@@ -147,12 +147,12 @@ export const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
                         />
                     ) : null}
                     {error ? (
-                        <p role="alert" className="text-sm text-red-500">
+                        <p role="alert" className="text-sm text-destructive">
                             {error}
                         </p>
                     ) : null}
                     {done ? (
-                        <p className="text-sm text-green-600">
+                        <p className="text-sm text-green-700 dark:text-green-400">
                             {t('qubdi.account.changePassword.done')}
                         </p>
                     ) : null}

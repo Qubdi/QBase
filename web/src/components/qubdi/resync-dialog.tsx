@@ -215,7 +215,10 @@ export const ResyncDialog: React.FC<ResyncDialogProps> = ({
                             />
                         ) : null}
                         {error ? (
-                            <p role="alert" className="text-sm text-red-500">
+                            <p
+                                role="alert"
+                                className="text-sm text-destructive"
+                            >
                                 {error}
                             </p>
                         ) : null}
@@ -297,7 +300,10 @@ export const ResyncDialog: React.FC<ResyncDialogProps> = ({
                             ))}
                         </div>
                         {error ? (
-                            <p role="alert" className="text-sm text-red-500">
+                            <p
+                                role="alert"
+                                className="text-sm text-destructive"
+                            >
                                 {error}
                             </p>
                         ) : null}

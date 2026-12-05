@@ -108,7 +108,7 @@ export const MembersDialog: React.FC<MembersDialogProps> = ({
                     </div>
                 )}
                 {error ? (
-                    <p role="alert" className="text-sm text-red-500">
+                    <p role="alert" className="text-sm text-destructive">
                         {error}
                     </p>
                 ) : null}

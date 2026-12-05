@@ -160,7 +160,10 @@ export const AuthDialog: React.FC<AuthDialogProps> = ({
                             autoFocus
                         />
                         {error ? (
-                            <p role="alert" className="text-sm text-red-500">
+                            <p
+                                role="alert"
+                                className="text-sm text-destructive"
+                            >
                                 {error}
                             </p>
                         ) : null}
@@ -276,12 +279,12 @@ export const AuthDialog: React.FC<AuthDialogProps> = ({
                         </>
                     ) : null}
                     {mode === 'register' && tokenMissing ? (
-                        <p role="alert" className="text-sm text-red-500">
+                        <p role="alert" className="text-sm text-destructive">
                             {t('qubdi.account.errors.setup_token_required')}
                         </p>
                     ) : null}
                     {error ? (
-                        <p role="alert" className="text-sm text-red-500">
+                        <p role="alert" className="text-sm text-destructive">
                             {error}
                         </p>
                     ) : null}

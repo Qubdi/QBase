@@ -354,7 +354,7 @@ export const DriftDialog: React.FC<DriftDialogProps> = ({
                 </form>
 
                 {error ? (
-                    <p role="alert" className="text-sm text-red-500">
+                    <p role="alert" className="text-sm text-destructive">
                         {error}
                     </p>
                 ) : null}
@@ -389,7 +389,10 @@ export const DriftDialog: React.FC<DriftDialogProps> = ({
                                 : ''}
                         </p>
                         {report.status === 'error' ? (
-                            <p role="alert" className="text-sm text-red-500">
+                            <p
+                                role="alert"
+                                className="text-sm text-destructive"
+                            >
                                 {report.error}
                             </p>
                         ) : null}

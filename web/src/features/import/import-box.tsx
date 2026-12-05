@@ -623,7 +623,7 @@ export const ImportBox: React.FC<ImportBoxProps> = ({
                 {method === 'metadata' && text.length === SSMS_LIMIT ? (
                     <p
                         role="note"
-                        className="text-sm text-amber-600 dark:text-amber-400"
+                        className="text-sm text-amber-700 dark:text-amber-400"
                     >
                         {t('editor.importing.box.truncated')}
                     </p>
@@ -635,7 +635,7 @@ export const ImportBox: React.FC<ImportBoxProps> = ({
                     </p>
                 ) : null}
                 {repaired && !analysis.blocked ? (
-                    <p className="text-sm text-green-600">
+                    <p className="text-sm text-green-700 dark:text-green-400">
                         {t('editor.importing.box.repaired')}
                     </p>
                 ) : null}

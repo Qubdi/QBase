@@ -225,7 +225,7 @@ export const ProjectSettings: React.FC<ProjectSettingsProps> = ({
                         />
                     </div>
                     {proofError ? (
-                        <p role="alert" className="text-sm text-red-500">
+                        <p role="alert" className="text-sm text-destructive">
                             {proofError}
                         </p>
                     ) : null}

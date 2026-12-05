@@ -152,7 +152,10 @@ export const ImportDatabaseDialog: React.FC<ImportDatabaseDialogProps> = ({
                             </p>
                         ) : null}
                         {merge.duplicates.length > 0 ? (
-                            <p role="note" className="mt-1 text-amber-600">
+                            <p
+                                role="note"
+                                className="mt-1 text-amber-700 dark:text-amber-400"
+                            >
                                 {t('editor.importing.into.duplicates', {
                                     names: merge.duplicates.join(', '),
                                 })}

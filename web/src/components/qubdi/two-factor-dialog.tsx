@@ -532,7 +532,7 @@ export const TwoFactorDialog: React.FC<TwoFactorDialogProps> = ({
                 ) : null}
 
                 {error ? (
-                    <p role="alert" className="text-sm text-red-500">
+                    <p role="alert" className="text-sm text-destructive">
                         {error}
                     </p>
                 ) : null}
