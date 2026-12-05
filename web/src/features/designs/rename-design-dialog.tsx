@@ -10,6 +10,7 @@ import {
     DialogTitle,
 } from '@/platform/ui/dialog';
 import { Input } from '@/platform/ui/input';
+import { toast } from '@/platform/toast/use-toast';
 
 export interface RenameDesignDialogProps {
     /** the design being renamed; undefined keeps the dialog closed */
@@ -36,7 +37,18 @@ export const RenameDesignDialog: React.FC<RenameDesignDialogProps> = ({
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!target) return;
-        if (name.trim() !== '') await onRename(target.id, name.trim());
+        if (name.trim() !== '') {
+            try {
+                await onRename(target.id, name.trim());
+            } catch (err) {
+                // keep the dialog open so the name can be tried again
+                toast({
+                    title: err instanceof Error ? err.message : String(err),
+                    variant: 'destructive',
+                });
+                return;
+            }
+        }
         onClose();
     };
 
