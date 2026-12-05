@@ -144,7 +144,11 @@ export const NewDiagramDialog: React.FC<NewDiagramDialogProps> = ({
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog
+            open={open}
+            // closing while the diagram is being made would still navigate away on success
+            onOpenChange={(next) => !(busy && !next) && onOpenChange(next)}
+        >
             <DialogContent className="max-w-[900px]" showClose>
                 <DialogHeader>
                     <DialogTitle>
