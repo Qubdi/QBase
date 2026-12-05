@@ -512,6 +512,7 @@ export const it = {
                     schemaAll: 'Tutti gli schemi',
                     schemaNone: 'Senza schema',
                     selectPage: 'Seleziona tutto in questa pagina',
+                    limitReached: "Il limite di {{limit}} è stato raggiunto. Deseleziona una tabella per sceglierne un’altra.",
                     viewTag: 'vista',
                     previous: 'Precedente',
                     next: 'Successiva',

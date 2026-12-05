@@ -520,6 +520,7 @@ export const fr = {
                     schemaAll: 'Tous les schémas',
                     schemaNone: 'Sans schéma',
                     selectPage: 'Tout sélectionner sur cette page',
+                    limitReached: "La limite de {{limit}} est atteinte. Décochez une table pour en choisir une autre.",
                     viewTag: 'vue',
                     previous: 'Précédent',
                     next: 'Suivant',

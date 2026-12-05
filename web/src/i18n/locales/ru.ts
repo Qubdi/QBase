@@ -518,6 +518,7 @@ export const ru = {
                     schemaAll: 'Все схемы',
                     schemaNone: 'Без схемы',
                     selectPage: 'Выбрать всё на этой странице',
+                    limitReached: "Достигнут предел в {{limit}}. Снимите отметку с таблицы, чтобы выбрать другую.",
                     viewTag: 'представление',
                     previous: 'Назад',
                     next: 'Далее',

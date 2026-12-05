@@ -504,6 +504,7 @@ export const de = {
                     schemaAll: 'Alle Schemas',
                     schemaNone: 'Ohne Schema',
                     selectPage: 'Alles auf dieser Seite auswählen',
+                    limitReached: "Das Limit von {{limit}} ist erreicht. Entfernen Sie eine Tabelle, um eine andere zu wählen.",
                     viewTag: 'Sicht',
                     previous: 'Zurück',
                     next: 'Weiter',

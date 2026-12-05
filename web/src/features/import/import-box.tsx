@@ -265,7 +265,15 @@ export const ImportBox: React.FC<ImportBoxProps> = ({
         const hint = methodForPaste(merged);
         const target = hint && available.includes(hint) ? hint : method;
         if (target !== method) setMethod(target);
-        changeText(target === 'metadata' ? prettyJson(merged) : merged);
+        const final = target === 'metadata' ? prettyJson(merged) : merged;
+        // insertText keeps the browser's undo history (Ctrl+Z undoes the paste);
+        // its input event reaches onChange. Without it, set the text directly.
+        el.focus();
+        el.select();
+        const done =
+            typeof document.execCommand === 'function' &&
+            document.execCommand('insertText', false, final);
+        if (!done) changeText(final);
     };
 
     const repairTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
