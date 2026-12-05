@@ -68,6 +68,16 @@ describe('p8 EDT-088 to EDT-095, EDT-118 the edit card', () => {
             expect(document.activeElement).toBe(last);
             expect(last.closest('[class*="bg-sky-100"]')).toBeTruthy();
         });
+        // FE-017: the highlight is brief
+        await waitFor(
+            () => {
+                const last = within(card)
+                    .getAllByLabelText('Field name')
+                    .at(-1)!;
+                expect(last.closest('[class*="bg-sky-100"]')).toBeNull();
+            },
+            { timeout: 5000 }
+        );
     });
 
     it('EDT-092: the card is shielded from canvas panning and wheel handling', async () => {

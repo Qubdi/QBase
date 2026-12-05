@@ -91,6 +91,12 @@ export const FieldsEditor: React.FC<{
     const [added, setAdded] = useState<string | undefined>(undefined);
     // keep the new field for the highlight after the owner clears `addedId`
     if (addedId && addedId !== added) setAdded(addedId);
+    // the highlight is a hint for a moment, not a state the row keeps (FE-017)
+    useEffect(() => {
+        if (!added) return;
+        const timer = setTimeout(() => setAdded(undefined), 2500);
+        return () => clearTimeout(timer);
+    }, [added]);
     // the focus is taken once: reopening the section must not take it again
     useEffect(() => {
         if (addedId) onFocusDone?.();
@@ -144,7 +150,7 @@ export const FieldsEditor: React.FC<{
                                 'flex min-w-0 flex-1 items-center gap-1',
                                 compact && 'gap-2',
                                 (addedId ?? added) === column.id &&
-                                    'bg-sky-100/60'
+                                    'bg-sky-100/60 dark:bg-sky-900/40'
                             )}
                         >
                             <div
