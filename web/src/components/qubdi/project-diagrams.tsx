@@ -155,12 +155,16 @@ export const ProjectDiagrams: React.FC<ProjectDiagramsProps> = ({
                 </TableHeader>
                 <TableBody>
                     {diagrams.map((d) => {
+                        // one Tab stop for the list: the selected row, else the first
+                        const tabStop = diagrams.some((x) => x.id === selectedId)
+                            ? d.id === selectedId
+                            : d === diagrams[0];
                         const localId = localIdOf(d);
                         const selected = d.id === selectedId;
                         return (
                             <TableRow
                                 key={d.id}
-                                tabIndex={0}
+                                tabIndex={tabStop ? 0 : -1}
                                 data-state={selected ? 'selected' : ''}
                                 className="cursor-pointer"
                                 onFocus={(e) => {
@@ -168,7 +172,12 @@ export const ProjectDiagrams: React.FC<ProjectDiagramsProps> = ({
                                         onSelect(d.id);
                                 }}
                                 onClick={(e) => {
-                                    if (e.detail >= 2) onOpen(d);
+                                    // a tap opens: a touch screen has no double click
+                                    const touch =
+                                        typeof window.matchMedia === 'function' &&
+                                        window.matchMedia('(pointer: coarse)')
+                                            .matches;
+                                    if (e.detail >= 2 || touch) onOpen(d);
                                     else onSelect(d.id);
                                 }}
                                 onKeyDown={(e) => {
