@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils/utils';
 import { useEditorStore, useEditorStoreApi } from '@/store/store-context';
 import type { MemoNode } from './flow-model';
 import { useSurface } from './surface-context';
-import { asHex, memoPale } from './tints';
+import { asHex, memoPale, safeTint } from './tints';
 import { resizeByKey } from './key-resize';
 
 /** A sticky note: a strong header with the colour picker, a pale body with the text. */
@@ -96,7 +96,7 @@ export const MemoCard = memo(function MemoCard({
                 ) : null}
                 <div
                     className="h-2 shrink-0"
-                    style={{ background: memo.tint }}
+                    style={{ background: safeTint(memo.tint) }}
                 />
                 {surface.editable && !editing ? (
                     <div className="nodrag absolute right-1 top-3 z-10 flex items-center gap-0.5 rounded bg-white/90 p-1 opacity-0 shadow-md transition-opacity focus-within:opacity-100 group-hover/note:opacity-100 pointer-coarse:opacity-100 dark:bg-slate-800/90">
@@ -131,7 +131,7 @@ export const MemoCard = memo(function MemoCard({
                 <div
                     className="relative min-h-0 flex-1 p-2 text-sm leading-[22.75px] text-gray-700 dark:text-gray-300"
                     style={{
-                        background: memoPale(memo.tint),
+                        background: memoPale(safeTint(memo.tint)),
                     }}
                     onDoubleClick={(event) => {
                         if (!surface.editable) return;

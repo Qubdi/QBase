@@ -8,7 +8,7 @@ import { useEditorStore, useEditorStoreApi } from '@/store/store-context';
 import type { RegionNode } from './flow-model';
 import { MIN_REGION_HEIGHT } from './geometry';
 import { useSurface } from './surface-context';
-import { regionFill } from './tints';
+import { regionFill, safeColour } from './tints';
 import { resizeByKey } from './key-resize';
 
 const MIN_REGION_WIDTH = 120;
@@ -84,8 +84,8 @@ export const RegionCard = memo(function RegionCard({
                 data.dimmed && 'opacity-40 grayscale'
             )}
             style={{
-                borderColor: region.tint,
-                background: regionFill(region.tint),
+                borderColor: safeColour(region.tint),
+                background: regionFill(safeColour(region.tint)),
             }}
         >
             {selected && surface.editable ? (

@@ -31,7 +31,7 @@ import { dependencyHandleId } from './flow-model';
 import type { EntityNode } from './flow-model';
 import { useCanvasHooks } from './hooks';
 import { useSurface } from './surface-context';
-import { headerWash } from './tints';
+import { headerWash, safeColour } from './tints';
 
 const MARK_TEXT = {
     added: 'text-green-600',
@@ -281,7 +281,7 @@ export const EntityCard = memo(function EntityCard({
             <header
                 className="relative flex h-12 items-center gap-2.5 rounded-t-[11px] border-b px-3"
                 style={{
-                    background: headerWash(entity.color),
+                    background: headerWash(safeColour(entity.color)),
                 }}
             >
                 <span
@@ -290,7 +290,7 @@ export const EntityCard = memo(function EntityCard({
                     data-hollow={isView}
                     className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white"
                     style={{
-                        background: entity.color,
+                        background: safeColour(entity.color),
                     }}
                 >
                     <Table2 className="h-4 w-4" />

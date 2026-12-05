@@ -1,3 +1,5 @@
+import { hexOr } from '@/core/model/colour';
+import { TABLE_COLOR } from '@/core/model/entity';
 import { MEMO_TINT } from '@/core/model/memo';
 
 /**
@@ -26,3 +28,9 @@ export const memoPale = (tint: string) =>
 export function asHex(colour: string): string {
     return /^#[0-9a-f]{6}$/i.test(colour) ? colour : MEMO_TINT;
 }
+
+/** A table or area colour that is safe to draw: hex, or the table blue (CLI-152). */
+export const safeColour = (colour: string) => hexOr(colour, TABLE_COLOR);
+
+/** A note or area colour that is safe to draw: hex, or the note yellow. */
+export const safeTint = (tint: string) => hexOr(tint, MEMO_TINT);
