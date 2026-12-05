@@ -309,7 +309,9 @@ class TestIntrospectHttpLayer:
             assert saved_port("port-explicit", port=6543) == 6543
         finally:
             # Node saved nothing here, and "stores nothing" counts the table later
-            w.conn.execute("delete from saved_connections")
+            w.conn.execute(
+                "delete from saved_connections where name in ('port-pg', 'port-mssql', 'port-explicit')"
+            )
 
     def test_encrypts_the_connection_unless_the_caller_opts_out(self, w):
         bare = real(w)

@@ -389,8 +389,9 @@ class TestShareRateLimit:
 
     @pytest.mark.config(SHARE_RATE_LIMIT="1")
     def test_does_not_rate_limit_the_authenticated_api(self, session: Session):
+        user = session.register_user("limit-check@example.com")
         for _ in range(4):
-            assert session.client.get("/health").status_code == 200
+            assert session.client.get("/auth/me", headers=user.headers).status_code == 200
 
 
 def hit(session: Session, forwarded_for: str) -> int:

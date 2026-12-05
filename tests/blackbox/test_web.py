@@ -239,14 +239,14 @@ class TestTheApiBesideTheEditor:
             assert res.headers.get("content-security-policy") == API_CSP
             assert res.headers.get("x-content-type-options") == "nosniff"
 
-    def test_sends_hsts_on_an_editor_page_only_over_https(self, web):
+    def test_does_not_believe_a_forwarded_https_header_without_a_trusted_proxy(self, web):
         https = fetch(web, "/", headers={"x-forwarded-proto": "https"})
         http_ = fetch(web, "/")
         # the app here does not trust a proxy, so the header is not believed
         assert http_.headers.get("strict-transport-security") is None
         assert https.headers.get("strict-transport-security") is None
 
-    def test_gives_an_unknown_api_path_hsts_ready_headers_and_vary_origin(self, web):
+    def test_varies_an_unknown_api_path_on_origin(self, web):
         res = fetch(web, "/api/nope")
         assert res.status_code == 404
         assert res.headers.get("vary") == "Origin"

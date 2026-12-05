@@ -188,7 +188,7 @@ class TestAuthThrottling:
         results = []
         for _ in range(4):
             results.append(change("wrong-wrong").status_code)
-        assert results[-1] == 429
+        assert results == [401, 401, 401, 429]
 
     def test_answers_a_lockout_at_qauth_with_429_and_its_retry_after(self, session: Session):
         try:

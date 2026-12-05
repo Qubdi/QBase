@@ -450,11 +450,12 @@ class TestWhatACheckFinds:
             put(w, w.owner, settings(w, sourceKeys={"tables": {customers["id"]: "public.customers"}, "columns": {}}))
             assert check(w).json()["status"] == "clean"
         finally:
-            s.client.put(
+            restored = s.client.put(
                 f"/diagrams/{d}",
                 headers=owner.headers,
-                json=s.with_base(owner, d, {**DIAGRAM, "projectId": s.project_for()}),
+                json=s.with_base(owner, d, {"content": DIAGRAM["content"]}),
             )
+            assert restored.status_code == 200, restored.text
 
 
 # -- failures ----------------------------------------------------------------------------------------------------

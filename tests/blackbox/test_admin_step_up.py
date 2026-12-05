@@ -13,6 +13,7 @@ import dataclasses
 import psycopg
 import pytest
 
+from conftest import TRUNCATE
 from helpers import Session, TestUser
 
 pytestmark = pytest.mark.config(AUTH_MAX_FAILURES="4")
@@ -20,10 +21,6 @@ pytestmark = pytest.mark.config(AUTH_MAX_FAILURES="4")
 PASSWORD = "Password-123!"
 CODE = "246810"
 
-TRUNCATE = (
-    "truncate table audit_log, sessions, project_members, projects, diagrams, saved_connections, "
-    "drift_settings, drift_reports, users restart identity cascade"
-)
 
 
 @pytest.fixture(scope="module")

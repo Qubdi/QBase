@@ -10,23 +10,11 @@ from __future__ import annotations
 
 import pytest
 
-from helpers import Session, TestUser
+from helpers import Session, TestUser, impl
 
-# copied from AUDIT_ACTIONS in node-reference:server/src/audit/audit.ts
-AUDIT_ACTIONS = [
-    "user.register", "user.create", "user.update", "user.delete", "user.disable", "user.enable",
-    "user.sign_out", "user.sign_in", "user.logout", "user.sign_in_failed", "user.password_check_failed",
-    "user.locked", "user.password_change",
-    "mfa.setup", "mfa.enable", "mfa.disable", "mfa.reset", "mfa.recovery_used", "mfa.recovery_renew", "mfa.failed",
-    "project.create", "project.update", "project.delete", "project.member_set", "project.member_remove",
-    "diagram.create", "diagram.update", "diagram.delete", "diagram.publish",
-    "share.create", "share.update", "share.revoke", "share.regenerate",
-    "connection.create", "connection.update", "connection.delete",
-    "drift.configure", "drift.check", "drift.dismiss", "lint.configure", "introspect.run", "audit.export",
-]  # fmt: skip
+AUDIT_ACTIONS = list(impl("qbase.audit.audit").AUDIT_ACTIONS)  # the server's own list
 
-# the keys of AUDIT_GROUPS in the same file
-AUDIT_GROUPS = ["users", "projects", "diagrams", "sharing", "checks", "exports"]
+AUDIT_GROUPS = list(impl("qbase.audit.audit").AUDIT_GROUPS)
 
 
 @pytest.fixture(scope="module")
