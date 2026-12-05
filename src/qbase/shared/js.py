@@ -110,9 +110,3 @@ def _elements(text: str) -> tuple[list[int], list[int], list[int]]:
 def locale_key(text: str) -> tuple[list[int], list[int], list[int]]:
     """Sort key for `localeCompare`: letters first, then accents, then case; compares like the three levels do."""
     return _elements(text)
-
-
-def locale_compare(a: str, b: str) -> int:
-    """`a.localeCompare(b)`: -1, 0 or 1. Differences of letter, then of accent, then of case (lower before upper)."""
-    ka, kb = locale_key(a), locale_key(b)
-    return 0 if ka == kb else (-1 if ka < kb else 1)

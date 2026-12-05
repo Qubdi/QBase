@@ -19,8 +19,14 @@ VECTORS = Path(__file__).resolve().parent.parent / "_spec" / "vectors"
 FILES = sorted(VECTORS.glob("*.json"))
 
 
+def locale_compare(a: str, b: str) -> int:
+    """`a.localeCompare(b)` as -1, 0 or 1, from the sort key the shared code orders by."""
+    ka, kb = impl("qbase.shared.js").locale_key(a), impl("qbase.shared.js").locale_key(b)
+    return 0 if ka == kb else (-1 if ka < kb else 1)
+
+
 # a function the TypeScript has no name for (the collation of its sorts)
-_PYTHON_NAMES = {"localeCompare": "locale_compare"}
+_PYTHON_NAMES = {"localeCompare": locale_compare}
 
 
 def snake(name: str) -> str:
@@ -30,7 +36,9 @@ def snake(name: str) -> str:
 @pytest.mark.parametrize("path", FILES, ids=[f.stem for f in FILES])
 def test_answers_as_the_typescript_did(path: Path) -> None:
     spec = json.loads(path.read_text(encoding="utf-8"))
-    fn = getattr(impl(f"qbase.shared.{spec['module'].replace('-', '_')}"), _PYTHON_NAMES.get(spec["function"]) or snake(spec["function"]))
+    fn = _PYTHON_NAMES.get(spec["function"]) or getattr(
+        impl(f"qbase.shared.{spec['module'].replace('-', '_')}"), snake(spec["function"])
+    )
     for index, case in enumerate(spec["cases"]):
         # a call may not change what it was given
         args = json.loads(json.dumps(case["args"]))
