@@ -102,7 +102,9 @@ export function PointerMenu({
                         }
                         className={cn(
                             'flex w-full items-center rounded px-2 py-1 text-left text-sm hover:bg-muted disabled:opacity-40 disabled:hover:bg-transparent',
-                            nested && 'pl-5'
+                            nested && 'pl-5',
+                            line.action?.type.startsWith('delete-') &&
+                                'text-destructive'
                         )}
                         onClick={() => {
                             if (submenu) setOpen(open === i ? undefined : i);
