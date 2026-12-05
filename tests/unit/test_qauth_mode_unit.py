@@ -1,10 +1,10 @@
 """Port of node-reference:server/test/qauth-mode.test.ts (11 cases). White-box: qbase.auth.qauth, qbase.config,
-qbase.main (modules not built yet).
+qbase.main.
 
 QBase with AUTH_PROVIDER=qauth: QAuth knows the people, QBase keeps its own roles and opens its own session once QAuth
 has vouched for the person.
 
-Contract chosen: `qauth.QauthError(status, code, retry_after=None, extra=None)` is the exception a QAuth client raises
+Contract: `qauth.QauthError(status, code, retry_after=None, extra=None)` is the exception a QAuth client raises
 (`.status`, `.code`, `.retry_after`, `.extra`). A QAuth client is any object with async `login(email, password, ip)`
 -> {"kind": "ok", "tokens"} | {"kind": "mfa", "ticket"}, `verify_mfa(ticket, code)`, `refresh(refresh_token)`,
 `me(access_token)` -> {"id", "email", "displayName", "emailVerified"}, `logout(access_token)`, `change_password(

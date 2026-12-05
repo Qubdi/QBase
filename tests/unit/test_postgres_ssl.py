@@ -1,6 +1,6 @@
-"""Port of node-reference:server/test/postgres-ssl.test.ts (4 cases). White-box: qbase.introspect.postgres (not built yet).
+"""Port of node-reference:server/test/postgres-ssl.test.ts (4 cases). White-box: qbase.introspect.postgres.
 
-Contract chosen: `postgres_ssl(ssl, trust_server_certificate, host)` returns False when TLS is off, otherwise a dict
+Contract: `postgres_ssl(ssl, trust_server_certificate, host)` returns False when TLS is off, otherwise a dict
 {"verify": bool} plus {"server_name": host} when the host is a name (an IP literal gets no server name, so no SNI).
 """
 

@@ -1,6 +1,6 @@
-"""Port of node-reference:server/test/snapshot-cache.test.ts (9 cases). White-box: qbase.share.snapshot_cache (module not built yet).
+"""Port of node-reference:server/test/snapshot-cache.test.ts (9 cases). White-box: qbase.share.snapshot_cache.
 
-Contract chosen: create_snapshot_cache(db, ttl_ms=2000, max_entries=16, *, latest_snapshot, latest_snapshot_meta, clock, bus)
+Contract: create_snapshot_cache(db, ttl_ms=2000, max_entries=16, *, latest_snapshot, latest_snapshot_meta, clock, bus)
 -> cache with `await get(diagram_id)`, `await version(diagram_id)` and close(). latest_snapshot(db, id) and
 latest_snapshot_meta(db, id) are the async loaders (Node mocked diagrams/service.js); clock() is the time in ms (Node used
 fake timers); bus has emit_publish(diagram_id, version) and on_publish(fn) -> off() (Node used the module-level emitPublish).
