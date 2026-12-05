@@ -7,6 +7,7 @@ import {
     useUpdateNodeInternals,
 } from '@xyflow/react';
 import type { NodeProps } from '@xyflow/react';
+import { resizeByKey } from './key-resize';
 import {
     ArrowRight,
     ChevronDown,
@@ -75,6 +76,8 @@ export const EntityCard = memo(function EntityCard({
     id,
     data,
     selected,
+    positionAbsoluteX,
+    positionAbsoluteY,
 }: NodeProps<EntityNode>) {
     const { t } = useTranslation();
     const surface = useSurface();
@@ -210,6 +213,18 @@ export const EntityCard = memo(function EntityCard({
                     'outline outline-1 outline-red-400/50'
             )}
             style={{ width }}
+            onKeyDown={(event) => {
+                if (selected && surface.editable)
+                    resizeByKey(event, {
+                        id,
+                        x: positionAbsoluteX,
+                        y: positionAbsoluteY,
+                        surface,
+                        min: { width: TABLE_WIDTH.min, height: 0 },
+                        maxWidth: TABLE_WIDTH.max,
+                        height: false,
+                    });
+            }}
             onPointerEnter={() => setPointerOver(true)}
             onPointerLeave={() => setPointerOver(false)}
             onDoubleClick={(event) => {
