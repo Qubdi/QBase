@@ -202,9 +202,9 @@ class TestPinnedConnector:
                 vetted = await self.listen(vetted_hits, servers)
                 other = await self.listen(other_hits, servers)
                 connect = pinned({"address": "127.0.0.1"}, vetted)
-                with pytest.raises(Exception, match="redirect"):
+                with pytest.raises(ConnectionError, match="redirect"):
                     await connect({"host": "127.0.0.1", "port": other}, None, Signal())
-                with pytest.raises(Exception, match="redirect"):
+                with pytest.raises(ConnectionError, match="redirect"):
                     await connect({"host": "127.0.0.2", "port": vetted}, None, Signal())
                 await asyncio.sleep(0.05)
                 assert vetted_hits == []
@@ -226,8 +226,8 @@ class TestPinnedConnector:
             connect = pinned({"address": "127.0.0.1"}, port)
             with pytest.raises(ConnectionRefusedError):
                 await connect({"host": "127.0.0.1", "port": port}, None, Signal())
-            with pytest.raises(Exception, match="timed out"):
-                await connect({"host": "127.0.0.1", "port": port}, None, Signal(True, Exception("timed out")))
+            with pytest.raises(TimeoutError, match="timed out"):
+                await connect({"host": "127.0.0.1", "port": port}, None, Signal(True, TimeoutError("timed out")))
 
         asyncio.run(go())
 

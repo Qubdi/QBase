@@ -81,7 +81,7 @@ def test_a_database_that_is_down_fails_a_request_and_the_next_one_works_when_it_
         try:
             assert await db.fetchval("select 1") == 1
             proxy.set_mode("refuse")
-            with pytest.raises(Exception):
+            with pytest.raises(TimeoutError):  # a refused proxy never answers: the caller's own deadline ends the wait
                 await asyncio.wait_for(db.fetchval("select 1"), 1)
             proxy.set_mode("ok")
             assert await asyncio.wait_for(db.fetchval("select 1"), 3) == 1

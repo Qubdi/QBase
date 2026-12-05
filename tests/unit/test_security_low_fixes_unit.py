@@ -144,5 +144,5 @@ class TestCryptoBoxContextBindingSec046:
         b = box()
         other = box("webhook")
         sealed = b.encrypt("x", "row-1")
-        with pytest.raises(Exception):
+        with pytest.raises(impl("qbase.introspect.crypto_box").CryptoError, match="Unsupported"):
             other.decrypt(sealed, "row-1")

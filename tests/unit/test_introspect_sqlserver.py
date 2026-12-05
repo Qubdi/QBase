@@ -2,7 +2,7 @@
 qbase.introspect.sqlserver. They skip when no SQL Server answers (see below).
 
 Environment, as in Node (deploy/docker-compose.mssql.yml): MSSQL_SA_PASSWORD (without it the cases skip), MSSQL_PORT
-(default 14333), host 127.0.0.1, user sa, database qubdi_sample. REQUIRE_MSSQL=1, or CI with the password set, turns
+(default 14333), host 127.0.0.1, user sa, database qubdi_sample_<random>, created for the run and dropped at the end. REQUIRE_MSSQL=1, or CI with the password set, turns
 an unreachable server into a failure (the first case).
 
 Contract chosen for the Python module:
@@ -24,8 +24,10 @@ from __future__ import annotations
 import asyncio
 import base64
 import os
+import secrets
 import socket
 
+import pyodbc
 import pytest
 
 from helpers import impl
@@ -35,7 +37,8 @@ HOST = "127.0.0.1"
 PORT = int(os.environ.get("MSSQL_PORT", "14333"))
 USER = "sa"
 PASSWORD = os.environ.get("MSSQL_SA_PASSWORD", "")
-DB = "qubdi_sample"
+# one database per run, so the fixture never drops or reuses a database someone else keeps on that server
+DB = f"qubdi_sample_{secrets.token_hex(4)}"
 
 DDL = [
     "CREATE SCHEMA shop",
@@ -76,6 +79,20 @@ DDL = [
     "CREATE TYPE dbo.blob_max FROM varbinary(max) NULL",
     "CREATE TYPE shop.stamp FROM datetime2(3) NOT NULL",
     "CREATE TYPE shop.flag_int FROM int NOT NULL",
+    # a column collated unlike the database, a filtered index and a columnstore index (their catalog queries run for real)
+    """CREATE TABLE dbo.events (
+        id   int NOT NULL PRIMARY KEY,
+        a    int NULL,
+        b    int NULL,
+        tag  varchar(10) COLLATE Latin1_General_CS_AS NULL,
+        note varchar(10) NULL
+    )""",
+    "CREATE INDEX events_a_idx ON dbo.events (a DESC) WHERE a IS NOT NULL",
+    "CREATE NONCLUSTERED COLUMNSTORE INDEX events_cs ON dbo.events (a, b)",
+    # rows, so that "untouched" can mean the data too
+    "INSERT dbo.customers (email) VALUES (N'a@example.com'), (N'b@example.com')",
+    "INSERT shop.orders (customer_id, note) VALUES (1, 'x'), (2, NULL)",
+    "INSERT dbo.events (id, a, b, tag, note) VALUES (1, 1, 2, 't', 'n')",
 ]
 
 
@@ -117,6 +134,16 @@ class World:
     pass
 
 
+async def drop_database() -> None:
+    master = await open_admin(params("master"))
+    try:
+        await master.batch(
+            f"IF DB_ID('{DB}') IS NOT NULL BEGIN ALTER DATABASE {DB} SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE {DB}; END"
+        )
+    finally:
+        await master.close()
+
+
 @pytest.fixture(scope="module")
 def world():
     sqlserver = mod()  # a missing module fails here, before any skip
@@ -131,9 +158,6 @@ def world():
 
     async def setup():
         master = await open_admin(params("master"))
-        await master.batch(
-            f"IF DB_ID('{DB}') IS NOT NULL BEGIN ALTER DATABASE {DB} SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE {DB}; END"
-        )
         await master.batch(f"CREATE DATABASE {DB}")
         await master.close()
         admin = await open_admin(params())
@@ -143,10 +167,20 @@ def world():
         w.intro = await sqlserver.connect_sql_server(params(), TARGET, True)
         w.meta = await w.intro.introspect([])
 
-    loop.run_until_complete(setup())
-    yield w
-    loop.run_until_complete(w.intro.close())
-    loop.close()
+    async def teardown():
+        await w.intro.close()
+        await drop_database()
+
+    try:
+        loop.run_until_complete(setup())
+        yield w
+    finally:
+        # a half-built world still has a database to drop; intro exists only after setup finished
+        if hasattr(w, "intro"):
+            loop.run_until_complete(teardown())
+        else:
+            loop.run_until_complete(drop_database())
+        loop.close()
 
 
 def run(w, coro):
@@ -178,6 +212,7 @@ def test_finds_every_user_table_and_view_and_no_system_objects(world):
     # views are listed as tables too (type VIEW), as QBase's own scripts do
     assert sorted(f"{t['schema']}.{t['table']}" for t in m["tables"] if t["type"] != "VIEW") == [
         "dbo.customers",
+        "dbo.events",
         "shop.order_items",
         "shop.orders",
     ]
@@ -272,7 +307,7 @@ def test_reads_unique_constraints_and_indexes_with_direction(world):
 
 def test_lists_the_catalog_and_respects_the_schema_filter(world):
     assert run(world, world.intro.catalog()) == [
-        {"schema": "dbo", "tables": ["customers"], "views": []},
+        {"schema": "dbo", "tables": ["customers", "events"], "views": []},
         {"schema": "shop", "tables": ["order_items", "orders"], "views": ["paid_orders"]},
     ]
     only = run(world, world.intro.introspect(["shop"]))
@@ -288,19 +323,32 @@ def test_sent_only_read_only_statements(world):
         guard.assert_read_only_sql(text)  # raises on a write
 
 
+SNAPSHOT_QUERIES = {
+    "objects": "SELECT s.name AS [schema], o.name, o.type, o.modify_date FROM sys.objects o JOIN sys.schemas s ON s.schema_id = o.schema_id WHERE o.is_ms_shipped = 0 ORDER BY 1, 2",
+    "rows": "SELECT t.name, SUM(p.rows) AS n FROM sys.tables t JOIN sys.partitions p ON p.object_id = t.object_id AND p.index_id IN (0, 1, 5) GROUP BY t.name ORDER BY 1",
+    "data": "SELECT (SELECT SUM(CHECKSUM(email, balance)) FROM dbo.customers) AS c, (SELECT SUM(CHECKSUM(customer_id, status, note)) FROM shop.orders) AS o",
+    "permissions": "SELECT class, major_id, grantee_principal_id, permission_name, state FROM sys.database_permissions ORDER BY 1, 2, 3, 4",
+    "principals": "SELECT name, type, default_schema_name FROM sys.database_principals ORDER BY 1",
+    "members": "SELECT role_principal_id, member_principal_id FROM sys.database_role_members ORDER BY 1, 2",
+}
+
+
 def test_leaves_the_database_untouched(world):
-    async def count() -> int:
+    """Objects (and their modify dates), the rows of every table, the data itself and the permissions are the same
+    after introspection."""
+
+    async def snapshot() -> dict:
         admin = await open_admin(params())
         try:
-            rows = await admin.batch("SELECT COUNT(*) AS n FROM sys.objects WHERE is_ms_shipped = 0")
-            return rows[0]["n"]
+            return {name: await admin.batch(sql) for name, sql in SNAPSHOT_QUERIES.items()}
         finally:
             await admin.close()
 
-    before = run(world, count())
+    before = run(world, snapshot())
+    assert sum(r["n"] for r in before["rows"]) >= 5  # the fixture seeded rows: a row count that never moves proves something
     run(world, world.intro.introspect([]))
     run(world, world.intro.introspect(["shop"]))
-    assert run(world, count()) == before
+    assert run(world, snapshot()) == before
 
 
 def test_refuses_a_sysadmin_login_unless_introspect_allow_privileged_is_1(world):
@@ -337,5 +385,24 @@ def test_db_006_a_schema_filter_keeps_only_the_alias_types_of_that_schema(world)
 
 
 def test_fails_with_wrong_credentials(world):
-    with pytest.raises(Exception):
+    """The server answered and refused the login: SQLSTATE 28000 "Login failed". An unreachable server or a missing
+    driver raises another error (08001, IM002) and fails this case."""
+    with pytest.raises(pyodbc.Error, match="Login failed for user") as err:
         run(world, world.m.connect_sql_server(params(password="wrong-password"), TARGET))
+    assert err.value.args[0] == "28000"
+
+
+def test_reads_a_collation_only_where_it_differs_from_the_database_and_lists_columnstore_and_filtered_indexes(world):
+    """What the catalog queries answer on a real server (the unit tests only pin their SQL text)."""
+    assert col(world, "dbo", "events", "tag")["collation"] == "Latin1_General_CS_AS"
+    assert col(world, "dbo", "events", "note")["collation"] is None
+    assert col(world, "dbo", "customers", "email")["collation"] is None
+    events = [i for i in world.meta["indexes"] if i["table"] == "events"]
+    columnstore = [i for i in events if i["name"] == "events_cs"]
+    assert {i["index_type"] for i in columnstore} == {"NONCLUSTERED COLUMNSTORE"}
+    assert sorted(i["column"] for i in columnstore) == ["a", "b"]
+    (filtered,) = [i for i in events if i["name"] == "events_a_idx"]
+    assert subset(filtered, {"column": "a", "direction": "DESC", "unique": False})
+    assert "[a] IS NOT NULL" in filtered["where"]
+    # key indexes list their key columns only
+    assert [i["column"] for i in events if i["name"].startswith("PK__")] == ["id"]

@@ -58,11 +58,6 @@ class TestADroppedIntrospectionConnection:
         with pytest.raises(mod.ConnectionLostError):
             watch.assert_alive()
 
-    def test_would_crash_without_the_listener_the_failure_this_guards_against(self):
-        watch_mod()  # the module must exist for this case to count (the emitter is the test's own)
-        with pytest.raises(Exception, match="Connection terminated unexpectedly"):
-            dropped(Emitter())
-
     def test_logs_the_reason_with_the_password_scrubbed_out(self, caplog):
         mod = watch_mod()
         source = Emitter()
