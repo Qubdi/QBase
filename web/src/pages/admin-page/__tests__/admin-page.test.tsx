@@ -23,6 +23,12 @@ const state: {
 } = { enabled: true, user: undefined };
 
 vi.mock('@/hooks/use-qubdi', () => ({ useQubdi: () => state }));
+vi.mock('@/components/qubdi/sign-in-prompt', () => ({
+    SignInPrompt: () => <button>Sign in</button>,
+}));
+vi.mock('@/components/qubdi/session-ended-notice', () => ({
+    SessionEndedNotice: () => <p>session ended</p>,
+}));
 vi.mock('@/components/logo/logo', () => ({ Logo: () => <span>logo</span> }));
 // the panels talk to the server; these tests are about the frame around them
 vi.mock('../projects-panel', () => ({
@@ -186,6 +192,16 @@ describe('admin panel frame', () => {
         state.user = null;
         open('/admin/projects');
         expect(await screen.findByText('404')).toBeTruthy();
+    });
+
+    it('asks a signed-out visitor to sign in instead of showing a 404', async () => {
+        state.user = null;
+        open('/admin/projects');
+        expect(
+            await screen.findByRole('button', { name: 'Sign in' })
+        ).toBeTruthy();
+        expect(screen.getByText('session ended')).toBeTruthy();
+        expect(screen.queryByText('404')).toBeNull();
     });
 
     it('waits while the first sign-in check is running', async () => {

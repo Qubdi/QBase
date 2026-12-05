@@ -5,11 +5,12 @@ import { Helmet } from 'react-helmet-async';
 import { Logo } from '@/components/logo/logo';
 import { Spinner } from '@/platform/ui/spinner';
 import { Button } from '@/platform/ui/button';
-import { Toaster } from '@/platform/toast/toaster';
 import { LocalConfigProvider } from '@/context/local-config-context/local-config-provider';
 import { ThemeProvider } from '@/platform/theme/theme-provider';
 import { useQubdi } from '@/hooks/use-qubdi';
 import { PageFooter } from '@/components/qubdi/powered-by';
+import { SessionEndedNotice } from '@/components/qubdi/session-ended-notice';
+import { SignInPrompt } from '@/components/qubdi/sign-in-prompt';
 import { AdminNav } from './admin-nav';
 import { sectionForPath } from './admin-sections';
 
@@ -44,7 +45,6 @@ const Shell: React.FC<React.PropsWithChildren<{ title?: string }>> = ({
             </nav>
             {children}
             <PageFooter />
-            <Toaster />
         </section>
     );
 };
@@ -63,6 +63,18 @@ const AdminLayout: React.FC = () => {
         return (
             <Shell>
                 <Spinner size="large" className="m-auto text-primary" />
+            </Shell>
+        );
+    }
+
+    // signed out, or the session just ended: ask for a sign-in, not a 404
+    if (enabled && user === null) {
+        return (
+            <Shell>
+                <div className="m-auto flex max-w-sm flex-col items-center gap-3 px-4 text-center">
+                    <SessionEndedNotice />
+                    <SignInPrompt verb="see" />
+                </div>
             </Shell>
         );
     }
