@@ -1,5 +1,5 @@
 // Runs before the app. When the browser is too old for QBase (Safari before 16.4,
-// Chrome or Edge before 111, Firefox before 114) it shows a short notice instead of
+// Chrome or Edge before 111, Firefox before 128) it shows a short notice instead of
 // a blank page. Plain old-style JavaScript on purpose: this file has to run in the
 // browsers it is warning. It uses no eval, so the page's script policy allows it.
 (function () {
@@ -13,6 +13,12 @@
             typeof ResizeObserver === 'function';
         // look-behind in regular expressions arrived in Safari 16.4
         new RegExp('(?<=a)b');
+        // Tailwind 4 colours use color-mix(), which Firefox has had since 128
+        if (
+            !(window.CSS && CSS.supports) ||
+            !CSS.supports('color', 'color-mix(in srgb, red, blue)')
+        )
+            supported = false;
     } catch (problem) {
         void problem;
         supported = false;
