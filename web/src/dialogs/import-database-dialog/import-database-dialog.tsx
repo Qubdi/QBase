@@ -67,7 +67,7 @@ export const ImportDatabaseDialog: React.FC<ImportDatabaseDialogProps> = ({
         if (!imported) return;
         const state = store.getState();
         const fresh = mergeImported(state.design, imported, Date.now());
-        const result = state.replaceDesign(fresh.design, { history: 'reset' });
+        const result = state.replaceDesign(fresh.design, { history: 'step' });
         if (!result.ok) {
             toast({
                 title: t('editor.importing.into.failed'),

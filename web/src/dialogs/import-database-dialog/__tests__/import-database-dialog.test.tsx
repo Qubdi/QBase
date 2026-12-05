@@ -111,7 +111,7 @@ describe('ImportDatabaseDialog', () => {
         expect(screen.queryByTestId('import-summary')).toBeNull();
     });
 
-    it('sums up what will be added and imports it, clearing the history', () => {
+    it('sums up what will be added and imports it as one undo step', () => {
         const { store } = mount();
         report(sql(TWO_TABLES));
         const summary = screen.getByTestId('import-summary');
@@ -129,8 +129,10 @@ describe('ImportDatabaseDialog', () => {
         ]);
         expect(store.getState().design.links.order).toHaveLength(1);
         expect(store.getState().session.dirty).toBe(true);
-        // "The history is cleared afterwards"
-        expect(store.getState().undo()).toMatchObject({ ok: false });
+        // FE-012: the import is one undo step, so a slip can be taken back
+        expect(store.getState().history.undo).toHaveLength(1);
+        expect(store.getState().undo()).toMatchObject({ ok: true });
+        expect(names(store)).toEqual(['users', 'orders']);
         expect(toast).toHaveBeenCalledWith({ title: 'Added 2 tables' });
         expect(closeImportDatabaseDialog).toHaveBeenCalledTimes(1);
     });

@@ -14,6 +14,7 @@ import {
     X,
 } from 'lucide-react';
 import { highlightLine } from './dbml-highlight';
+import { keepDbmlDraft, keptDbmlDraft } from './kept-draft';
 import type { DiffMarks } from '@/canvas/diff-marks';
 import type { Design } from '@/core/model/design';
 import { buildProposal } from '@/features/dbml-diff/build-proposal';
@@ -81,6 +82,7 @@ Gutter.displayName = 'Gutter';
  * touching the design, until it is accepted or undone. This file is loaded on
  * demand: the DBML library is large.
  */
+
 export const DbmlSection: React.FC = () => {
     const { design, locked } = useEditorEnv();
     const store = useEditorStoreApi();
@@ -89,8 +91,14 @@ export const DbmlSection: React.FC = () => {
     const showMarks = usePreviewStore((s) => s.show);
     const clearMarks = usePreviewStore((s) => s.clear);
     const [inline, setInline] = useState(false);
-    const [editing, setEditing] = useState(false);
-    const [draft, setDraft] = useState('');
+    // taken once, at mount
+    const [restored] = useState(() => keptDbmlDraft(design.id));
+    const [editing, setEditing] = useState(restored !== null);
+    const [draft, setDraft] = useState(restored ?? '');
+    const live = useRef({ editing: false, draft: '' });
+    useEffect(() => {
+        live.current = { editing, draft };
+    });
     const [errorLine, setErrorLine] = useState<number | null | undefined>();
     const [pending, setPending] = useState<Pending | undefined>();
     const [applying, setApplying] = useState(false);
@@ -141,7 +149,10 @@ export const DbmlSection: React.FC = () => {
         () => () => {
             clearTimeout(applyTimer.current);
             discard();
+            const { editing: open, draft: typed } = live.current;
+            keepDbmlDraft(design.id, open ? typed : null);
         },
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- only an unmount keeps the draft; a design switch remounts the editor
         [discard]
     );
     const away = !panel.open || panel.section !== 'dbml';
@@ -153,7 +164,7 @@ export const DbmlSection: React.FC = () => {
             setStale(false);
             setPending(undefined);
             setErrorLine(undefined);
-            setEditing(false);
+            // the editor stays open with its text; the preview is parsed again on return
         }
     }
     useEffect(() => {
@@ -203,6 +214,12 @@ export const DbmlSection: React.FC = () => {
         },
         [store, showMarks, clearMarks]
     );
+
+    // back in the section (or restored after a switch) with unaccepted text: preview it again
+    useEffect(() => {
+        const { editing: open, draft: typed } = live.current;
+        if (!away && open && typed) void parse(typed);
+    }, [away, parse]);
 
     const type = (value: string) => {
         setDraft(value);

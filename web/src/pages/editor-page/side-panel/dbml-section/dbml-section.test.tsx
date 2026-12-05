@@ -15,6 +15,7 @@ import { usePreviewStore } from '@/features/dbml-diff/preview-store';
 import { exportDbml } from '@/formats/dbml/export-dbml';
 import { renderPanel } from '@/features/testing/render-panel';
 import { copyText } from '@/platform/clipboard/copy-text';
+import { forgetKeptDbmlDraft } from './kept-draft';
 import { APPLY_DELAY_MS, DbmlSection, PARSE_DELAY_MS } from './dbml-section';
 
 vi.mock('@/platform/clipboard/copy-text', () => ({
@@ -51,6 +52,7 @@ beforeAll(async () => {
 beforeEach(() => {
     vi.useFakeTimers();
     usePreviewStore.getState().clear();
+    forgetKeptDbmlDraft();
 });
 afterEach(() => {
     vi.useRealTimers();
@@ -197,6 +199,15 @@ describe('EDT-247 leaving the section', () => {
         const { store } = await preview();
         act(() => void store.getState().hidePanel());
         expect(usePreviewStore.getState().marks).toBeUndefined();
+    });
+    it('FE-013: the typed text comes back, previewed again, when the section is reopened', async () => {
+        const first = await preview();
+        first.unmount();
+        expect(usePreviewStore.getState().marks).toBeUndefined();
+        setup();
+        expect((box() as HTMLTextAreaElement).value).toBe(added);
+        await advance(PARSE_DELAY_MS);
+        expect(usePreviewStore.getState().marks).toBeDefined();
     });
     it('unmounting discards the preview', async () => {
         const { unmount } = await preview();
