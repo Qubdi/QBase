@@ -8,6 +8,7 @@ import {
     LINE_RADIUS,
     LINE_STUB,
     LINE_WIDTH,
+    MARKER_FILL,
     markerDirection,
     TONE_STROKE,
 } from './line-style';
@@ -56,8 +57,9 @@ export const LinkLine = memo(function LinkLine(props: EdgeProps<LinkEdge>) {
     const showEnds = surface.prefs.showCardinality;
     const shade = (colour: string) =>
         props.data?.dimmed ? fade(colour) : colour;
+    const endInk = tone === 'plain' ? 'hsl(var(--background))' : '#fff';
     const endFill = shade(
-        tone === 'plain' ? 'hsl(var(--muted-foreground))' : TONE_STROKE[tone]
+        tone === 'plain' ? 'hsl(var(--muted-foreground))' : MARKER_FILL[tone]
     );
 
     return (
@@ -82,6 +84,7 @@ export const LinkLine = memo(function LinkLine(props: EdgeProps<LinkEdge>) {
                         dir={markerDirection(props.sourcePosition)}
                         cardinality={link.sourceCardinality}
                         fill={endFill}
+                        ink={endInk}
                     />
                     <EndMarker
                         x={props.targetX}
@@ -89,6 +92,7 @@ export const LinkLine = memo(function LinkLine(props: EdgeProps<LinkEdge>) {
                         dir={markerDirection(props.targetPosition)}
                         cardinality={link.targetCardinality}
                         fill={endFill}
+                        ink={endInk}
                     />
                 </g>
             ) : null}

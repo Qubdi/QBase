@@ -34,7 +34,7 @@ import { useSurface } from './surface-context';
 import { headerWash } from './tints';
 
 const MARK_TEXT = {
-    added: 'text-green-600',
+    added: 'text-green-700 dark:text-green-400',
     removed: 'text-red-600',
     changed: 'text-blue-600',
 } as const;

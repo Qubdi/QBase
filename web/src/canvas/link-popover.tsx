@@ -48,6 +48,15 @@ export function LinkPopover({ linkId, at, onClose }: Props) {
         };
     }, [onClose]);
 
+    // the box is a dialog: take focus on open, give it back on close (FE-005)
+    useEffect(() => {
+        const before = document.activeElement as HTMLElement | null;
+        ref.current?.querySelector<HTMLElement>('button')?.focus();
+        return () => {
+            if (before?.isConnected) before.focus();
+        };
+    }, []);
+
     useEffect(() => {
         if (!link) onClose();
     }, [link, onClose]);

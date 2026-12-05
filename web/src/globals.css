@@ -36,7 +36,7 @@
 
     /* lines */
     --border: 190 16% 88%;
-    --input: 190 16% 86%;
+    --input: 190 8% 56%; /* 3:1 against the page for control borders (WCAG 1.4.11) */
 
     /* rail, large tabs */
     --sidebar-background: 0 0% 98%;
@@ -70,7 +70,7 @@
     --ring: 172 66% 46%;
 
     --border: 200 15% 18%;
-    --input: 200 15% 20%;
+    --input: 200 10% 40%;
 
     --sidebar-background: 200 26% 8%;
     --sidebar-foreground: 240 5% 96%;

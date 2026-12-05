@@ -14,12 +14,15 @@ export function EndMarker({
     dir,
     cardinality,
     fill,
+    ink = '#fff',
 }: {
     x: number;
     y: number;
     dir: 1 | -1;
     cardinality: Cardinality;
     fill: string;
+    /** the letter colour; it must reach 4.5:1 on `fill` */
+    ink?: string;
 }) {
     // the marker box scales with the 2 px line, so the 5 unit circle is 10 px
     const cx = x + dir * 12;
@@ -40,7 +43,7 @@ export function EndMarker({
                 dominantBaseline="central"
                 fontSize={12}
                 fontWeight={600}
-                fill="#fff"
+                fill={ink}
                 style={{ userSelect: 'none' }}
             >
                 {cardinalityLabel(cardinality)}
