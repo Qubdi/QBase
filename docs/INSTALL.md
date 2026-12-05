@@ -63,9 +63,11 @@ Day to day:
 docker compose logs -f app        # follow the log
 docker compose down               # stop; your data stays in the postgres19-data volume
 docker compose up -d              # start again
-docker compose pull && docker compose up -d   # update (to latest, or to the QBASE_VERSION in .env)
+docker compose pull && docker compose up -d   # update (to latest, or to the QBASE_VERSION in .env): back up first, see below
 docker compose down -v            # stop AND delete all data
 ```
+
+**Back up before you update.** The database migrations only go forward, so the way back to an earlier version is to restore the backup you took before the update. The commands, for both the update and the way back, are in [Operating QBase](OPERATIONS.md#backing-up-updating-and-going-back).
 
 To try a change before it is published, build the image from your checkout instead of pulling it. It gets the Docker Hub name, `qubdi/qbase:<QBASE_VERSION>`, so once tested it can be pushed as it is. Use a tag of its own: with no `QBASE_VERSION` the build is tagged `latest`, which hides the published one on this machine until the next `docker compose pull`.
 
