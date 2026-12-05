@@ -858,6 +858,66 @@ export function buildVectors(): Record<string, VectorFile> {
     const cases = diagrams(28, 1).flatMap((d) =>
         lintConfigs().map((c) => (c === undefined ? [d] : [d, c]))
     );
+    // hand-picked: partial and hashed indexes next to full ones, and rename fixes whose new name is taken
+    const field = (name: string, pk = false) => ({
+        id: `f_${name}`,
+        name,
+        type: { id: 'integer', name: 'integer' },
+        primaryKey: pk,
+        unique: false,
+        nullable: !pk,
+        increment: false,
+        isArray: false,
+    });
+    const idx = (
+        name: string,
+        columns: string[],
+        extra: Record<string, unknown> = {}
+    ) => ({
+        id: `i_${name}`,
+        name,
+        unique: false,
+        fieldIds: columns.map((c) => `f_${c}`),
+        ...extra,
+    });
+    cases.push([
+        {
+            databaseType: 'postgresql',
+            tables: [
+                {
+                    id: 't_edge',
+                    name: 'edge_cases',
+                    schema: 'public',
+                    isView: false,
+                    comments: 'edge',
+                    fields: [
+                        field('id', true),
+                        field('a'),
+                        field('b'),
+                        field('created_at'),
+                        field('createdAt'),
+                        field('first_name'),
+                        field('firstName'),
+                    ],
+                    indexes: [
+                        idx('full', ['a']),
+                        idx('partial', ['a'], { where: 'b > 0' }),
+                        idx('partial_copy', ['a'], { where: ' b > 0 ' }),
+                        idx('hashed', ['a'], { type: 'HASH' }),
+                        idx('btree_copy', ['a'], { type: 'btree' }),
+                        idx('uq', ['b'], { unique: true }),
+                        idx('uq_partial', ['b'], {
+                            unique: true,
+                            where: 'a = 1',
+                        }),
+                        idx('b_plain', ['b']),
+                        idx('id_partial', ['id'], { where: 'a > 1' }),
+                    ],
+                },
+            ],
+            relationships: [],
+        },
+    ]);
     // a few runs over the same diagram with a bad or half-formed config are covered by normalizeConfig below
     add(vector('lint', 'lint', lint, cases));
     const junk: unknown[] = [

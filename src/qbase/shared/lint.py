@@ -7,7 +7,7 @@ import re
 from collections.abc import Callable
 from typing import Any
 
-from qbase.shared.js import WHITESPACE, locale_key
+from qbase.shared.js import WHITESPACE, locale_key, lower, trim
 from qbase.shared.schema_desc import canonical_type, diagram_to_desc
 
 Finding = dict[str, Any]
@@ -501,28 +501,36 @@ def _index_rules(t: dict[str, Any], emit: Emit) -> None:
             {"type": "index"}, tableId=t.get("id"), tableName=t["name"], indexId=ix.get("id"), indexName=ix["name"]
         )
 
+    def shape(ix: dict[str, Any]) -> str:
+        # two indexes are the same thing only when columns, predicate and method all agree: a partial index (or a hash
+        # index) next to a full btree one is not a copy of it
+        method = trim(ix.get("method") or "").lower()
+        return f"{trim(ix.get('where') or '')}\u0000{'' if method == 'btree' else method}"
+
+    # the shape of a full index with the default method, which is what a primary key is
+    full = "\u0000"
     ordered = sorted(t["indexes"], key=lambda ix: locale_key(ix["name"]))
-    # looked up by (columns, unique) and by columns, so the checks cost one pass, not one scan per index
-    kept_by_key: dict[tuple[str, bool], list[dict[str, Any]]] = {}
-    first_unique: dict[str, dict[str, Any]] = {}
+    # looked up by (columns, unique, shape) and by (columns, shape), so the checks cost one pass, not one scan per index
+    kept_by_key: dict[tuple[str, bool, str], list[dict[str, Any]]] = {}
+    first_unique: dict[tuple[str, str], dict[str, Any]] = {}
     for o in ordered:
         if o["unique"]:
-            first_unique.setdefault(",".join(lower(o["columns"])), o)
+            first_unique.setdefault((",".join(lower(o["columns"])), shape(o)), o)
     # exact duplicates (and copies of the primary key)
     for ix in ordered:
         cols = ",".join(lower(ix["columns"]))
         if len(ix["columns"]) == 0:
             continue
-        copies_pk = (cols == ",".join(pk) and len(pk) > 0) if not ix["unique"] else False
+        copies_pk = (cols == ",".join(pk) and len(pk) > 0 and shape(ix) == full) if not ix["unique"] else False
         earlier = next(
-            (o for o in kept_by_key.get((cols, ix["unique"]), ()) if o["name"] not in removed),
+            (o for o in kept_by_key.get((cols, ix["unique"], shape(ix)), ()) if o["name"] not in removed),
             None,
         )
         # a plain index next to a unique one on the same columns adds nothing, whichever of the two comes first
-        unique_twin = first_unique.get(cols) if not ix["unique"] else None
+        unique_twin = first_unique.get((cols, shape(ix))) if not ix["unique"] else None
         dup = earlier if earlier is not None else unique_twin
         if not (copies_pk or dup):
-            kept_by_key.setdefault((cols, ix["unique"]), []).append(ix)
+            kept_by_key.setdefault((cols, ix["unique"], shape(ix)), []).append(ix)
         if copies_pk or dup:
             removed.add(ix["name"])
             if copies_pk:
@@ -547,19 +555,19 @@ def _index_rules(t: dict[str, Any], emit: Emit) -> None:
 
     # overlapping: a non-unique index that is only the start of a longer one. `removed` no longer changes here, so the
     # first surviving index of each prefix is found once.
-    prefix_owner: dict[tuple[int, str], dict[str, Any]] = {}
+    prefix_owner: dict[tuple[int, str, str], dict[str, Any]] = {}
     for o in t["indexes"]:
         if o["name"] in removed:
             continue
         lowered = lower(o["columns"])
         for k in range(1, len(lowered)):
-            prefix_owner.setdefault((k, ",".join(lowered[:k])), o)
+            prefix_owner.setdefault((k, ",".join(lowered[:k]), shape(o)), o)
     for ix in ordered:
         if ix["unique"] or ix["name"] in removed or len(ix["columns"]) == 0:
             continue
         a = lower(ix["columns"])
-        longer = prefix_owner.get((len(a), ",".join(a)))
-        covered_by_pk = len(pk) > len(a) and ",".join(pk[: len(a)]) == ",".join(a)
+        longer = prefix_owner.get((len(a), ",".join(a), shape(ix)))
+        covered_by_pk = shape(ix) == full and len(pk) > len(a) and ",".join(pk[: len(a)]) == ",".join(a)
         if longer or covered_by_pk:
             if longer:
                 emit(
@@ -680,6 +688,15 @@ def _naming_rules(desc: dict[str, Any], config: LintConfig, emit: Emit) -> None:
     else:
         wanted = None
     if wanted:
+        # names already in use (lower case): a rename fix is only offered when its new name is free, and a name handed out
+        # by one fix is taken for the next. Tables share a schema, columns share a table.
+        taken: dict[str, set[str]] = {}
+
+        def taken_in(scope: str, own: list[str]) -> set[str]:
+            if scope not in taken:
+                taken[scope] = {lower(x) for x in own}
+            return taken[scope]
+
         for n in names:
             if n["style"] == "neutral" or n["style"] == wanted:
                 continue
@@ -687,13 +704,20 @@ def _naming_rules(desc: dict[str, Any], config: LintConfig, emit: Emit) -> None:
             label = "snake_case" if wanted == "snake" else "camelCase"
             t = n["table"]
             if n["kind"] == "table":
+                in_use = taken_in(f"t:{t['schema']}", [o["name"] for o in desc["tables"] if o["schema"] == t["schema"]])
+            else:
+                in_use = taken_in(f"c:{t['key']}", [c["name"] for c in t["columns"]])
+            free = lower(to) == lower(n["name"]) or lower(to) not in in_use
+            if free:
+                in_use.add(lower(to))
+            if n["kind"] == "table":
                 emit(
                     "naming-case",
                     t["key"],
                     _table_target(t),
                     "tableCase",
                     {"name": n["name"], "style": label},
-                    _put({"action": "rename_table"}, tableId=t.get("id"), tableName=t["name"], to=to),
+                    _put({"action": "rename_table"}, tableId=t.get("id"), tableName=t["name"], to=to) if free else None,
                 )
             else:
                 c = n["column"]
@@ -710,7 +734,9 @@ def _naming_rules(desc: dict[str, Any], config: LintConfig, emit: Emit) -> None:
                         columnId=c.get("id"),
                         columnName=n["name"],
                         to=to,
-                    ),
+                    )
+                    if free
+                    else None,
                 )
 
     # singular vs plural table names

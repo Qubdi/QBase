@@ -653,13 +653,21 @@ function indexRules(t: TableDesc, emit: Emit) {
         indexName: ix.name,
     });
 
+    // two indexes are the same thing only when columns, predicate and method all agree: a partial index (or a hash index)
+    // next to a full btree one is not a copy of it
+    const shape = (ix: TableDesc['indexes'][number]) => {
+        const method = (ix.method ?? '').trim().toLowerCase();
+        return `${(ix.where ?? '').trim()}\u0000${method === 'btree' ? '' : method}`;
+    };
+    // the shape of a full index with the default method, which is what a primary key is
+    const FULL = '\u0000';
     const sorted = [...t.indexes].sort((a, b) => a.name.localeCompare(b.name));
     // exact duplicates (and copies of the primary key)
     sorted.forEach((ix, i) => {
         const cols = lower(ix.columns).join(',');
         if (ix.columns.length === 0) return;
         const copiesPk = !ix.unique
-            ? cols === pk.join(',') && pk.length > 0
+            ? cols === pk.join(',') && pk.length > 0 && shape(ix) === FULL
             : false;
         const earlier = sorted
             .slice(0, i)
@@ -667,7 +675,8 @@ function indexRules(t: TableDesc, emit: Emit) {
                 (o) =>
                     !removed.has(o.name) &&
                     lower(o.columns).join(',') === cols &&
-                    o.unique === ix.unique
+                    o.unique === ix.unique &&
+                    shape(o) === shape(ix)
             );
         // a plain index next to a unique one on the same columns adds nothing,
         // whichever of the two comes first alphabetically
@@ -676,7 +685,8 @@ function indexRules(t: TableDesc, emit: Emit) {
                   (o) =>
                       o !== ix &&
                       o.unique &&
-                      lower(o.columns).join(',') === cols
+                      lower(o.columns).join(',') === cols &&
+                      shape(o) === shape(ix)
               )
             : undefined;
         const dup = earlier ?? uniqueTwin;
@@ -708,9 +718,11 @@ function indexRules(t: TableDesc, emit: Emit) {
                 o !== ix &&
                 !removed.has(o.name) &&
                 o.columns.length > a.length &&
+                shape(o) === shape(ix) &&
                 lower(o.columns).slice(0, a.length).join(',') === a.join(',')
         );
         const coveredByPk =
+            shape(ix) === FULL &&
             pk.length > a.length &&
             pk.slice(0, a.length).join(',') === a.join(',');
         if (longer || coveredByPk) {
@@ -861,23 +873,50 @@ function namingRules(desc: SchemaDesc, config: LintConfig, emit: Emit) {
                     : 'camel'
                 : null;
     if (wanted) {
+        // names already in use (lower case): a rename fix is only offered when its new name is free, and a name
+        // handed out by one fix is taken for the next. Tables share a schema, columns share a table.
+        const taken = new Map<string, Set<string>>();
+        const takenIn = (scope: string, own: () => string[]) => {
+            let set = taken.get(scope);
+            if (!set) {
+                set = new Set(own().map((x) => x.toLowerCase()));
+                taken.set(scope, set);
+            }
+            return set;
+        };
         for (const n of names) {
             if (n.style === 'neutral' || n.style === wanted) continue;
             const to =
                 wanted === 'snake' ? toSnakeCase(n.name) : toCamelCase(n.name);
             const label = wanted === 'snake' ? 'snake_case' : 'camelCase';
+            const inUse =
+                n.kind === 'table'
+                    ? takenIn(`t:${n.table.schema}`, () =>
+                          desc.tables
+                              .filter((o) => o.schema === n.table.schema)
+                              .map((o) => o.name)
+                      )
+                    : takenIn(`c:${n.table.key}`, () =>
+                          n.table.columns.map((c) => c.name)
+                      );
+            const free =
+                to.toLowerCase() === n.name.toLowerCase() ||
+                !inUse.has(to.toLowerCase());
+            if (free) inUse.add(to.toLowerCase());
             if (n.kind === 'table') {
                 emit(
                     'naming-case',
                     n.table.key,
                     tableTarget(n.table),
                     msg('tableCase', { name: n.name, style: label }),
-                    {
-                        action: 'rename_table',
-                        tableId: n.table.id,
-                        tableName: n.table.name,
-                        to,
-                    }
+                    free
+                        ? {
+                              action: 'rename_table',
+                              tableId: n.table.id,
+                              tableName: n.table.name,
+                              to,
+                          }
+                        : undefined
                 );
             } else {
                 emit(
@@ -889,14 +928,16 @@ function namingRules(desc: SchemaDesc, config: LintConfig, emit: Emit) {
                         name: n.name,
                         style: label,
                     }),
-                    {
-                        action: 'rename_column',
-                        tableId: n.table.id,
-                        tableName: n.table.name,
-                        columnId: n.column!.id,
-                        columnName: n.name,
-                        to,
-                    }
+                    free
+                        ? {
+                              action: 'rename_column',
+                              tableId: n.table.id,
+                              tableName: n.table.name,
+                              columnId: n.column!.id,
+                              columnName: n.name,
+                              to,
+                          }
+                        : undefined
                 );
             }
         }

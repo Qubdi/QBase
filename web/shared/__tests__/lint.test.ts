@@ -34,7 +34,13 @@ const tbl = (
     name: string,
     fields: F[],
     over: {
-        indexes?: Array<{ name: string; unique?: boolean; columns: string[] }>;
+        indexes?: Array<{
+            name: string;
+            unique?: boolean;
+            columns: string[];
+            where?: string;
+            type?: string;
+        }>;
         comments?: string;
         isView?: boolean;
         schema?: string;
@@ -61,6 +67,8 @@ const tbl = (
             name: ix.name,
             unique: ix.unique ?? false,
             fieldIds: ix.columns.map((c) => fs.find((f) => f.name === c)!.id),
+            ...(ix.where ? { where: ix.where } : {}),
+            ...(ix.type ? { type: ix.type } : {}),
         })),
     };
 };
@@ -380,7 +388,13 @@ describe('nullable-in-unique-key', () => {
 
 describe('duplicate-index and overlapping-index', () => {
     const base = (
-        indexes: Array<{ name: string; unique?: boolean; columns: string[] }>
+        indexes: Array<{
+            name: string;
+            unique?: boolean;
+            columns: string[];
+            where?: string;
+            type?: string;
+        }>
     ) =>
         diagram([
             tbl(
@@ -430,6 +444,47 @@ describe('duplicate-index and overlapping-index', () => {
         expect(
             f.map((x) => (x.target as { indexName: string }).indexName)
         ).toEqual(['plain']);
+    });
+
+    it('CLI-183: a partial or differently-methoded index is not a duplicate of a full one', () => {
+        const f = lint(
+            base([
+                { name: 'full', columns: ['a'] },
+                { name: 'partial', columns: ['a'], where: 'b > 0' },
+                { name: 'hashed', columns: ['a'], type: 'hash' },
+                { name: 'uq', unique: true, columns: ['b'] },
+                {
+                    name: 'uq_partial',
+                    unique: true,
+                    columns: ['b'],
+                    where: 'a = 1',
+                },
+                { name: 'b_plain', columns: ['b'] },
+            ])
+        );
+        expect(
+            only(f, 'duplicate-index').map(
+                (x) => (x.target as { indexName: string }).indexName
+            )
+        ).toEqual(['b_plain']);
+        // the same predicate on two partial indexes is a duplicate again
+        const same = only(
+            lint(
+                base([
+                    { name: 'p1', columns: ['a'], where: 'b > 0' },
+                    { name: 'p2', columns: ['a'], where: ' b > 0 ' },
+                ])
+            ),
+            'duplicate-index'
+        );
+        expect(same).toHaveLength(1);
+        // a partial index on the primary key columns is not a copy of the key
+        expect(
+            only(
+                lint(base([{ name: 'p', columns: ['id'], where: 'a > 1' }])),
+                'duplicate-index'
+            )
+        ).toEqual([]);
     });
 
     it('flags an index that is only the start of a longer one', () => {
@@ -496,6 +551,28 @@ describe('duplicate-index and overlapping-index', () => {
 });
 
 describe('naming-case', () => {
+    it('CLI-184: offers no rename fix when the new name is already a column of the table', () => {
+        const t = tbl(
+            'user_accounts',
+            [
+                { name: 'id', pk: true },
+                { name: 'created_at' },
+                { name: 'createdAt' },
+                { name: 'first_name' },
+                { name: 'firstName' },
+                { name: 'first_Name' },
+            ],
+            { comments: 'x' }
+        );
+        const f = only(lint(diagram([t])), 'naming-case');
+        const byName = new Map(
+            f.map((x) => [(x.target as { columnName: string }).columnName, x])
+        );
+        expect(byName.get('createdAt')?.fix).toBeUndefined();
+        expect(byName.get('firstName')?.fix).toBeUndefined();
+        expect(byName.get('first_Name')?.fix).toBeUndefined();
+    });
+
     it('fails when snake_case and camelCase are mixed, flagging the minority with a rename fix', () => {
         const t = tbl(
             'user_accounts',

@@ -11,6 +11,18 @@ from qbase.shared.js import WHITESPACE_RUN, trim
 Desc = dict[str, Any]
 
 
+def index_extras(where: str | None, method: str | None) -> dict[str, str]:
+    """`where` and `method` of an index as the description keeps them: trimmed, empty and btree left out."""
+    w = trim(where or "")
+    m = trim(method or "").lower()
+    out: dict[str, str] = {}
+    if w:
+        out["where"] = w
+    if m and m != "btree":
+        out["method"] = m
+    return out
+
+
 def table_key(schema: str | None, name: str) -> str:
     return f"{'' if schema is None else schema}.{name}"
 
@@ -95,7 +107,12 @@ def metadata_to_desc(meta: Desc) -> Desc:
                 continue
             ordered = sorted(rows, key=lambda r: r["column_position"])
             indexes.append(
-                {"name": name, "unique": bool(ordered[0]["unique"]), "columns": [r["column"] for r in ordered]}
+                {
+                    "name": name,
+                    "unique": bool(ordered[0]["unique"]),
+                    "columns": [r["column"] for r in ordered],
+                    **index_extras(ordered[0].get("where"), ordered[0].get("index_type")),
+                }
             )
         unique_singles = {i["columns"][0] for i in indexes if i["unique"] and len(i["columns"]) == 1}
         columns: list[Desc] = []
@@ -175,7 +192,13 @@ def diagram_to_desc(diagram: Desc) -> Desc:
             )
         # an index on an expression has no field to point at; the database side leaves such indexes out too
         indexes = [
-            {"name": i["name"], "unique": bool(i.get("unique", False)), "columns": [field_name[x] for x in i["fieldIds"]], "id": i["id"]}
+            {
+                "name": i["name"],
+                "unique": bool(i.get("unique", False)),
+                "columns": [field_name[x] for x in i["fieldIds"]],
+                **index_extras(i.get("where"), i.get("type")),
+                "id": i["id"],
+            }
             for i in (t.get("indexes") or [])
             if len(i["fieldIds"]) > 0 and all(x in field_name for x in i["fieldIds"])
         ]

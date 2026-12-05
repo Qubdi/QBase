@@ -24,7 +24,24 @@ export interface IndexDesc {
     name: string;
     unique: boolean;
     columns: string[];
+    /** predicate of a partial index, without WHERE; absent for a full index */
+    where?: string;
+    /** access method in lower case (hash, gin, ...); absent for the default btree */
+    method?: string;
     id?: string;
+}
+
+/** `where` and `method` of an index as the description keeps them: trimmed, empty and btree left out. */
+export function indexExtras(
+    where: string | null | undefined,
+    method: string | null | undefined
+): { where?: string; method?: string } {
+    const w = (where ?? '').trim();
+    const m = (method ?? '').trim().toLowerCase();
+    return {
+        ...(w ? { where: w } : {}),
+        ...(m && m !== 'btree' ? { method: m } : {}),
+    };
 }
 
 export interface TableDesc {
@@ -137,6 +154,8 @@ export interface MetadataLike {
         column: string;
         unique: boolean | number;
         column_position: number;
+        index_type?: string | null;
+        where?: string | null;
     }>;
     fk_info: Array<{
         schema: string;
@@ -223,6 +242,7 @@ export function metadataToDesc(meta: MetadataLike): SchemaDesc {
                     name,
                     unique: Boolean(ordered[0].unique),
                     columns: ordered.map((r) => r.column),
+                    ...indexExtras(ordered[0].where, ordered[0].index_type),
                 };
             });
         const uniqueSingles = new Set(
@@ -299,6 +319,8 @@ export interface DiagramLike {
             name: string;
             unique: boolean;
             fieldIds: string[];
+            where?: string | null;
+            type?: string | null;
         }>;
     }>;
     relationships?: Array<{
@@ -348,6 +370,7 @@ export function diagramToDesc(diagram: DiagramLike): SchemaDesc {
                 name: i.name,
                 unique: i.unique,
                 columns: i.fieldIds.map((id) => fieldName.get(id) as string),
+                ...indexExtras(i.where, i.type),
                 id: i.id,
             }));
         return {
