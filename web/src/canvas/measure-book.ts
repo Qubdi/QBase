@@ -7,7 +7,6 @@ export interface MeasureState {
     sizes: Readonly<Record<Id, Size>>;
     /** records a size; false when it is the same as the known one */
     report(id: Id, size: Size): boolean;
-    forget(id: Id): void;
 }
 
 export type MeasureBook = StoreApi<MeasureState>;
@@ -31,14 +30,6 @@ export function createMeasureBook(): MeasureBook {
             if (same(get().sizes[id], rounded)) return false;
             set((s) => ({ sizes: { ...s.sizes, [id]: rounded } }));
             return true;
-        },
-        forget(id) {
-            if (!(id in get().sizes)) return;
-            set((s) => {
-                const sizes = { ...s.sizes };
-                delete sizes[id];
-                return { sizes };
-            });
         },
     }));
 }

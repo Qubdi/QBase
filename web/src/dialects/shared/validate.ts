@@ -31,7 +31,7 @@ export interface Masked {
  * Blanks comments and quoted text with spaces (line breaks stay), so that
  * checks see only code. Reports quoted text or comments left open.
  */
-export function maskCode(source: string, profile: LexProfile): Masked {
+function maskCode(source: string, profile: LexProfile): Masked {
     const problems: Diagnostic[] = [];
     let out = '';
     let line = 1;
