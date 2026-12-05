@@ -58,7 +58,7 @@ describe('EDT-190 renaming and deleting', () => {
         await userEvent.clear(box);
         await userEvent.type(box, 'mood{Enter}');
         expect(types(store)[0].name).toBe('mood');
-        await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+        await userEvent.click(screen.getByRole('button', { name: /^Actions/ }));
         await userEvent.click(
             await screen.findByRole('menuitem', { name: 'Delete Type' })
         );
@@ -220,13 +220,13 @@ describe('EDT-196 Highlight Fields', () => {
 
     it('Highlight Fields sets the one highlighted type, Clear Highlight clears it; nothing is undoable', async () => {
         const { store } = renderPanel(<UserTypesSection />, typed());
-        await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+        await userEvent.click(screen.getByRole('button', { name: /^Actions/ }));
         await userEvent.click(
             await screen.findByRole('menuitem', { name: 'Highlight Fields' })
         );
         expect(store.getState().ui.highlightedTypeId).toBe('a');
         expect(store.getState().history.undo).toHaveLength(0);
-        await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+        await userEvent.click(screen.getByRole('button', { name: /^Actions/ }));
         await userEvent.click(
             await screen.findByRole('menuitem', { name: 'Clear highlight' })
         );

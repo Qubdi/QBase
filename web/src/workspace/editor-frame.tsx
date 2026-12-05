@@ -181,7 +181,9 @@ const PageTitle: React.FC = () => {
     return (
         <Helmet>
             <title>
-                {name ? `QBase - ${name}` : t('editor.common.app.title')}
+                {name
+                    ? t('editor.common.app.titleNamed', { name })
+                    : t('editor.common.app.title')}
             </title>
         </Helmet>
     );

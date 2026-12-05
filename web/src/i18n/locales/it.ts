@@ -15,6 +15,7 @@ export const it = {
                 continue: 'Continua',
                 loading: 'Caricamento',
                 app: {
+                    titleNamed: 'QBase - {{name}}',
                     title: 'QBase - Diagrammi di schemi di database',
                     description:
                         'Diagrammi di schemi di database: importazione da un database attivo, pubblicazione di versioni, link di sola lettura, risincronizzazione e rilevamento delle differenze.',

@@ -209,6 +209,7 @@ export const workspace = {
     viewerPage: {
         brand: 'QBase',
         pageTitle: 'QBase - Shared diagram',
+        titleNamed: 'QBase - {{name}}',
         loading: 'Loading…',
         notPublishedTitle: 'Not published yet',
         notPublishedDetail:

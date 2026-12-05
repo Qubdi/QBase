@@ -156,7 +156,7 @@ describe('the menus of the side panel', () => {
     it('opens Table Actions to the right of its button', async () => {
         await openFirstTable();
         await userEvent.click(
-            screen.getByRole('button', { name: 'Table Actions' })
+            screen.getByRole('button', { name: /^Table Actions/ })
         );
         expect(alignOf(await screen.findByRole('menu'))).toBe('start');
     });
@@ -176,7 +176,7 @@ describe('the menus of the side panel', () => {
             item: { id: 'a', name: 'mood', kind: 'enum', values: [] },
         }).design;
         renderPanel(<UserTypesSection />, design);
-        await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+        await userEvent.click(screen.getByRole('button', { name: /^Actions/ }));
         expect(alignOf(await screen.findByRole('menu'))).toBe('start');
     });
 
@@ -186,7 +186,7 @@ describe('the menus of the side panel', () => {
             screen.getAllByRole('button', { name: 'Add Area' })[0]
         );
         await userEvent.click(
-            screen.getByRole('button', { name: 'Area actions' })
+            screen.getByRole('button', { name: /^Area actions/ })
         );
         expect(alignOf(await screen.findByRole('menu'))).toBe('start');
     });

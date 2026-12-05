@@ -29,7 +29,10 @@ const Shell: React.FC<React.PropsWithChildren<{ title?: string }>> = ({
                         : t('qubdi.adminUsers.shell.title')}
                 </title>
             </Helmet>
-            <nav className="flex h-12 items-center justify-between bg-background/80 px-4 backdrop-blur">
+            <nav
+                aria-label={t('qubdi.adminUsers.shell.topNavLabel')}
+                className="flex h-12 items-center justify-between bg-background/80 px-4 backdrop-blur"
+            >
                 <Link to="/" className="flex h-full items-center">
                     <Logo />
                 </Link>

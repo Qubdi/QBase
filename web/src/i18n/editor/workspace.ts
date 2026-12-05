@@ -14,6 +14,7 @@ export const workspaceStrings = {
         continue: 'Continue',
         loading: 'Loading',
         app: {
+            titleNamed: 'QBase - {{name}}',
             title: 'QBase - Database schema diagrams',
             description:
                 'Database schema diagrams: import a live database, publish versions, share read-only links, re-sync and detect drift.',

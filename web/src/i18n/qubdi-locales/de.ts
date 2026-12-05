@@ -624,6 +624,7 @@ export const de = {
             title: 'QBase - Admin',
             titleWithSection: 'QBase - Admin - {{section}}',
             backToEditor: 'Zurück zum Editor',
+            topNavLabel: 'Administration',
             notFound: 'Diese Seite wurde leider nicht gefunden.',
         },
         nav: {
@@ -778,6 +779,7 @@ export const de = {
             useSignOut: 'Verwenden Sie Abmelden im Kontomenü',
             deleteOf: '{{email}} löschen',
             deleteUserHint: 'Benutzer löschen',
+            deleteUserConfirm: 'Benutzer löschen',
             cannotDeleteSelf: 'Sie können sich nicht selbst löschen',
             pagerNoun: 'Benutzer',
             resetDescription:
@@ -1348,6 +1350,7 @@ export const de = {
         viewerPage: {
             brand: 'QBase',
             pageTitle: 'QBase - Geteiltes Diagramm',
+            titleNamed: 'QBase - {{name}}',
             loading: 'Wird geladen…',
             notPublishedTitle: 'Noch nicht veröffentlicht',
             notPublishedDetail:

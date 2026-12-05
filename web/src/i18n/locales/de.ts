@@ -16,6 +16,7 @@ export const de = {
                 continue: 'Weiter',
                 loading: 'Wird geladen',
                 app: {
+                    titleNamed: 'QBase - {{name}}',
                     title: 'QBase – Datenbankschema-Diagramme',
                     description:
                         'Datenbankschema-Diagramme: Importieren Sie eine laufende Datenbank, veröffentlichen Sie Versionen, teilen Sie schreibgeschützte Links, synchronisieren Sie erneut und erkennen Sie Abweichungen.',

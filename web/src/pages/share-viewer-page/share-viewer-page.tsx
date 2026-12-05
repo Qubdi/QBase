@@ -310,6 +310,15 @@ const ViewerBody: React.FC = () => {
             className="flex h-screen w-screen flex-col"
             data-testid="viewer-readonly"
         >
+            <Helmet>
+                <title>
+                    {share.title
+                        ? tr('qubdi.workspace.viewerPage.titleNamed', {
+                              name: share.title,
+                          })
+                        : tr('qubdi.workspace.viewerPage.pageTitle')}
+                </title>
+            </Helmet>
             <header className="flex items-center gap-3 border-b px-4 py-2">
                 <span className="font-semibold tracking-tight">
                     {tr('qubdi.workspace.viewerPage.brand')}

@@ -110,7 +110,7 @@ export const TableRow: React.FC<{
                         size="icon"
                         variant="ghost"
                         className={reveal}
-                        aria-label={text('common.focus')}
+                        aria-label={`${text('common.focus')}: ${entity.name}`}
                         onClick={() => focus(entity.id)}
                     >
                         <Crosshair />
@@ -178,7 +178,7 @@ export const TableRow: React.FC<{
                                 size="icon"
                                 variant="ghost"
                                 className="size-8 shrink-0"
-                                aria-label={text('tables.actions')}
+                                aria-label={`${text('tables.actions')}: ${entity.name}`}
                             >
                                 <MoreVertical />
                             </Button>

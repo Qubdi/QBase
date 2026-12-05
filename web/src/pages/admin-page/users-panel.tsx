@@ -874,7 +874,7 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
                                 }
                             }}
                         >
-                            {t('qubdi.adminUsers.users.deleteUserHint')}
+                            {t('qubdi.adminUsers.users.deleteUserConfirm')}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

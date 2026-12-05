@@ -15,6 +15,7 @@ export const fr = {
                 continue: 'Continuer',
                 loading: 'Chargement',
                 app: {
+                    titleNamed: 'QBase - {{name}}',
                     title: 'QBase – Diagrammes de schéma de base de données',
                     description:
                         'Diagrammes de schéma de base de données : importez une base en service, publiez des versions, partagez des liens en lecture seule, resynchronisez et détectez les écarts.',

@@ -94,7 +94,13 @@ export const MembersDialog: React.FC<MembersDialogProps> = ({
                                 >
                                     <span className="truncate">{m.email}</span>
                                     <span className="text-muted-foreground">
-                                        {m.role}
+                                        {t(
+                                            m.role === 'owner'
+                                                ? 'qubdi.account.home.roleOwner'
+                                                : m.role === 'editor'
+                                                  ? 'qubdi.account.home.roleEditor'
+                                                  : 'qubdi.account.home.roleViewer'
+                                        )}
                                     </span>
                                 </li>
                             ))}

@@ -165,7 +165,7 @@ describe('EDT-104 EDT-099 EDT-100 EDT-107 table actions', () => {
         );
         const menu = () =>
             userEvent.click(
-                screen.getByRole('button', { name: 'Table Actions' })
+                screen.getByRole('button', { name: /^Table Actions/ })
             );
         await menu();
         await userEvent.click(
@@ -173,7 +173,7 @@ describe('EDT-104 EDT-099 EDT-100 EDT-107 table actions', () => {
         );
         expect(names(store)).toEqual(['orders', 'orders_copy']);
         await userEvent.click(
-            screen.getAllByRole('button', { name: 'Table Actions' })[1]
+            screen.getAllByRole('button', { name: /^Table Actions/ })[1]
         );
         await userEvent.click(
             await screen.findByRole('menuitem', { name: 'Delete Table' })
@@ -186,7 +186,7 @@ describe('EDT-104 EDT-099 EDT-100 EDT-107 table actions', () => {
     it('offers Add index only for tables, and Change schema only with schemas', async () => {
         renderPanel(<TablesSection />, withTables(['orders'], 'mysql'));
         await userEvent.click(
-            screen.getByRole('button', { name: 'Table Actions' })
+            screen.getByRole('button', { name: /^Table Actions/ })
         );
         const menu = await screen.findByRole('menu');
         expect(within(menu).getByText('Add Index')).toBeTruthy();
@@ -200,7 +200,7 @@ describe('EDT-104 EDT-099 EDT-100 EDT-107 table actions', () => {
             panel: { onFocused: () => focused++ },
         });
         await userEvent.click(
-            screen.getByRole('button', { name: 'Focus on the canvas' })
+            screen.getByRole('button', { name: /^Focus on the canvas/ })
         );
         expect(store.getState().ui.selection).toEqual([
             design.entities.order[0],
@@ -250,7 +250,7 @@ describe('EDT-076 EDT-101 schemas', () => {
             withTables(['a', 'b'])
         );
         await userEvent.click(
-            screen.getAllByRole('button', { name: 'Table Actions' })[0]
+            screen.getAllByRole('button', { name: /^Table Actions/ })[0]
         );
         await userEvent.click(
             await screen.findByRole('menuitem', { name: 'Change Schema' })
