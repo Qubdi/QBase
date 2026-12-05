@@ -15,7 +15,7 @@ NODE_HOME="${NODE_HOME:-$(dirname "$(dirname "$(command -v node || echo "$HOME/.
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/qbase-pytest"
 mkdir -p "$CACHE"
 IMAGE=qbase-pytest:3.14
-PG_IMAGE=postgres:19-alpine
+PG_IMAGE=postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f   # keep equal to docker-compose.yaml (.github/scripts/check-postgres-digest.sh checks it)
 
 docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -q -t "$IMAGE" -f Dockerfile.test . >/dev/null || exit 1
 
