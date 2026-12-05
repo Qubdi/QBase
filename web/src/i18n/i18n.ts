@@ -4,6 +4,7 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { en } from './locales/en';
 import { languages } from './languages';
+import { toast } from '@/platform/toast/use-toast';
 import { localeTag } from './locale-tag';
 
 export { languages };
@@ -64,7 +65,14 @@ i18n.on('languageChanged', (lng) => {
         })
         .catch(() => {
             // the text stays in the last language that loaded, so lang and dir follow it
-            if (i18n.language === lng) setDocumentLanguage(shownLanguage);
+            if (i18n.language !== lng) return;
+            setDocumentLanguage(shownLanguage);
+            toast({
+                variant: 'destructive',
+                description: i18n.t('editor.settings.languageFailed', {
+                    lng: shownLanguage,
+                }),
+            });
         });
 });
 

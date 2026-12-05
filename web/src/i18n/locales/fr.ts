@@ -612,6 +612,8 @@ export const fr = {
                     dark: 'Sombre',
                 },
                 language: 'Langue',
+                languageFailed:
+                    "Cette langue n'a pas pu être chargée. Le texte reste dans la langue précédente.",
                 wheel: 'Molette de la souris',
                 wheelModes: {
                     pan: 'Déplace la vue',

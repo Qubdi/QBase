@@ -32,6 +32,44 @@ describe('toasts (SHL-087, SHL-088, SHL-089)', () => {
         expect(screen.getAllByRole('status')).toHaveLength(1);
     });
 
+    it('FE-064: an open error is not pushed out by a newer toast; the newer one waits its turn', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        render(<Toaster />);
+        act(() => {
+            toast({ title: 'Broke', variant: 'destructive' });
+        });
+        await screen.findByText('Broke');
+        act(() => {
+            toast({ title: 'Later' });
+        });
+        expect(screen.queryByText('Later')).toBeNull();
+        expect(screen.getByText('Broke')).toBeTruthy();
+        // the error closes by itself, then the waiting toast shows
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(7000);
+        });
+        expect(await screen.findByText('Later')).toBeTruthy();
+        expect(screen.queryByText('Broke')).toBeNull();
+    });
+
+    it('FE-064: a toast dismissed while it waits never shows', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        render(<Toaster />);
+        act(() => {
+            toast({ title: 'Broke2', variant: 'destructive' });
+        });
+        await screen.findByText('Broke2');
+        let waiting!: ReturnType<typeof toast>;
+        act(() => {
+            waiting = toast({ title: 'Never' });
+            waiting.dismiss();
+        });
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(7000);
+        });
+        expect(screen.queryByText('Never')).toBeNull();
+    });
+
     it('SHL-087: title, description, action, close button, default and destructive variants', async () => {
         render(<Toaster />);
         act(() => {

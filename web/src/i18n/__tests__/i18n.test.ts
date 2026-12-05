@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { useToast } from '@/platform/toast/use-toast';
+import { renderHook } from '@testing-library/react';
 import { i18n, i18nReady, languages } from '../i18n';
 import { languages as listed } from '../languages';
 import { fr } from '../locales/fr';
@@ -56,6 +58,21 @@ describe('lazy translations', () => {
         await i18n.changeLanguage('xx');
         await i18n.changeLanguage('en');
         expect(i18n.t('editor.common.cancel')).toBe('Cancel');
+    });
+
+    it('keeps the old language and says so when a language file fails to load (CLI-173)', async () => {
+        const { result } = renderHook(() => useToast());
+        const add = vi
+            .spyOn(i18n, 'addResourceBundle')
+            .mockImplementation(() => {
+                throw new Error('chunk failed');
+            });
+        await i18n.changeLanguage('ru');
+        await expect.poll(() => result.current.toasts.length).toBe(1);
+        expect(result.current.toasts[0].variant).toBe('destructive');
+        expect(document.documentElement.lang).toBe('en');
+        add.mockRestore();
+        await i18n.changeLanguage('en');
     });
 
     it('serves a regional code from its base language file', async () => {

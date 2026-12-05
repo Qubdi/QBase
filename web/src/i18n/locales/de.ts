@@ -593,6 +593,8 @@ export const de = {
                     dark: 'Dunkel',
                 },
                 language: 'Sprache',
+                languageFailed:
+                    'Diese Sprache konnte nicht geladen werden. Der Text bleibt in der vorherigen Sprache.',
                 wheel: 'Mausrad',
                 wheelModes: {
                     pan: 'Verschiebt die Ansicht',

@@ -606,6 +606,8 @@ export const it = {
                     dark: 'Scuro',
                 },
                 language: 'Lingua',
+                languageFailed:
+                    'Impossibile caricare questa lingua. Il testo resta nella lingua precedente.',
                 wheel: 'Rotellina del mouse',
                 wheelModes: {
                     pan: 'Sposta la vista',

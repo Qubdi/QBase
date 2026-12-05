@@ -5,6 +5,8 @@ export const settingsStrings = {
     theme: 'Color theme',
     themes: { system: 'Match system', light: 'Light', dark: 'Dark' },
     language: 'Language',
+    languageFailed:
+        'This language could not be loaded. The text stays in the previous language.',
     wheel: 'Mouse wheel',
     wheelModes: { pan: 'Moves the view', zoom: 'Zooms the view' },
     cardinality: 'Show relationship cardinality',

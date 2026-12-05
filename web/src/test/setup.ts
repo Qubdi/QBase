@@ -3,6 +3,7 @@ import { expect, afterEach } from 'vitest';
 import { cleanup, configure } from '@testing-library/react';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import { i18nReady } from '../i18n/i18n';
+import { clearToasts } from '../platform/toast/use-toast';
 import { provideDialectTypes } from '../qbase/dialect-types';
 
 expect.extend(matchers);
@@ -19,4 +20,6 @@ await i18nReady;
 
 afterEach(() => {
     cleanup();
+    // the toast list is module-wide: an open error from one test must not hold the slot in the next
+    clearToasts();
 });
