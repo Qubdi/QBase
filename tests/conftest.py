@@ -127,6 +127,7 @@ def fake_qauth() -> Iterator[FakeQauth]:
         [_node(), str(REPO / "tests" / "fake_qauth" / "server.mjs"), "0"],
         stdout=subprocess.PIPE,
         text=True,
+        env={**os.environ, "FAKE_QAUTH_CLIENT_ID": TEST_QAUTH_CLIENT_ID},
     )
     try:
         assert proc.stdout is not None

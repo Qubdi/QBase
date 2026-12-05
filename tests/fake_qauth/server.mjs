@@ -3,6 +3,7 @@
 // through QAUTH_URL. It has no dependencies.
 //
 //   node tests/fake_qauth/server.mjs [port]      prints the address it listens on
+//   FAKE_QAUTH_CLIENT_ID=<id>                    when set, a sign-in with any other client_id is refused (401 invalid_client)
 //
 // What QBase calls (all under /auth):
 //   POST /login           {email, password, client_id}     -> tokens | {status:'mfa_required', mfa_ticket}
@@ -19,6 +20,7 @@
 //   POST /reset                                     forget everything
 //   POST /people   {email, password?, verified?, mfaCode?, poolAdmin?}   add or replace a person (poolAdmin, default true: may invite)
 //   POST /state    {down?, locked?}                 down: drop every connection; locked: answer 429
+//   POST /age      {ms}                             move the fake's clock forward: tickets, tokens and step-ups expire
 //   POST /end-sign-ins {email}                      every refresh token of that person dies
 //   POST /set-email {email, to}                     the person's address changes at QAuth
 //   GET  /seen                                      {ips, loggedOut, logins, refreshes}
@@ -29,6 +31,10 @@ import process from 'node:process';
 
 const DEFAULT_PASSWORD = 'Pw-from-QAuth-1!';
 const MIN_PASSWORD = 12;
+const TICKET_TTL_MS = 5 * 60_000;
+const ACCESS_TTL_MS = 15 * 60_000;
+const REFRESH_TTL_MS = 30 * 24 * 3_600_000;
+const STEP_UP_TTL_MS = 5 * 60_000;
 
 export function createFakeQauth() {
     const fresh = () => ({
@@ -36,7 +42,9 @@ export function createFakeQauth() {
         refreshTokens: new Map(), // refresh token -> email
         access: new Map(), // access token -> email
         tickets: new Map(), // mfa ticket -> email
-        stepped: new Set(), // emails that stepped up
+        stepped: new Map(), // access token -> when it stepped up (a step-up belongs to one sign-in)
+        born: new Map(), // any ticket or token -> when it was made
+        skew: 0, // ms the clock was moved by /__test/age
         invites: new Set(), // invitation tokens not yet used
         down: false,
         locked: false,
@@ -48,9 +56,14 @@ export function createFakeQauth() {
     });
     let s = fresh();
 
+    const now = () => Date.now() + s.skew;
+    const alive = (key, ttl) => now() - (s.born.get(key) ?? 0) < ttl;
+
     const tokensFor = (p) => {
         const at = `at-${++s.n}`;
         const rt = `rt-${++s.n}`;
+        s.born.set(at, now());
+        s.born.set(rt, now());
         s.access.set(at, p.email);
         s.refreshTokens.set(rt, p.email);
         return {
@@ -63,8 +76,12 @@ export function createFakeQauth() {
 
     const person = (req) => {
         const m = /^Bearer (.+)$/.exec(req.headers.authorization ?? '');
-        return m ? s.people.get(s.access.get(m[1]) ?? '') : undefined;
+        return m && alive(m[1], ACCESS_TTL_MS)
+            ? s.people.get(s.access.get(m[1]) ?? '')
+            : undefined;
     };
+
+    const alive2 = (at, ttl) => at !== undefined && now() - at < ttl;
 
     const bearer = (req) =>
         /^Bearer (.+)$/.exec(req.headers.authorization ?? '')?.[1];
@@ -117,6 +134,8 @@ export function createFakeQauth() {
         } else if (path === '/__test/state') {
             if (body.down !== undefined) s.down = body.down;
             if (body.locked !== undefined) s.locked = body.locked;
+        } else if (path === '/__test/age') {
+            s.skew += Number(body.ms ?? 0);
         } else if (path === '/__test/end-sign-ins') {
             const email = String(body.email).toLowerCase();
             for (const [rt, e] of s.refreshTokens)
@@ -164,35 +183,39 @@ export function createFakeQauth() {
                     {},
                     { 'retry-after': '30' }
                 );
+            const expected = process.env.FAKE_QAUTH_CLIENT_ID;
+            if (expected && body.client_id !== expected)
+                return fail(res, 401, 'invalid_client');
             const p = s.people.get(String(body.email ?? '').toLowerCase());
             if (!p || p.password !== body.password)
                 return fail(res, 401, 'invalid_credentials');
             if (p.mfaCode) {
                 const ticket = `ticket-${++s.n}`;
                 s.tickets.set(ticket, p.email);
+                s.born.set(ticket, now());
                 return send(res, 200, {
                     status: 'mfa_required',
                     mfa_ticket: ticket,
                 });
             }
-            s.stepped.delete(p.email); // a new sign-in is a new session
             return send(res, 200, tokensFor(p));
         }
         if (req.method === 'POST' && path === '/auth/mfa/verify') {
             s.ips.push(ip);
-            const p = s.people.get(s.tickets.get(body.ticket) ?? '');
+            const p = alive(body.ticket, TICKET_TTL_MS)
+                ? s.people.get(s.tickets.get(body.ticket) ?? '')
+                : undefined;
             if (!p) return fail(res, 401, 'invalid_ticket');
             if (body.code !== p.mfaCode) return fail(res, 401, 'invalid_code');
             s.tickets.delete(body.ticket);
-            s.stepped.delete(p.email);
             return send(res, 200, tokensFor(p));
         }
         if (req.method === 'POST' && path === '/auth/refresh') {
             s.ips.push(ip);
             s.refreshes++;
-            const p = s.people.get(
-                s.refreshTokens.get(body.refresh_token) ?? ''
-            );
+            const p = alive(body.refresh_token, REFRESH_TTL_MS)
+                ? s.people.get(s.refreshTokens.get(body.refresh_token) ?? '')
+                : undefined;
             if (!p) return fail(res, 401, 'invalid_token');
             s.refreshTokens.delete(body.refresh_token);
             return send(res, 200, tokensFor(p));
@@ -243,7 +266,7 @@ export function createFakeQauth() {
                 return fail(res, 403, 'mfa_code_required');
             if (p.mfaCode && body.mfa_code !== p.mfaCode)
                 return fail(res, 403, 'invalid_code');
-            s.stepped.add(p.email);
+            s.stepped.set(bearer(req), now());
             return send(res, 204);
         }
         if (
@@ -252,7 +275,7 @@ export function createFakeQauth() {
         ) {
             const p = person(req);
             if (!p) return fail(res, 401, 'invalid_token');
-            if (!s.stepped.has(p.email))
+            if (!alive2(s.stepped.get(bearer(req)), STEP_UP_TTL_MS))
                 return fail(res, 403, 'step_up_required');
             if (!p.poolAdmin) return fail(res, 403, 'forbidden');
             const token = `invite-${++s.n}`;
