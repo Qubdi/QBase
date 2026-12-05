@@ -34,5 +34,7 @@ def test_answers_as_the_typescript_did(path: Path) -> None:
     for index, case in enumerate(spec["cases"]):
         # a call may not change what it was given
         args = json.loads(json.dumps(case["args"]))
+        before = json.loads(json.dumps(args))
         got = json.loads(json.dumps(fn(*args), ensure_ascii=False))
+        assert args == before, f"case {index} of {path.name}: the call changed its input"
         assert got == case["output"], f"case {index} of {path.name}: {json.dumps(case['args'])[:300]}"

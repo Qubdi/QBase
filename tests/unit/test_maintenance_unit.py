@@ -74,7 +74,9 @@ def test_lets_the_first_run_finish_then_never_runs_again_after_an_immediate_stop
     async def go(conn):
         db = db_client.create_db(database_url)
         try:
+            expired(conn, user.id, "first")
             stop = maintenance.start_maintenance(db, CONFIG, 60_000)
+            await wait_for(lambda: sessions_left(conn) == [])  # the first run finished
             await stop()
             expired(conn, user.id, "late")
             await asyncio.sleep(0.05)

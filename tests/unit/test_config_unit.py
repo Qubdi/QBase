@@ -193,8 +193,10 @@ class TestBootTimeValidation:
     def test_accepts_the_longest_session_a_year_count_allows(self):
         assert load_config({"SESSION_DAYS": "3650"}).session_days == 3650
         # and an expiry that long is a real date (Number.isNaN(Date) -> no OverflowError)
-        expiry = datetime.now(timezone.utc) + timedelta(days=3650)
-        assert expiry.timestamp() == expiry.timestamp()
+        before = datetime.now(timezone.utc)
+        expiry = before + timedelta(days=3650)
+        assert expiry - before == timedelta(days=3650)
+        assert expiry.year >= before.year + 9
 
     class TestIntrospectAllowHosts:
         @staticmethod

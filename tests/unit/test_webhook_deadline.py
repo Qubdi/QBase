@@ -24,6 +24,13 @@ import time
 from helpers import impl
 
 
+def closed_port() -> int:
+    """A port that was free a moment ago and has nothing listening on it."""
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
 def webhook():
     return impl("qbase.drift.webhook")
 
@@ -120,7 +127,7 @@ class TestWebhookUrlScheme:
         assert "error" in parse("ftp://hooks.example.com/x", ["hooks.example.com"])
 
     def test_refuses_to_send_over_http_to_a_host_the_list_does_not_name(self):
-        r = asyncio.run(webhook().post_json("http://127.0.0.1:9/h", {}, allow=[]))
+        r = asyncio.run(webhook().post_json(f"http://127.0.0.1:{closed_port()}/h", {}, allow=[]))
         assert r["ok"] is False
         assert re.search(r"https", r["error"])
 
@@ -139,6 +146,7 @@ class TestPostJsonFailuresAnswerWithAFixedText:
     def test_does_not_pass_on_the_driver_text_of_a_refused_connection(self):
         w = webhook()
         reasons: list[str] = []
-        r = asyncio.run(w.post_json("http://127.0.0.1:9/h", {}, allow=["127.0.0.1"], on_failure=reasons.append))
+        port = closed_port()
+        r = asyncio.run(w.post_json(f"http://127.0.0.1:{port}/h", {}, allow=["127.0.0.1"], on_failure=reasons.append))
         assert r == {"ok": False, "error": w.WEBHOOK_CONNECTION_FAILED}
         assert re.search(r"ECONNREFUSED|refused", " ".join(reasons), re.I)

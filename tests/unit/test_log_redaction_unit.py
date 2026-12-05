@@ -31,6 +31,8 @@ class TestRequestLog:
         assert redact("/s/abc123") == "/s/[redacted]"
         assert redact("/s/abc123/events") == "/s/[redacted]/events"
         assert redact("/s/abc123?x=1") == "/s/[redacted]?x=1"
+        assert redact("/api/s/abc123") == "/api/s/[redacted]"
+        assert redact("/api/s/abc123/events?x=1") == "/api/s/[redacted]/events?x=1"
 
     def test_leaves_every_other_path_alone(self):
         for url in UNTOUCHED:
