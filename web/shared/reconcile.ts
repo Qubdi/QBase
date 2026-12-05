@@ -151,7 +151,9 @@ function pairUp<T>(
         const index = new Map<string, T[]>();
         for (const x of r) {
             const k = rightKeys[i](x);
-            index.set(k, [...(index.get(k) ?? []), x]);
+            const bucket = index.get(k);
+            if (bucket) bucket.push(x);
+            else index.set(k, [x]);
         }
         // a key two left items share is ambiguous from their side too
         const leftCounts = new Map<string, number>();
@@ -581,10 +583,10 @@ function diffRelationships(
     // same signature = same relationship (name differences do not matter)
     const dbBySig = new Map<string, RelationshipDesc[]>();
     for (const r of dbRelationships) {
-        dbBySig.set(relSignature(r), [
-            ...(dbBySig.get(relSignature(r)) ?? []),
-            r,
-        ]);
+        const sig = relSignature(r);
+        const bucket = dbBySig.get(sig);
+        if (bucket) bucket.push(r);
+        else dbBySig.set(sig, [r]);
     }
     for (const m of mapped) {
         const hit = (dbBySig.get(relSignature(m.translated)) ?? []).find(

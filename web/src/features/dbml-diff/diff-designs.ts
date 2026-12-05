@@ -188,20 +188,23 @@ export function diffDesigns(current: Design, parsed: Design): DesignDiff {
     );
     diff.tables.added = diff.tables.added.filter((id) => !renamedNew.has(id));
 
-    const before = new Map<string, Id>();
+    const before = new Map<string, Id[]>();
     for (const link of listOf(current.links)) {
         const sig = linkSignature(current, link);
-        if (sig) before.set(sig, link.id);
+        if (sig) before.set(sig, [...(before.get(sig) ?? []), link.id]);
     }
-    const kept = new Set<string>();
+    // duplicates of one signature pair up one for one; extras are added/removed
+    const seen = new Map<string, number>();
     for (const link of listOf(parsed.links)) {
         const sig = linkSignature(parsed, link, newKeyToOld);
         if (!sig) continue;
-        if (before.has(sig)) kept.add(sig);
-        else diff.links.added.push(link.id);
+        const n = seen.get(sig) ?? 0;
+        seen.set(sig, n + 1);
+        if (n >= (before.get(sig)?.length ?? 0)) diff.links.added.push(link.id);
     }
-    for (const [sig, id] of before)
-        if (!kept.has(sig)) diff.links.removed.push(id);
+    for (const [sig, ids] of before)
+        for (const id of ids.slice(seen.get(sig) ?? 0))
+            diff.links.removed.push(id);
 
     const oldTypes = new Map(
         listOf(current.userTypes).map((t) => [typeKey(current, t), t])

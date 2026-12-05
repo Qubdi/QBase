@@ -103,7 +103,7 @@ export function canonicalType(raw: string): string {
         cut -= 2;
     const arrays = lower.slice(cut);
     const base = lower.slice(0, cut).trim();
-    return `${ALIASES[base] ?? base}${arrays}`;
+    return `${Object.hasOwn(ALIASES, base) ? ALIASES[base] : base}${arrays}`;
 }
 
 // --- conversion from an introspection (QBase's metadata format) -----------
