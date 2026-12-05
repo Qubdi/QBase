@@ -44,8 +44,11 @@ export interface TopNavbarProps {
 export const TopNavbar: React.FC<TopNavbarProps> = ({ commands }) => {
     const { t } = useTranslation();
     return (
-        <header className="relative z-10 grid h-12 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b bg-background px-4">
-            <Slot name="navbar-left" className="flex items-center gap-2">
+        <header className="relative z-10 grid min-h-12 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 border-b bg-background px-4 max-lg:grid-cols-[minmax(0,auto)_minmax(0,1fr)] max-lg:gap-y-1 max-lg:py-1">
+            <Slot
+                name="navbar-left"
+                className="flex min-w-0 flex-wrap items-center gap-2"
+            >
                 <Link
                     to="/"
                     aria-label={t('editor.workspace.navbar.home')}
@@ -55,12 +58,15 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ commands }) => {
                 </Link>
                 <Menus commands={commands} />
             </Slot>
-            <DiagramName />
+            {/* below 1024 px the name drops to a row of its own, so nothing is cut (FE-073) */}
+            <div className="flex min-w-0 justify-center max-lg:order-last max-lg:col-span-2">
+                <DiagramName />
+            </div>
             <Slot
                 name="navbar-right"
-                className="flex items-center justify-end gap-2"
+                className="flex min-w-0 flex-wrap items-center justify-end gap-2"
             >
-                <div className="hidden items-center gap-2 sm:flex">
+                <div className="hidden flex-wrap items-center justify-end gap-2 sm:flex">
                     <SaveAndPublishControls />
                     <AccountMenu />
                 </div>
@@ -88,8 +94,8 @@ export const MobileNavbar: React.FC<MobileNavbarProps> = ({
 }) => {
     const { t } = useTranslation();
     return (
-        <header className="relative z-10 grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[44px_auto_auto] border-b bg-background pb-1">
-            <div className="col-start-1 row-start-1 flex items-center gap-2 pl-3">
+        <header className="relative z-10 grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[44px_auto_auto] overflow-x-clip border-b bg-background pb-1">
+            <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 pl-3">
                 <Button
                     variant="ghost"
                     size="icon"
@@ -107,7 +113,7 @@ export const MobileNavbar: React.FC<MobileNavbarProps> = ({
             </div>
             <Slot
                 name="navbar-right"
-                className="col-start-3 row-start-1 flex items-center gap-1 pr-4"
+                className="col-start-3 row-start-1 flex min-w-0 items-center gap-1 pr-2"
             >
                 <AccountMenu />
                 <LanguageButton />
