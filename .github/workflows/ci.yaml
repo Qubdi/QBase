@@ -207,6 +207,10 @@ jobs:
       - name: Audit server dependencies
         run: bash scripts/audit.sh
 
+      # every package the image ships needs a permissive (or reviewed) licence: policy in scripts/licences.py
+      - name: Check the licences of the server dependencies
+        run: bash scripts/licences.sh
+
       - name: Scan for committed secrets
         run: >-
           docker run --rm -v "${{ github.workspace }}:/repo"
