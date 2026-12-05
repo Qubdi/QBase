@@ -140,6 +140,12 @@ export const FieldRow = memo(function FieldRow({
             }}
             onMouseEnter={hoverStart}
             onMouseLeave={hoverEnd}
+            // keyboard focus on the row or inside it shows the same card
+            onFocus={(e) => setCard(e.currentTarget)}
+            onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                    hoverEnd();
+            }}
         >
             {(handles ? (['l', 'r'] as const) : []).map((side) => (
                 <Handle
