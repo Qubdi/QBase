@@ -22,9 +22,8 @@ QBase with the id QAuth gave it, and `seed.mjs` signs each person in once, which
 sign-in in `login-storm` and `mixed` therefore goes through QAuth, which hashes the password, so `login-storm` measures
 QBase and QAuth together; QAuth's per-address limits are raised for the same reason as QBase's.
 
-The server under test is the image built from this checkout (`server/Dockerfile`). To compare it with the Node server that
-was removed from this branch, build the Node reference image from the `node-reference` tag and name it:
-`LOAD_APP_IMAGE=qbase-node:ref bash scripts/load/run.sh mixed`.
+The server under test is the image built from this checkout (`server/Dockerfile`); `LOAD_APP_IMAGE` names another image to
+compare it with.
 
 ## Scenarios
 
@@ -52,7 +51,7 @@ Set in the environment, e.g. `VUS=200 DURATION=5m bash scripts/load/run.sh mixed
 | `VIEWERS`, `PUBLISHES`, `SSE_P95_MS` | 500, 5, 2000 | the `sse` scenario |
 | `LOAD_APP_CPUS`, `LOAD_APP_MEM` | 2, 1g | what the server container may use |
 | `LOAD_QAUTH_CPUS`, `LOAD_QAUTH_MEM` | 2, 2g | what the QAuth container may use |
-| `LOAD_APP_IMAGE` | built from this checkout | the server image to test (for example the Node reference image `qbase-node:ref`) |
+| `LOAD_APP_IMAGE` | built from this checkout | the server image to test (another QBase image to compare) |
 | `DB_POOL_MAX` | 10 | the server's connection pool, as in production |
 
 The database password, the key that encrypts saved connections and the secrets of QAuth and the password every account is registered with at QAuth are random and made for each run by `run.sh` (nothing in the

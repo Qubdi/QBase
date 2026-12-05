@@ -7,8 +7,7 @@
 # port and is removed at the end, also on failure or Ctrl-C.
 #   e2e/run-server-flows.sh [shots-dir]
 #   ONLY=S3,S5 e2e/run-server-flows.sh     (run some flows only)
-#   APP_IMAGE=<image> e2e/run-server-flows.sh   (run this image, e.g. the Node reference image
-#       qbase-node:ref built from the node-reference tag; default: the image built from this checkout)
+#   APP_IMAGE=<image> e2e/run-server-flows.sh   (run this image; default: the image built from this checkout)
 #   QAUTH_VERSION=1.0.1 picks another QAuth release (image qubdi/qauth).
 # Needs the images postgres:19-alpine, postgres:19, qubdi/qauth, python:3.14-slim and mcr.microsoft.com/playwright:v1.49.1-noble@sha256:70e367e0cbf60340a5b5fd562f6247a34eb3196efab9f88a3dd56482d9fe09d2
 # (docker pull once). The app image qbtest-app is built from this checkout on every run and
@@ -105,8 +104,8 @@ docker run -d --name "$APP" --network "$NET" \
     -e QAUTH_URL="http://$QA:8080" -e QAUTH_CLIENT_ID="$CLIENT_ID" -e COOKIE_SECURE=false \
     -e AUTH_RATE_LIMIT=1000 -e LOG_LEVEL=warn -e PORT=3001 \
     "$IMG" >/dev/null || exit 1
-# the image has either Python (the Python server) or Node (the Node server): ask whichever it has
-HEALTH='if command -v python >/dev/null 2>&1; then python -c "import urllib.request as u;u.urlopen(\"http://127.0.0.1:3001/health\",timeout=3)"; else node -e "fetch(\"http://127.0.0.1:3001/health\").then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"; fi'
+# the image is the Python server: ask it with Python
+HEALTH='python -c "import urllib.request as u;u.urlopen(\"http://127.0.0.1:3001/health\",timeout=3)"'
 i=0
 until docker exec "$APP" sh -c "$HEALTH" >/dev/null 2>&1; do
     i=$((i + 1))
