@@ -643,7 +643,16 @@ export function readStatements(
     };
     const diagnostics: Diagnostic[] = [];
     const ctx: ReadContext = { profile, source: text, diagnostics };
-    const source = profile.lex.dollarStrings ? blankCopyData(text) : text;
+    const source = profile.lex.dollarStrings
+        ? blankCopyData(text, (line) =>
+              diagnostics.push({
+                  severity: 'warning',
+                  message:
+                      'COPY data is never closed by a line holding only \\.; everything after it was skipped',
+                  line,
+              })
+          )
+        : text;
     ctx.source = source;
     const { tokens } = lex(source, profile.lex);
     const statements = splitStatements(tokens, profile.goBatches);

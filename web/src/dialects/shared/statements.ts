@@ -101,16 +101,23 @@ export function splitStatements(
  * PostgreSQL dumps carry table data after `COPY ... FROM stdin;` up to a line
  * that is `\.`. The rows are blanked (line breaks stay) so they are not lexed.
  */
-export function blankCopyData(text: string): string {
+export function blankCopyData(
+    text: string,
+    /** told the 1-based line of a COPY whose data never ends with `\.` */
+    onUnterminated?: (line: number) => void
+): string {
     const lines = text.split('\n');
     let skipping = false;
+    let startedAt = 0;
     for (let i = 0; i < lines.length; i++) {
         if (skipping) {
             if (lines[i].trim() === '\\.') skipping = false;
             lines[i] = '';
         } else if (/^\s*COPY\b.*\bFROM\s+stdin\b/i.test(lines[i])) {
             skipping = true;
+            startedAt = i + 1;
         }
     }
+    if (skipping) onUnterminated?.(startedAt);
     return lines.join('\n');
 }
