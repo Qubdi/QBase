@@ -1,8 +1,9 @@
 import sys, subprocess, hmac, hashlib, struct, time, base64
 sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 from common import call
-Q = "http://127.0.0.1:18080/auth"
-B = "http://127.0.0.1:13001"
+Q = f"http://127.0.0.1:{__import__('os').environ.get('LIVE_QAUTH_PORT', '18080')}/auth"
+BP = __import__('os').environ.get('LIVE_QBASE_PORT', '13001')
+B = f"http://127.0.0.1:{__import__('os').environ.get('LIVE_QBASE_PORT', '13001')}"
 PW = "Live-test-Passphrase-42!"
 ids = dict(l.strip().split("=", 1) for l in open(__import__("os").environ.get("IDS_ENV", "ids.env")) if "=" in l)
 CID = ids["CLIENT_ID"]
@@ -21,7 +22,7 @@ def totp(secret):
     o = d[-1] & 15
     return f"{(struct.unpack('>I', d[o:o+4])[0] & 0x7fffffff) % 1000000:06d}"
 def psql(sql):
-    return subprocess.run(["docker", "exec", "live-qbase-db", "psql", "-U", "qbase", "-d", "qbase", "-tAc", sql], capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["docker", "exec", __import__("os").environ.get("LIVE_QBASE_DB", "live-qbase-db"), "psql", "-U", "qbase", "-d", "qbase", "-tAc", sql], capture_output=True, text=True).stdout.strip()
 
 print("QBase in QAuth mode, against a real QAuth")
 s, b, _ = call("GET", f"{B}/auth/setup-status")
@@ -125,13 +126,13 @@ browser = cookie_of(h)
 check("a browser session at QAuth (refresh cookie)", bool(browser), (s, b))
 verifier = base64.urlsafe_b64encode(os.urandom(48)).rstrip(b"=").decode()
 challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
-params = {"response_type": "code", "client_id": CID, "redirect_uri": "http://localhost:13001/cb", "scope": "openid email offline_access",
+params = {"response_type": "code", "client_id": CID, "redirect_uri": f"http://localhost:{BP}/cb", "scope": "openid email offline_access",
           "state": "s1", "nonce": "n1", "code_challenge": challenge, "code_challenge_method": "S256"}
 st, hd, _ = get_nr(f"{Q}/oidc/authorize?" + urllib.parse.urlencode(params), browser)
 loc = hd.get("location") or hd.get("Location") or ""
 code = urllib.parse.parse_qs(urllib.parse.urlsplit(loc).query).get("code", [""])[0]
 check("authorize hands back a code (PKCE)", st == 302 and code, (st, loc))
-st, tok = form(f"{Q}/oidc/token", {"grant_type": "authorization_code", "code": code, "redirect_uri": "http://localhost:13001/cb", "code_verifier": verifier, "client_id": CID})
+st, tok = form(f"{Q}/oidc/token", {"grant_type": "authorization_code", "code": code, "redirect_uri": f"http://localhost:{BP}/cb", "code_verifier": verifier, "client_id": CID})
 check("the token endpoint gives an ID token, an access token and a refresh token", st == 200 and tok.get("id_token") and tok.get("refresh_token"), (st, tok))
 st, tok2 = form(f"{Q}/oidc/token", {"grant_type": "refresh_token", "refresh_token": tok.get("refresh_token", ""), "client_id": CID})
 check("the refresh token gives new tokens and a successor", st == 200 and tok2.get("refresh_token") and tok2["refresh_token"] != tok["refresh_token"], (st, tok2))
@@ -141,8 +142,8 @@ st, _ = form(f"{Q}/oidc/revoke", {"token": tok2["refresh_token"], "client_id": C
 check("the app withdraws its refresh token", st == 200, st)
 st, again = form(f"{Q}/oidc/token", {"grant_type": "refresh_token", "refresh_token": tok2["refresh_token"], "client_id": CID})
 check("a withdrawn refresh token no longer works", st == 400 and again.get("error") == "invalid_grant", (st, again))
-st, hd, _ = get_nr(f"{Q}/oidc/logout?" + urllib.parse.urlencode({"id_token_hint": tok["id_token"], "post_logout_redirect_uri": "http://localhost:13001/signed-out", "state": "bye"}), browser)
-check("RP-initiated logout ends the sign-in and returns to the app", st == 302 and (hd.get("location") or "") == "http://localhost:13001/signed-out?state=bye", (st, hd.get("location")))
+st, hd, _ = get_nr(f"{Q}/oidc/logout?" + urllib.parse.urlencode({"id_token_hint": tok["id_token"], "post_logout_redirect_uri": f"http://localhost:{BP}/signed-out", "state": "bye"}), browser)
+check("RP-initiated logout ends the sign-in and returns to the app", st == 302 and (hd.get("location") or "") == f"http://localhost:{BP}/signed-out?state=bye", (st, hd.get("location")))
 s, b, _ = call("GET", f"{Q}/me", None, {"authorization": "Bearer " + b["access_token"]})
 check("the QAuth session of that browser is over", s == 401, (s, b))
 
