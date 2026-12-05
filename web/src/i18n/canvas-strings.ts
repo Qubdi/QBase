@@ -89,7 +89,7 @@ export const canvas = {
             text: 'These two fields already have a relationship between them',
         },
     },
-    region: { rename: 'Area name' },
+    region: { rename: 'Area name', defaultName: 'Area {{number}}' },
     memo: {
         placeholder: 'Double-click to write (Markdown format)',
         edit: 'Note text',

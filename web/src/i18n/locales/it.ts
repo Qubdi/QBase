@@ -1000,6 +1000,7 @@ export const it = {
             },
             region: {
                 rename: "Nome dell'area",
+                defaultName: 'Area {{number}}',
             },
             memo: {
                 placeholder: 'Nota vuota',

@@ -5,6 +5,7 @@ import type { Size } from '@/core/model/region-membership';
 import type { Entity } from '@/core/model/entity';
 import type { Id } from '@/core/model/id';
 import { createRegion } from '@/core/model/defaults';
+import { areaName } from '@/lib/area-name';
 import { REGION_SIZE } from '@/core/model/region';
 import type { EditorStore } from '@/store/editor-store';
 import {
@@ -46,6 +47,7 @@ export function moveToNewArea(
 ): boolean {
     const state = store.getState();
     const region = createRegion(state.design, {
+        nameOf: areaName,
         box: { x: Math.round(at.x), y: Math.round(at.y), ...REGION_SIZE },
     });
     const insert: Command = {

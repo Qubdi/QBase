@@ -1005,6 +1005,7 @@ export const fr = {
             },
             region: {
                 rename: 'Nom de la zone',
+                defaultName: 'Zone {{number}}',
             },
             memo: {
                 placeholder: 'Note vide',

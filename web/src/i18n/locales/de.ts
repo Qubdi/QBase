@@ -983,6 +983,7 @@ export const de = {
             },
             region: {
                 rename: 'Bereichsname',
+                defaultName: 'Bereich {{number}}',
             },
             memo: {
                 placeholder: 'Leere Notiz',

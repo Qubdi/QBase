@@ -7,6 +7,7 @@ import {
     FileText,
 } from 'lucide-react';
 import { planAddNote, planAddRegion } from '@/core/commands/plan-visual';
+import { areaName } from '@/lib/area-name';
 import type { Entity } from '@/core/model/entity';
 import { ownerFromSelection, ownerName } from '@/core/model/memo-owner';
 import { cn } from '@/lib/utils/utils';
@@ -263,7 +264,12 @@ const AreasList: React.FC = () => {
                 filterLabel={text('visuals.areaFilter')}
                 dragKind="area"
                 addLabel={text('visuals.addArea')}
-                onAdd={locked ? undefined : () => edit(planAddRegion(design))}
+                onAdd={
+                    locked
+                        ? undefined
+                        : () =>
+                              edit(planAddRegion(design, { nameOf: areaName }))
+                }
             />
             {design.regions.order.length === 0 ? (
                 <Notice
@@ -276,7 +282,11 @@ const AreasList: React.FC = () => {
                             variant="outline"
                             size="sm"
                             className="px-4 text-sm"
-                            onClick={() => edit(planAddRegion(design))}
+                            onClick={() =>
+                                edit(
+                                    planAddRegion(design, { nameOf: areaName })
+                                )
+                            }
                         >
                             {text('visuals.addArea')}
                         </Button>

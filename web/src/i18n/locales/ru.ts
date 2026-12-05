@@ -1002,6 +1002,7 @@ export const ru = {
             },
             region: {
                 rename: 'Название области',
+                defaultName: 'Область {{number}}',
             },
             memo: {
                 placeholder: 'Пустая заметка',

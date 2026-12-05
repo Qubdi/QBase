@@ -82,10 +82,19 @@ export function firstFreeName(
     start: number,
     taken: Iterable<string> = []
 ): string {
+    return freeNumberedName((n) => `${prefix}${n}`, start, taken);
+}
+
+/** Like `firstFreeName`, for a name that is not a prefix and a number (it reads differently in other languages). */
+export function freeNumberedName(
+    nameOf: (n: number) => string,
+    start: number,
+    taken: Iterable<string> = []
+): string {
     const used = new Set([...taken].map((name) => name.toLowerCase()));
     let n = start;
-    while (used.has(`${prefix}${n}`.toLowerCase())) n++;
-    return `${prefix}${n}`;
+    while (used.has(nameOf(n).toLowerCase())) n++;
+    return nameOf(n);
 }
 
 /**
@@ -317,16 +326,20 @@ function usableBox(
 /** A new region `Area N`, 300 by 200, random palette colour (DAT-055). */
 export function createRegion(
     design: Pick<Design, 'regions'>,
-    options: Partial<Region> & { random?: RandomInt } = {}
+    options: Partial<Region> & {
+        random?: RandomInt;
+        /** the default name for area number `n` (English "Area n" unless the UI passes its language's) */
+        nameOf?: (n: number) => string;
+    } = {}
 ): Region {
-    const { random, ...given } = options;
+    const { random, nameOf, ...given } = options;
     const pick = random
         ? random(REGION_COLORS.length)
         : Math.floor(Math.random() * REGION_COLORS.length);
     return {
         id: newId(random),
-        label: firstFreeName(
-            'Area ',
+        label: freeNumberedName(
+            nameOf ?? ((n) => `Area ${n}`),
             design.regions.order.length + 1,
             design.regions.order.map((id) => design.regions.byId[id].label)
         ),

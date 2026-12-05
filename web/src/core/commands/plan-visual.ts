@@ -15,7 +15,8 @@ import type { PlanOptions } from './plan-entity';
 
 export function planAddRegion(
     design: Design,
-    options: PlanOptions & Partial<Region> = {}
+    options: PlanOptions &
+        Partial<Region> & { nameOf?: (n: number) => string } = {}
 ): Command {
     return {
         type: 'item.insert',

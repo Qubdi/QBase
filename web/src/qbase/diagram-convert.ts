@@ -7,6 +7,7 @@ import { isRecord } from '@/core/wire/record-reader';
 import type { RawRecord } from '@/core/wire/record-reader';
 import { serialise } from '@/core/wire/serialise';
 import type { WireWarning } from '@/core/wire/warning';
+import { i18n } from '@/i18n/i18n';
 import type { Diagram } from './diagram-types';
 
 /** The six collections of a diagram, as saved. */
@@ -56,7 +57,10 @@ export function diagramToDesign(
     diagram: unknown,
     options?: ParseOptions
 ): DiagramRead {
-    return parse(diagram, options);
+    return parse(diagram, {
+        defaultName: i18n.t('qubdi.workspace.newDiagram.defaultName'),
+        ...options,
+    });
 }
 
 /** The model slices each saved section is made from. */

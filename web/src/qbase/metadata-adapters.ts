@@ -1,4 +1,5 @@
 import { newId } from '@/core/model/ids';
+import { i18n } from '@/i18n/i18n';
 import { cardinalityOf } from '@/formats/shared/cardinality';
 import { loadFromDatabaseMetadata as loadDesign } from '@/formats/metadata/load';
 import type { DatabaseMetadata } from '@/lib/data/import-metadata/metadata-types/database-metadata';
@@ -29,7 +30,9 @@ export function loadFromDatabaseMetadata(options: {
         databaseType: options.databaseType,
         databaseMetadata: options.databaseMetadata,
         databaseEdition: options.databaseEdition,
-        fallbackName: `Diagram ${options.diagramNumber ?? 1}`,
+        fallbackName: i18n.t('editor.designs.defaultName', {
+            number: options.diagramNumber ?? 1,
+        }),
     });
     const diagram = designToDiagram(design);
     return {

@@ -59,7 +59,9 @@ export const ImportDiagramDialog: React.FC<ImportDiagramDialogProps> = ({
         setProblem(undefined);
         let storedId: string | undefined;
         try {
-            const { design } = importFileText(await readFileText(file));
+            const { design } = importFileText(await readFileText(file), {
+                defaultName: t('qubdi.workspace.newDiagram.defaultName'),
+            });
             const diagram = designToDiagram(design);
             await addDiagram({ diagram });
             storedId = diagram.id;

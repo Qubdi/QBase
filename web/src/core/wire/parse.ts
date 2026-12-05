@@ -40,6 +40,8 @@ export interface ParseOptions {
     random?: RandomInt;
     /** keep keys this editor does not know (default true); an import drops them */
     keepUnknown?: boolean;
+    /** name of a diagram that has none (default English; the UI passes its own language's) */
+    defaultName?: string;
 }
 
 export interface ParseResult {
@@ -515,7 +517,7 @@ export function parse(input: unknown, options: ParseOptions = {}): ParseResult {
 
     const design: Design = {
         id: idText && idText.length > 0 ? idText : newDesignId(random),
-        name: diagramName ?? 'Untitled',
+        name: diagramName ?? options.defaultName ?? 'Untitled',
         databaseType,
         createdAt,
         updatedAt,

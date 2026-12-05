@@ -20,6 +20,8 @@ export class ImportError extends Error {
 export interface ImportOptions {
     now?: number;
     random?: RandomInt;
+    /** name for a file that has none */
+    defaultName?: string;
 }
 
 export interface ImportResult {
@@ -53,6 +55,7 @@ export function importFileText(
         now,
         random: options.random,
         keepUnknown: false,
+        defaultName: options.defaultName,
     });
     const fresh = relabel(parsed.design, (kind) =>
         kind === 'design' ? newDesignId(options.random) : newId(options.random)
