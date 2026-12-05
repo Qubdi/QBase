@@ -23,6 +23,7 @@ from qbase.auth.hook import enforce_user_limit, require_user, session_token
 from qbase.auth.sessions import get_session_user
 from qbase.config import Config
 from qbase.db.client import Db
+from qbase.db.queries import DIAGRAM_LIST_ADMIN_SQL, DIAGRAM_LIST_ONLY, SNAPSHOT_VERSIONS_SQL
 from qbase.diagrams.lock import HANDOFF_PREFIX, acquire_lock, release_lock
 from qbase.diagrams.permissions import can_write, get_project_role, get_role
 from qbase.diagrams.poke import answer_poke, poke_snapshot, send_poke, settle_pokes_on_release
@@ -277,7 +278,7 @@ def diagrams_router(config: Config) -> APIRouter:
             'd.stat_database_edition as "databaseEdition", d.stat_table_count as "tableCount", '
             'd.stat_relationship_count as "relationshipCount", d.stat_created_at as "createdAt"'
         )
-        only = "(CAST(:id AS uuid) is null or d.id = CAST(:id AS uuid)) and (CAST(:pid AS uuid) is null or d.project_id = CAST(:pid AS uuid))"
+        only = DIAGRAM_LIST_ONLY
         params: dict[str, Any] = {
             "id": id,
             "pid": project_id,
@@ -288,8 +289,7 @@ def diagrams_router(config: Config) -> APIRouter:
         if me["isAdmin"]:
             # admins see every project's diagrams; others only their projects'
             rows = await db.fetch(
-                f"""select {select} from diagrams d left join users u on u.id = d.owner_id where {only}
-                    order by d.updated_at desc, d.id limit :limit offset :offset""",
+                DIAGRAM_LIST_ADMIN_SQL.format(select=select, only=only),
                 params,
             )
             rows = [{**r, "role": "owner"} for r in rows]
@@ -838,9 +838,7 @@ def diagrams_router(config: Config) -> APIRouter:
         if not role:
             raise fail(404, {"error": "not_found"})
         rows = await db.fetch(
-            """select s.version, s.note, s.published_at as "publishedAt", u.email as "publishedBy"
-               from snapshots s left join users u on u.id = s.published_by
-               where s.diagram_id = CAST(:i AS uuid) order by s.version desc limit :n""",
+            SNAPSHOT_VERSIONS_SQL,
             # SNAPSHOT_KEEP=0 keeps every version, so the list is bounded here
             {"i": id, "n": MAX_LISTED_VERSIONS},
         )

@@ -22,6 +22,7 @@ from qbase.auth.hook import address_limit, require_user, session_token
 from qbase.auth.sessions import get_session_user
 from qbase.config import Config
 from qbase.db.client import Db
+from qbase.db.queries import SHARE_LINKS_LIST_SQL
 from qbase.diagrams.permissions import can_write, get_role
 from qbase.events import emit_link_changed as emit_link_changed
 from qbase.events import on_link_changed, on_publish, spawn
@@ -164,11 +165,7 @@ def share_management_router(config: Config) -> APIRouter:
         uuid_param(id)
         await require_writer(db, id, request.state.user["id"])
         rows = await db.fetch(
-            f"""select {_LINK_COLUMNS} from share_links l where l.diagram_id = CAST(:d AS uuid)
-                -- links that can be opened come first, then the ones nobody revoked, so revoked ones never push a working
-                -- link off the list
-                order by coalesce({active_link_sql("l")}, false) desc, (l.revoked_at is null) desc, l.created_at desc
-                limit :n""",
+            SHARE_LINKS_LIST_SQL.format(columns=_LINK_COLUMNS, active=active_link_sql("l")),
             {"d": id, "n": MAX_LISTED_LINKS},
         )
         # no token field at all when it cannot be shown (Node's undefined is dropped from the JSON, not sent as null)

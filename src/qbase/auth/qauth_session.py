@@ -17,6 +17,7 @@ from qbase.auth.qauth import QauthClient, QauthError
 from qbase.auth.sessions import destroy_session
 from qbase.config import Config
 from qbase.db.client import Db
+from qbase.db.queries import USER_BY_EMAIL_SQL
 from qbase.introspect.crypto_box import crypto_box_for
 from qbase.lib.pg_errors import is_unique_violation
 from qbase.share.tokens import hash_token
@@ -95,9 +96,7 @@ async def account_for_person(db: Db, person: dict[str, Any], admin_email: str = 
                             {"e": person["email"], "id": by_sub["id"]},
                         )
                 return {"ok": True, "userId": by_sub["id"], "isActive": by_sub["is_active"]}
-            by_email = await tx.fetchrow(
-                "select id::text as id, is_active, qauth_sub from users where email = :e", {"e": person["email"]}
-            )
+            by_email = await tx.fetchrow(USER_BY_EMAIL_SQL, {"e": person["email"]})
             if by_email:
                 # an unverified address is not proof of who holds it: do not hand an existing account to whoever
                 # registered the address at QAuth first
