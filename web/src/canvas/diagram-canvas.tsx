@@ -19,6 +19,7 @@ import {
     useUpdateNodeInternals,
     useViewport,
 } from '@xyflow/react';
+import type { Design } from '@/core/model/design';
 import type { Connection, EdgeChange, NodeChange } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useStore } from 'zustand';
@@ -143,6 +144,53 @@ export interface DiagramCanvasProps {
     className?: string;
     /** called once, inside the flow provider, with stable camera functions */
     onReady?(controls: CanvasControls): void;
+}
+
+/**
+ * The way back when the person has panned away from every table (EDT-023).
+ * It follows the viewport itself, so a pan or zoom redraws this button and not
+ * the whole canvas; the boxes it tests are built once per change of the tables.
+ */
+function ShowAllPill({
+    design,
+    visible,
+    sizes,
+    hostEl,
+    label,
+    onClick,
+}: {
+    design: Design;
+    visible: ReadonlySet<string>;
+    sizes: Parameters<typeof sizeFor>[1];
+    hostEl: HTMLDivElement | null;
+    label: string;
+    onClick: () => void;
+}) {
+    const view = useViewport();
+    const boxes = useMemo(
+        () =>
+            [...visible].map((id) => {
+                const entity = design.entities.byId[id];
+                return { x: entity.x, y: entity.y, ...sizeFor(entity, sizes) };
+            }),
+        [visible, design.entities, sizes]
+    );
+    if (boxes.length === 0 || !hostEl) return null;
+    const lost = !anyOnScreen(boxes, view, {
+        width: hostEl.offsetWidth,
+        height: hostEl.offsetHeight,
+    });
+    if (!lost) return null;
+    return (
+        <button
+            type="button"
+            data-testid="show-all-pill"
+            className="qb-pill rounded-full border bg-card px-3 py-1 text-xs shadow-md hover:bg-muted"
+            onClick={onClick}
+        >
+            {label}
+        </button>
+    );
 }
 
 function Surface({
@@ -948,28 +996,10 @@ function Surface({
     );
 
     const [snapOn, setSnapOn] = useState(false);
-    const view = useViewport();
     const hidesSome = useMemo(
         () => filterHidesSomething(design, filter),
         [design, filter]
     );
-    // the way back when the person has panned away from every table (EDT-023)
-    const lost = useMemo(() => {
-        if (visible.size === 0 || !hostEl) return false;
-        const boxes = [...visible].map((id) => {
-            const entity = design.entities.byId[id];
-            return {
-                x: entity.x,
-                y: entity.y,
-                ...sizeFor(entity, sizes),
-            };
-        });
-        return !anyOnScreen(boxes, view, {
-            width: hostEl.offsetWidth,
-            height: hostEl.offsetHeight,
-        });
-    }, [visible, design.entities, sizes, view, hostEl]);
-
     // First sight of the tables: fit once every drawn table has a measured size.
     // Later, a container that changes size a lot refits, unless the person has
     // panned or zoomed since the last fit.
@@ -1193,16 +1223,14 @@ function Surface({
                         highlight={hooks?.highlight}
                     />
                     <TypeLegend />
-                    {lost ? (
-                        <button
-                            type="button"
-                            data-testid="show-all-pill"
-                            className="qb-pill rounded-full border bg-card px-3 py-1 text-xs shadow-md hover:bg-muted"
-                            onClick={() => controls.fit()}
-                        >
-                            {t('canvas.showAllPill')}
-                        </button>
-                    ) : null}
+                    <ShowAllPill
+                        design={design}
+                        visible={visible}
+                        sizes={sizes}
+                        hostEl={hostEl}
+                        label={t('canvas.showAllPill')}
+                        onClick={() => controls.fit()}
+                    />
                     <Toolbar
                         filterActive={hidesSome}
                         filterOpen={hooks?.filterPanelOpen}
