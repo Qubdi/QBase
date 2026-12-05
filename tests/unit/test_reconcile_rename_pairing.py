@@ -8,9 +8,7 @@ JSON goes in and out as in the editor. `reconcile(left, right, options=None)` re
 
 from __future__ import annotations
 
-import time
-
-from helpers import impl
+from helpers import assert_scales_linearly, impl
 
 
 def reconcile(left, right, options=None):
@@ -70,19 +68,20 @@ class TestTableRenamePairing:
     def test_pairs_a_thousand_and_more_renamed_tables_in_well_under_a_second(self):
         n = 4000
 
-        def mk(prefix: str):
+        def mk(prefix: str, count: int = n):
             return [
                 table(f"{prefix}{k}", [col("id"), col("name", "text"), col(f"f{k}_a"), col(f"f{k}_b"), col(f"f{k}_c")])
-                for k in range(n)
+                for k in range(count)
             ]
 
         left, right = schema(mk("a")), schema(mk("b"))
-        start = time.perf_counter()
         result = reconcile(left, right)
-        ms = (time.perf_counter() - start) * 1000
         assert len(result["possibleRenames"]) == n
         assert result["possibleRenames"][0]["entity"] == "table"
-        assert ms < 1000
+        # scoring every pair would take 16 times as long for 4 times the tables; pairing by a key takes about 4
+        assert_scales_linearly(
+            lambda size: reconcile(schema(mk("a", size)), schema(mk("b", size))), 500, 2000, slack=2.0
+        )
 
     def test_gives_the_same_pairs_as_scoring_every_pair_on_random_small_schemas(self):
         seed = 11

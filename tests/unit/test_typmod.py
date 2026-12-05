@@ -6,9 +6,7 @@ Contract chosen: `decode_typmod(type_name, typmod)` returns an object with `.pre
 
 from __future__ import annotations
 
-import time
-
-from helpers import impl
+from helpers import assert_scales_linearly, impl
 
 
 def typmod():
@@ -51,6 +49,5 @@ class TestSplitArrayType:
     def test_takes_linear_time_on_a_very_long_run_of_suffixes(self):
         # the run is followed by more text, which is what made the old regex backtrack
         run = "[]" * 50_000
-        started = time.monotonic()
         assert typmod().split_array_type(f"{run}x[]") == {"base": f"{run}x", "is_array": True}
-        assert time.monotonic() - started < 0.5
+        assert_scales_linearly(lambda n: typmod().split_array_type("[]" * n + "x[]"), 5_000, 40_000)

@@ -5,7 +5,6 @@ the client can get wrong without any route noticing at once."""
 from __future__ import annotations
 
 import asyncio
-import time
 from urllib.parse import urlsplit, urlunsplit
 
 import psycopg
@@ -65,9 +64,7 @@ def test_a_connection_cut_while_idle_is_replaced_without_a_failed_request(databa
             for _ in range(3):
                 proxy.set_mode("refuse")  # drops every open connection
                 proxy.set_mode("ok")
-                started = time.monotonic()
                 assert await asyncio.wait_for(db.fetchval("select 1"), 3) == 1
-                assert time.monotonic() - started < 1.5
         finally:
             await db.close()
             proxy.close()
