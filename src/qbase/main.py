@@ -72,10 +72,16 @@ _SHARE_TOKEN = re.compile(r"^((?:/api)?/s/)[^/?#]+")
 _UNSTORABLE_SQLSTATES = frozenset({"22021", "22P05"})
 
 
+_QUERY_VALUE = re.compile(r"([^&=]*)=[^&]*")
+
+
 def redact_share_token(url: str) -> str:
     """A share link's token is the credential for it, and it sits in the URL (`/s/<token>`, `/s/<token>/events`):
     the request log must not keep it."""
-    return _SHARE_TOKEN.sub(r"\1[redacted]", url)
+    path, sep, query = url.partition("?")
+    path = _SHARE_TOKEN.sub(r"\1[redacted]", path)
+    # query values can be personal (the admin user search puts an email in one): keep the names only
+    return path + sep + _QUERY_VALUE.sub(r"\1=[redacted]", query) if sep else path
 
 
 def is_unstorable_text(err: BaseException) -> bool:
@@ -99,7 +105,11 @@ def error_answer(err: BaseException, log: Logger, route: str | None) -> tuple[in
     """The status and body for a failed request. A server-side failure may carry driver or host details in its
     message: none of it goes to the client, and the error object itself is never logged (see safe_error)."""
     if isinstance(err, RequestValidationError):
-        issues = json.loads(json.dumps(err.errors(), default=str))
+        # never echo the caller's input (it can be a whole diagram) or the validator's context back
+        issues = [
+            {k: v for k, v in issue.items() if k not in ("input", "ctx")}
+            for issue in json.loads(json.dumps(err.errors(), default=str))
+        ]
         return 400, {"error": "invalid_request", "issues": issues}
     # text the database cannot store is the caller's own input, wherever a schema did not catch it first
     if is_unstorable_text(err):

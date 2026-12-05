@@ -120,8 +120,12 @@ def web_router(root: str, cookie_secure: bool | str = "auto") -> APIRouter:
             headers = {**API_SECURITY_HEADERS, **hsts_headers(str(protocol), cookie_secure), "vary": "Origin"}
             return JSONResponse(not_found(request.method, url), status_code=404, headers=headers)
         if request.method in ("GET", "HEAD"):
-            target = (base / path).resolve()
-            if _inside(base, target) and target.is_file():
+            try:
+                target = (base / path).resolve()
+                found = _inside(base, target) and target.is_file()
+            except ValueError:  # a NUL byte in the path
+                return JSONResponse(not_found(request.method, url), status_code=404)
+            if found:
                 return _file_response(request, target)
             is_page = not url.startswith("/assets/") and not Path(url).suffix
             if is_page:
