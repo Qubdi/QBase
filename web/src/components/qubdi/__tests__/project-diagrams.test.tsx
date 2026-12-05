@@ -7,7 +7,6 @@ import {
     within,
 } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TooltipProvider } from '@/platform/ui/tooltip';
 import type { RemoteDiagramSummary } from '@/lib/qubdi/api';
 import { setRemoteId } from '@/lib/qubdi/remote-map';
 import { ProjectDiagrams } from '../project-diagrams';
@@ -61,17 +60,15 @@ const renderTable = (
     const onOpen = vi.fn();
     const onChanged = vi.fn();
     render(
-        <TooltipProvider>
-            <ProjectDiagrams
-                diagrams={diagrams}
-                projectSlug="Qubdi"
-                selectedId={null}
-                onSelect={onSelect}
-                onOpen={onOpen}
-                onChanged={onChanged}
-                {...props}
-            />
-        </TooltipProvider>
+        <ProjectDiagrams
+            diagrams={diagrams}
+            projectSlug="Qubdi"
+            selectedId={null}
+            onSelect={onSelect}
+            onOpen={onOpen}
+            onChanged={onChanged}
+            {...props}
+        />
     );
     return { onSelect, onOpen, onChanged };
 };

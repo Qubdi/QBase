@@ -1,7 +1,6 @@
 import React from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { TooltipProvider } from '@/platform/ui/tooltip';
 import {
     qubdiContext,
     type QubdiContext,
@@ -23,17 +22,13 @@ const show = (
     fallback?: React.ReactNode
 ) =>
     render(
-        <TooltipProvider>
-            <qubdiContext.Provider
-                value={{ enabled } as unknown as QubdiContext}
+        <qubdiContext.Provider value={{ enabled } as unknown as QubdiContext}>
+            <DiagramAccessContext.Provider
+                value={{ access, refresh: () => undefined }}
             >
-                <DiagramAccessContext.Provider
-                    value={{ access, refresh: () => undefined }}
-                >
-                    <ServerSaveStatus fallback={fallback} />
-                </DiagramAccessContext.Provider>
-            </qubdiContext.Provider>
-        </TooltipProvider>
+                <ServerSaveStatus fallback={fallback} />
+            </DiagramAccessContext.Provider>
+        </qubdiContext.Provider>
     );
 
 describe('ServerSaveStatus', () => {

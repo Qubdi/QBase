@@ -12,7 +12,6 @@ import {
     AlertDialogTitle,
 } from '@/platform/ui/alert-dialog';
 import { Button } from '@/platform/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/platform/ui/tooltip';
 import { useToast } from '@/platform/toast/use-toast';
 import { useQubdi } from '@/hooks/use-qubdi';
 import { getLatestFromServer } from '@/lib/qubdi/get-latest';
@@ -118,20 +117,15 @@ export const GetLatestControl: React.FC = () => {
     const label = t('qubdi.database.getLatest.aria');
     return (
         <>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-8"
-                        aria-label={label}
-                        onClick={() => setOpen(true)}
-                    >
-                        <CloudDownload className="size-4" />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>{label}</TooltipContent>
-            </Tooltip>
+            <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                aria-label={label}
+                onClick={() => setOpen(true)}
+            >
+                <CloudDownload className="size-4" />
+            </Button>
             <GetLatestDialog open={open} onOpenChange={setOpen} />
         </>
     );

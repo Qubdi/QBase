@@ -1,5 +1,4 @@
 import React from 'react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/platform/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { databaseIcon } from './database-logos';
 import {
@@ -35,17 +34,12 @@ export const DiagramIcon: React.FC<DiagramIconProps> = ({
     );
     if (!onClick) return image;
     return (
-        <Tooltip>
-            <TooltipTrigger asChild>
-                <button
-                    type="button"
-                    className="inline-flex cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    onClick={onClick}
-                >
-                    {image}
-                </button>
-            </TooltipTrigger>
-            <TooltipContent>{label}</TooltipContent>
-        </Tooltip>
+        <button
+            type="button"
+            className="inline-flex cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={onClick}
+        >
+            {image}
+        </button>
     );
 };

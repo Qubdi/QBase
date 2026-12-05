@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Check, Pencil } from 'lucide-react';
 import { Button } from '@/platform/ui/button';
 import { Input } from '@/platform/ui/input';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/platform/ui/tooltip';
 import { DiagramIcon } from '@/components/diagram-icon/diagram-icon';
 import { useDialog } from '@/hooks/use-dialog';
 import { selectLocked } from '@/store/selectors';
@@ -91,22 +90,13 @@ export const DiagramName: React.FC = () => {
                 </>
             ) : (
                 <>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <span
-                                data-testid="diagram-name"
-                                className="max-w-[300px] truncate text-sm font-medium"
-                                onDoubleClick={begin}
-                            >
-                                {name}
-                            </span>
-                        </TooltipTrigger>
-                        {locked ? null : (
-                            <TooltipContent>
-                                {t('editor.workspace.name.hint')}
-                            </TooltipContent>
-                        )}
-                    </Tooltip>
+                    <span
+                        data-testid="diagram-name"
+                        className="max-w-[300px] truncate text-sm font-medium"
+                        onDoubleClick={begin}
+                    >
+                        {name}
+                    </span>
                     {locked ? null : (
                         <Button
                             variant="ghost"

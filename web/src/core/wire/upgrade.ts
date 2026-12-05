@@ -20,7 +20,7 @@ export interface UpgradeResult {
 }
 
 /** One-to-one and friends: how the old relationship `type` text maps (data-format 2.3 v6). */
-const LEGACY_TYPES: Record<string, ['one' | 'many', 'one' | 'many']> = {
+export const LEGACY_TYPES: Record<string, ['one' | 'many', 'one' | 'many']> = {
     one_to_one: ['one', 'one'],
     one_to_many: ['one', 'many'],
     many_to_one: ['many', 'one'],
@@ -86,7 +86,7 @@ function upgradeTable(table: unknown): unknown {
     return copy;
 }
 
-function upgradeField(field: unknown): unknown {
+export function upgradeField(field: unknown): unknown {
     if (!isRecord(field)) return field;
     const copy: RawRecord = { ...field };
     if (typeof copy.type === 'string') copy.type = typeRefFromText(copy.type);

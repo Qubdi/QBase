@@ -153,7 +153,11 @@ const customType = z.object({
     id,
     name: z.string(),
     schema: text,
-    kind: z.enum(['enum', 'composite', 'alias']),
+    kind: z.enum([
+        DBCustomTypeKind.enum,
+        DBCustomTypeKind.composite,
+        DBCustomTypeKind.alias,
+    ]),
     baseType: maybe(z.string()),
     values: maybe(z.array(z.string())),
     fields: maybe(z.array(z.object({ field: z.string(), type: z.string() }))),

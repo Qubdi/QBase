@@ -1,7 +1,6 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { TooltipProvider } from '@/platform/ui/tooltip';
 import { LocalConfigProvider } from '@/context/local-config-context/local-config-provider';
 import { ThemeProvider } from '@/platform/theme/theme-provider';
 import { DialogProvider } from '@/context/dialog-context/dialog-provider';
@@ -32,24 +31,20 @@ export function renderInEditor(
         <MemoryRouter initialEntries={[path]}>
             <LocalConfigProvider>
                 <ThemeProvider>
-                    <TooltipProvider>
-                        <StorageContext.Provider
-                            value={{
-                                adapter,
-                                diagrams: localDiagramsOver(adapter),
-                            }}
-                        >
-                            <CanvasBridgeProvider>
-                                <StoreContext.Provider
-                                    value={options ? store : null}
-                                >
-                                    {wrap(
-                                        <DialogProvider>{ui}</DialogProvider>
-                                    )}
-                                </StoreContext.Provider>
-                            </CanvasBridgeProvider>
-                        </StorageContext.Provider>
-                    </TooltipProvider>
+                    <StorageContext.Provider
+                        value={{
+                            adapter,
+                            diagrams: localDiagramsOver(adapter),
+                        }}
+                    >
+                        <CanvasBridgeProvider>
+                            <StoreContext.Provider
+                                value={options ? store : null}
+                            >
+                                {wrap(<DialogProvider>{ui}</DialogProvider>)}
+                            </StoreContext.Provider>
+                        </CanvasBridgeProvider>
+                    </StorageContext.Provider>
                 </ThemeProvider>
             </LocalConfigProvider>
         </MemoryRouter>

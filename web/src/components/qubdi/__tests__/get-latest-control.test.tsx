@@ -1,7 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TooltipProvider } from '@/platform/ui/tooltip';
 import {
     qubdiContext,
     type QubdiContext,
@@ -46,15 +45,13 @@ const show = ({
     ws?: Workspace | null;
 } = {}) =>
     render(
-        <TooltipProvider>
-            <qubdiContext.Provider
-                value={{ enabled, user } as unknown as QubdiContext}
-            >
-                <WorkspaceContext.Provider value={ws}>
-                    <GetLatestControl />
-                </WorkspaceContext.Provider>
-            </qubdiContext.Provider>
-        </TooltipProvider>
+        <qubdiContext.Provider
+            value={{ enabled, user } as unknown as QubdiContext}
+        >
+            <WorkspaceContext.Provider value={ws}>
+                <GetLatestControl />
+            </WorkspaceContext.Provider>
+        </qubdiContext.Provider>
     );
 
 const button = () =>

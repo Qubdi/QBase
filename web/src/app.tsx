@@ -1,7 +1,6 @@
 import React from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
-import { TooltipProvider } from '@/platform/ui/tooltip';
 import { Toaster } from '@/platform/toast/toaster';
 import { ForcedPasswordChange } from '@/components/qubdi/forced-password-change';
 import { QubdiProvider } from '@/context/qubdi-context/qubdi-provider';
@@ -19,13 +18,11 @@ export const App: React.FC = () => (
     <HelmetProvider>
         <HelmetData />
         <AppErrorBoundary>
-            <TooltipProvider>
-                <QubdiProvider>
-                    <ForcedPasswordChange />
-                    <RouterProvider router={router} />
-                    <Toaster />
-                </QubdiProvider>
-            </TooltipProvider>
+            <QubdiProvider>
+                <ForcedPasswordChange />
+                <RouterProvider router={router} />
+                <Toaster />
+            </QubdiProvider>
         </AppErrorBoundary>
     </HelmetProvider>
 );
