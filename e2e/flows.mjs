@@ -3866,4 +3866,5 @@ console.log(
 );
 for (const f of failed)
     console.log(`  FAILED ${f.name}: ${f.error.split('\n')[0]}`);
-process.exit(failed.length ? 1 : 0);
+if (results.length === 0) console.log('  FAILED no step ran (unknown ONLY id?)');
+process.exit(failed.length || results.length === 0 ? 1 : 0);

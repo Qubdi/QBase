@@ -1253,4 +1253,5 @@ console.log(
     `\n${results.length - failed.length}/${results.length} steps passed`
 );
 for (const f of failed) console.log(`  FAIL ${f.name}: ${f.error}`);
-process.exit(failed.length ? 1 : 0);
+if (results.length === 0) console.log('  FAIL no step ran (unknown ONLY id?)');
+process.exit(failed.length || results.length === 0 ? 1 : 0);
