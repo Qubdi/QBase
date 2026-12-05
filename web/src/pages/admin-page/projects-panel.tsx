@@ -75,8 +75,8 @@ export const ProjectsPanel: React.FC = () => {
     const choose = useCallback((p: AdminProject | null) => {
         setSelectedId(p?.id ?? null);
         setSelectedCache(p);
-        // no project open: no members to show
-        if (!p) setMembers([]);
+        // the old project's members go at once, not when the new ones arrive
+        setMembers([]);
         // an error belongs to the project it happened in
         setError(null);
     }, []);
@@ -97,26 +97,38 @@ export const ProjectsPanel: React.FC = () => {
         setSelectedCache(first);
     }
 
-    const reloadMembers = useCallback(async (id: string | null) => {
-        if (!id) {
-            setMembers([]);
-            return;
-        }
+    // the project whose members are on screen: an answer for another one is stale
+    const membersFor = useRef<string | null>(null);
+    const loadMembers = useCallback(async (id: string) => {
         try {
-            setMembers(await api.adminListProjectMembers(id));
+            const found = await api.adminListProjectMembers(id);
+            if (membersFor.current === id) setMembers(found);
         } catch (e) {
-            setError(errorMessage(e));
+            if (membersFor.current === id) setError(errorMessage(e));
         }
     }, []);
+    const reloadMembers = useCallback(
+        async (id: string | null) => {
+            if (!id) {
+                setMembers([]);
+                return;
+            }
+            membersFor.current = id;
+            await loadMembers(id);
+        },
+        [loadMembers]
+    );
 
     useEffect(() => {
+        membersFor.current = selectedId;
         if (!selectedId) return;
         const id = selectedId;
         void (async () => {
             try {
-                setMembers(await api.adminListProjectMembers(id));
+                const found = await api.adminListProjectMembers(id);
+                if (membersFor.current === id) setMembers(found);
             } catch (e) {
-                setError(errorMessage(e));
+                if (membersFor.current === id) setError(errorMessage(e));
             }
         })();
     }, [selectedId]);
