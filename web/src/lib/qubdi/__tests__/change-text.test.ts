@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-    describeChange,
-    describeRename,
-    groupChanges,
-    groupOf,
-} from '../change-text';
-import type { Change, PossibleRename } from '../../../../shared/reconcile';
+import { describeChange, groupChanges, groupOf } from '../change-text';
+import type { Change } from '../../../../shared/reconcile';
 import type { ColumnDesc, TableDesc } from '../../../../shared/schema-desc';
 
 const col = (name: string, over: Partial<ColumnDesc> = {}): ColumnDesc => ({
@@ -147,32 +142,6 @@ describe('describeChange', () => {
                 after: { ...relationship, toTable: 'public.acct' },
             })
         ).toBe('Change relationship fk: now public.o(uid) → public.acct(id)');
-    });
-});
-
-describe('describeRename', () => {
-    it('words table and column renames', () => {
-        const r: PossibleRename = {
-            id: 'x',
-            entity: 'table',
-            tableKey: 'public.a',
-            from: 'public.a',
-            to: 'public.b',
-            score: 0.9,
-            followUps: [],
-        };
-        expect(describeRename(r)).toMatch(
-            /^Rename table public\.a → public\.b/
-        );
-        expect(
-            describeRename({
-                ...r,
-                entity: 'column',
-                tableKey: 'public.a',
-                from: 'x',
-                to: 'y',
-            })
-        ).toBe('Rename column public.a.x → y');
     });
 });
 

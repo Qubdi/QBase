@@ -7,12 +7,7 @@
 // `WRITE_VECTORS=1 npx vitest run shared/__tests__/vectors.test.ts` rewrites them.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import {
-    describeChange,
-    describeRename,
-    groupChanges,
-    groupOf,
-} from '../change-text';
+import { describeChange } from '../change-text';
 import {
     classifyChange,
     countBySeverity,
@@ -1233,37 +1228,6 @@ export function buildVectors(): Record<string, VectorFile> {
             changes.map((c) => [c])
         )
     );
-    add(
-        vector(
-            'change-text',
-            'describeRename',
-            describeRename,
-            renames.map((x) => [x])
-        )
-    );
-    const kinds = [
-        ...new Set(changes.map((c) => c.kind)),
-        'table_added',
-        'index_removed',
-        'relationship_changed',
-    ];
-    add(
-        vector(
-            'change-text',
-            'groupOf',
-            groupOf,
-            [...new Set(kinds)].map((k) => [k])
-        )
-    );
-    add(
-        vector(
-            'change-text',
-            'groupChanges',
-            groupChanges,
-            lists.map((l) => [l])
-        )
-    );
-
     add(
         vector(
             'drift',

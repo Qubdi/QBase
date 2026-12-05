@@ -1,9 +1,4 @@
-import type {
-    Change,
-    ChangeKind,
-    FieldChange,
-    PossibleRename,
-} from './reconcile.js';
+import type { Change, ChangeKind, FieldChange } from './reconcile.js';
 
 const show = (v: unknown): string =>
     v === null || v === undefined || v === '' ? 'none' : String(v);
@@ -61,12 +56,6 @@ export function describeChange(c: Change): string {
         case 'relationship_changed':
             return `Change relationship ${c.after.name}: now ${c.after.fromTable}(${cols(c.after.fromColumns)}) → ${c.after.toTable}(${cols(c.after.toColumns)})`;
     }
-}
-
-export function describeRename(r: PossibleRename): string {
-    return r.entity === 'table'
-        ? `Rename table ${r.from} → ${r.to} (keeps position, colour and relationships)`
-        : `Rename column ${r.tableKey}.${r.from} → ${r.to}`;
 }
 
 /** Display group, in the order the checklist shows them. */

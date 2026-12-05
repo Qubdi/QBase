@@ -1,4 +1,4 @@
-"""Port of web/shared/change-text.ts: one readable line per change, and the groups of the re-sync checklist."""
+"""Port of web/shared/change-text.ts: one readable line per change."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ from typing import Any
 from qbase.shared.js import string
 
 Change = dict[str, Any]
-PossibleRename = dict[str, Any]
 
 
 def _show(value: Any) -> str:
@@ -64,28 +63,3 @@ def describe_change(c: Change) -> str:
     if kind == "relationship_removed":
         return f"Remove relationship {c['relationship']['name']}: {_relationship(c['relationship'])}"
     return f"Change relationship {c['after']['name']}: now {_relationship(c['after'])}"
-
-
-def describe_rename(r: PossibleRename) -> str:
-    if r["entity"] == "table":
-        return f"Rename table {r['from']} → {r['to']} (keeps position, colour and relationships)"
-    return f"Rename column {r['tableKey']}.{r['from']} → {r['to']}"
-
-
-GROUP_ORDER = ["Tables", "Columns", "Indexes", "Relationships"]
-
-
-def group_of(kind: str) -> str:
-    """Display group, in the order the checklist shows them."""
-    if kind.startswith("table_"):
-        return "Tables"
-    if kind.startswith("column_"):
-        return "Columns"
-    if kind.startswith("index_"):
-        return "Indexes"
-    return "Relationships"
-
-
-def group_changes(changes: list[Change]) -> list[dict[str, Any]]:
-    groups = [{"group": g, "changes": [c for c in changes if group_of(c["kind"]) == g]} for g in GROUP_ORDER]
-    return [g for g in groups if g["changes"]]
