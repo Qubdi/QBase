@@ -268,10 +268,16 @@ export const LintControl: React.FC = () => {
                                               >
                                                   <button
                                                       type="button"
-                                                      className="col-start-1 min-w-0 text-left [overflow-wrap:anywhere]"
-                                                      title={t(
-                                                          'qubdi.database.lint.showOnCanvas'
-                                                      )}
+                                                      className="col-start-1 min-w-0 text-left [overflow-wrap:anywhere] disabled:cursor-default"
+                                                      // a finding with no table (a relation) has nothing to show
+                                                      disabled={!tableIdOf(f)}
+                                                      title={
+                                                          tableIdOf(f)
+                                                              ? t(
+                                                                    'qubdi.database.lint.showOnCanvas'
+                                                                )
+                                                              : undefined
+                                                      }
                                                       onClick={() => {
                                                           const id =
                                                               tableIdOf(f);
