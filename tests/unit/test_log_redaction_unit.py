@@ -30,7 +30,10 @@ class TestRequestLog:
     def test_hides_a_share_token_wherever_the_share_path_appears(self):
         assert redact("/s/abc123") == "/s/[redacted]"
         assert redact("/s/abc123/events") == "/s/[redacted]/events"
-        assert redact("/s/abc123?x=1") == "/s/[redacted]?x=1"
+        assert redact("/s/abc123?x=1") == "/s/[redacted]?x=[redacted]"
+
+    def test_keeps_only_the_names_of_query_values(self):
+        assert redact("/api/admin/users?q=a%40b.c&limit=5") == "/api/admin/users?q=[redacted]&limit=[redacted]"
 
     def test_leaves_every_other_path_alone(self):
         for url in UNTOUCHED:
