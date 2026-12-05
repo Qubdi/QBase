@@ -6,6 +6,8 @@ on:
   # a direct push to main is checked too
   push:
     branches: [main]
+  # the release workflow (publish.yaml) runs the same jobs for a tagged commit
+  workflow_call:
 
 permissions:
   contents: read
@@ -49,6 +51,17 @@ jobs:
 
       - name: Run tests
         run: npm run test:ci
+
+      # tests/_spec/fixtures/api-schemas.json is a snapshot of the editor's zod schemas that the server's contract test
+      # reads; regenerated here, it must equal the committed file
+      - name: Check api-schemas.json matches the editor's zod schemas
+        working-directory: .
+        run: |
+          (cd web && node scripts/api-schemas/export.mjs)
+          git diff --exit-code -- tests/_spec/fixtures/api-schemas.json || {
+            echo "::error::tests/_spec/fixtures/api-schemas.json is out of date: run 'cd web && node scripts/api-schemas/export.mjs' and commit it"
+            exit 1
+          }
 
       - name: Run the security-audit validator tests
         working-directory: .

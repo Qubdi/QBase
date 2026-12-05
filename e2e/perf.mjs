@@ -964,4 +964,4 @@ if (problems.length > 0) {
     for (const p of [...new Set(problems)].slice(0, 10)) console.log(`  ${p}`);
 }
 server.kill();
-process.exit(0);
+process.exit(failures.length > 0 ? 1 : 0);

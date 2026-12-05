@@ -261,7 +261,7 @@ push() {
         set_version "$version"
         confirm "Build $what for amd64 and arm64 and push to Docker Hub?" || return 1
         report docker buildx build --platform linux/amd64,linux/arm64 \
-            -t "$IMAGE:$version" --push . || return 1
+            -f server/Dockerfile -t "$IMAGE:$version" --push . || return 1
     else
         step "Push to Docker Hub"
         set_version "$version"

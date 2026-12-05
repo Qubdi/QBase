@@ -1,0 +1,63 @@
+name: Nightly
+
+# The browser flows, the accessibility audit, the performance budget and the live QAuth sign-in check are too slow
+# for every pull request. They run here every night, and by hand from the Actions tab.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    name: Real-browser flows of the server image (make e2e)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the flows
+        run: make e2e
+
+  a11y:
+    name: Accessibility audit and performance budget of the editor
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use Node.js 24.x
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install the editor's dependencies
+        run: npm ci
+        working-directory: web
+      - name: Accessibility audit (axe and keyboard checks)
+        run: bash e2e/run-a11y.sh
+      - name: Performance budget
+        run: bash e2e/run-perf.sh
+
+  live:
+    name: Signing in through a real QAuth (make live)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the live check
+        run: make live

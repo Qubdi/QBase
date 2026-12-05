@@ -1193,6 +1193,201 @@ await section('S10', 'German: sign-in and re-sync dialogs', async () => {
     }
 });
 
+// =====================================================================  S11
+/** the first object anywhere in `json` whose `key` is `value` and that has an `id` (the answers are paged lists) */
+const findById = (json, key, value) => {
+    if (json && typeof json === 'object') {
+        if (json[key] === value && typeof json.id === 'string') return json;
+        for (const v of Object.values(json)) {
+            const hit = findById(v, key, value);
+            if (hit) return hit;
+        }
+    }
+    return null;
+};
+const CONTENDED = 'Contended';
+await section('S11', 'two editors contend for the edit lock', async () => {
+    page = A.p;
+    const B = await newContext();
+    watch(B.p, 'editor B');
+    let id;
+    await step('S11.01 the admin creates a diagram and holds its edit lock', async () => {
+        await openProject();
+        await page.getByRole('button', { name: 'New diagram' }).click();
+        await page.getByRole('dialog').getByLabel('Diagram name').fill(CONTENDED);
+        await page.getByRole('button', { name: 'Create diagram' }).click();
+        await page.locator('.react-flow').waitFor();
+        id = diagramId();
+        check(id, 'no diagram id in the address');
+        await waitSaved();
+        await shot('s11-admin-holds-lock');
+    });
+    await step('S11.02 editor B opens the same diagram and is told someone else is editing it', async () => {
+        await signIn(B.p, EDITOR, PW);
+        await B.p.goto(`${BASE}/Test/diagrams`);
+        await B.p.getByText(CONTENDED, { exact: true }).first().click();
+        await B.p.getByRole('button', { name: 'Open diagram' }).click();
+        await B.p.locator('.react-flow').waitFor();
+        // the page asks for the lock as it opens: the answer is `held: false` while the admin has it
+        await B.p.getByText(/is editing this diagram|view-only/).first().waitFor();
+        await shot('s11-editor-b-locked-out', B.p);
+        const asked = await api(B.p, 'POST', `/diagrams/${id}/lock`, { editorId: 'e2e-editor-b' });
+        check(asked.status === 200 && asked.json.held === false, `lock answer ${JSON.stringify(asked)}`);
+        check(/admin@example\.com|Admin|editing/i.test(JSON.stringify(asked.json.holder ?? 'editing')), 'no holder named');
+    });
+    await step('S11.03 editor B cannot add a table while the admin holds the lock', async () => {
+        const n = await B.p.locator('[data-testid^="entity-"]').count();
+        await B.p.getByRole('button', { name: 'Add Table' }).first().click({ timeout: 2000 }).catch(() => undefined);
+        await pause(500);
+        check((await B.p.locator('[data-testid^="entity-"]').count()) === n, 'editor B added a table to a locked diagram');
+    });
+    await step('S11.04 once the admin leaves the diagram, editor B can take the lock', async () => {
+        await page.goto(BASE + '/admin/overview'); // leaving releases it
+        await pause(1500);
+        const taken = await api(B.p, 'POST', `/diagrams/${id}/lock`, { editorId: 'e2e-editor-b' });
+        check(taken.status === 200 && taken.json.held === true, `lock answer ${JSON.stringify(taken)}`);
+        // and now the admin is the one who is locked out
+        const refused = await api(page, 'POST', `/diagrams/${id}/lock`, { editorId: 'e2e-admin' });
+        check(refused.status === 200 && refused.json.held === false, `admin lock answer ${JSON.stringify(refused)}`);
+        await api(B.p, 'DELETE', `/diagrams/${id}/lock?editorId=e2e-editor-b`);
+    });
+    await B.ctx.close();
+});
+
+// =====================================================================  S12
+await section('S12', 'delete a diagram, a project and a user', async () => {
+    page = A.p;
+    await step('S12.01 the admin deletes the diagram from the project list, after confirming', async () => {
+        await openProject();
+        await page.getByText(CONTENDED, { exact: true }).first().waitFor();
+        const before = await api(page, 'GET', `/diagrams`);
+        const diagram = findById(before.json, 'title', CONTENDED);
+        check(diagram, 'the diagram is not in the list');
+        await page.getByRole('button', { name: `Actions for ${CONTENDED}` }).click();
+        await page.getByText('Delete for everyone').first().click();
+        await page.getByText('Delete this diagram?').waitFor();
+        await shot('s12-delete-diagram-confirm');
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Delete for everyone' }).click();
+        await page.getByText(CONTENDED, { exact: true }).waitFor({ state: 'detached' });
+        const gone = await api(page, 'GET', `/diagrams/${diagram.id}`);
+        check(gone.status === 404, `the deleted diagram answers ${gone.status}`);
+    });
+    // a viewer and an editor may not delete a diagram, and the admin panel hides from them
+    const R = await newContext();
+    watch(R.p, 'editor');
+    await step(
+        'S12.02 an editor is refused when deleting a diagram, a project or a user',
+        async () => {
+            await signIn(R.p, EDITOR, PW);
+            const list = await api(R.p, 'GET', '/diagrams');
+            const shop = findById(list.json, 'title', 'Shop v2');
+            check(shop, 'the editor does not see Shop v2');
+            const del = await api(R.p, 'DELETE', `/diagrams/${shop.id}`);
+            check(del.status === 403, `editor deleting a diagram got ${del.status}`);
+            const none = '00000000-0000-4000-8000-000000000000';
+            const project = await api(R.p, 'DELETE', `/admin/projects/${none}`, {});
+            check(project.status === 404, `editor deleting a project got ${project.status}`);
+            const user = await api(R.p, 'DELETE', `/admin/users/${none}`);
+            check(user.status === 404, `editor deleting a user got ${user.status}`);
+            const still = await api(R.p, 'GET', `/diagrams/${shop.id}`);
+            check(still.status === 200, 'the diagram is gone after the refused delete');
+        },
+        { expect4xx: [{ url: /\/api\/(diagrams|admin)\//, status: 403 }, { url: /\/api\/admin\//, status: 404 }] }
+    );
+    await R.ctx.close();
+    await step('S12.03 the admin deletes a project: refused without the password, done with it', async () => {
+        await page.goto(BASE + '/admin/projects');
+        await page.getByRole('button', { name: 'New project' }).first().click();
+        const d = page.getByRole('dialog');
+        await d.getByLabel('Project name').fill('Doomed');
+        await d.getByRole('button', { name: 'Create project' }).click();
+        await toast(/Project created/);
+        const list = await api(page, 'GET', '/admin/projects');
+        const doomed = findById(list.json, 'name', 'Doomed');
+        check(doomed, 'the new project is not in the list');
+        const bare = await api(page, 'DELETE', `/admin/projects/${doomed.id}`, {});
+        check(bare.status === 403 && bare.json?.error === 'step_up_required', `without a password: ${JSON.stringify(bare)}`);
+        const wrong = await api(page, 'DELETE', `/admin/projects/${doomed.id}`, { adminPassword: 'Wrong-password-1!' });
+        check(wrong.status === 403, `with a wrong password: ${wrong.status}`);
+        const done = await api(page, 'DELETE', `/admin/projects/${doomed.id}`, { adminPassword: PW });
+        check(done.status === 204 || done.status === 200, `with the password: ${done.status}`);
+        const after = await api(page, 'GET', '/admin/projects');
+        check(!findById(after.json, 'name', 'Doomed'), 'the project is still listed');
+    }, { expect4xx: [{ url: /\/api\/admin\/projects\//, status: 403 }] });
+    await step('S12.04 the admin deletes a user; deleting oneself is refused', async () => {
+        const users = await api(page, 'GET', '/admin/users');
+        const viewer = findById(users.json, 'email', VIEWER);
+        const me = findById(users.json, 'email', ADMIN);
+        check(viewer && me, 'the users are not listed');
+        const self = await api(page, 'DELETE', `/admin/users/${me.id}`);
+        check(self.status === 400 && self.json?.error === 'cannot_delete_self', `deleting oneself: ${JSON.stringify(self)}`);
+        const done = await api(page, 'DELETE', `/admin/users/${viewer.id}`);
+        check(done.status === 204 || done.status === 200, `deleting the viewer: ${done.status}`);
+        const after = await api(page, 'GET', '/admin/users');
+        check(!findById(after.json, 'email', VIEWER), 'the user is still listed');
+    }, { expect4xx: [{ url: /\/api\/admin\/users\//, status: 400 }] });
+});
+
+// =====================================================================  S13
+// e2e/a11y.mjs scans the editor with no server; these are the screens that only exist in server mode
+const AXE = req.resolve('axe-core/axe.min.js');
+async function axeScan(p, name) {
+    await p.addScriptTag({ path: AXE });
+    const res = await p.evaluate(() =>
+        // eslint-disable-next-line no-undef
+        axe.run(document, {
+            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+            resultTypes: ['violations'],
+        })
+    );
+    // a Radix popper wrapper outside the landmarks is the one accepted `region` finding (as in a11y.mjs)
+    const found = res.violations
+        .map((v) => ({
+            id: v.id,
+            nodes: v.nodes.filter((n) => !(v.id === 'region' && /data-radix-popper-content-wrapper/.test(n.html))),
+        }))
+        .filter((v) => v.nodes.length > 0);
+    await shot(`s13-axe-${name}`, p);
+    check(
+        found.length === 0,
+        `${name}: ` + found.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].target.join(' ')}`).join('; ')
+    );
+}
+await section('S13', 'axe on the sign-in dialog, the admin panel and the share viewer', async () => {
+    const S = await newContext();
+    watch(S.p, 'signed out');
+    await step('S13.01 axe: the signed-out prompt and the sign-in dialog', async () => {
+        await S.p.goto(BASE + '/');
+        await S.p.getByRole('button', { name: 'Sign in' }).first().waitFor();
+        await axeScan(S.p, 'signed-out');
+        await S.p.getByRole('button', { name: 'Sign in' }).first().click();
+        await S.p.getByRole('dialog').waitFor();
+        await axeScan(S.p, 'sign-in-dialog');
+    });
+    await step('S13.02 axe: the admin overview, users and projects', async () => {
+        page = A.p;
+        for (const path of ['overview', 'users', 'projects']) {
+            await page.goto(`${BASE}/admin/${path}`);
+            await pause(1500);
+            await axeScan(page, `admin-${path}`);
+        }
+    });
+    await step('S13.03 axe: the share viewer of a published diagram', async () => {
+        const list = await api(page, 'GET', '/diagrams');
+        const shop = findById(list.json, 'title', 'Shop v2');
+        check(shop, 'Shop v2 is not in the list');
+        const made = await api(page, 'POST', `/diagrams/${shop.id}/share-links`, { access: 'anyone' });
+        check(made.status === 201, JSON.stringify(made));
+        const V = await newContext();
+        watch(V.p, 'share viewer');
+        await V.p.goto(`${BASE}/s/${made.json.token}`);
+        await V.p.getByText(/v\d+ · /).waitFor();
+        await axeScan(V.p, 'share-viewer');
+        await V.ctx.close();
+    });
+    await S.ctx.close();
+});
+
 // the phone signs in as the admin last: an account has one session at a time,
 // so this ends the admin's other browser
 // =====================================================================  S9

@@ -948,4 +948,7 @@ writeFileSync(
         2
     )
 );
-process.exit(appNodes > 0 || kbFail.length ? 1 : 0);
+// a screen that failed to load (a scan ERROR or a skipped attempt) was not checked: that fails the run too
+const unscanned = scans.filter((s) => s.error);
+for (const s of unscanned) console.log(`NOT SCANNED ${s.name}: ${s.error.split('\n')[0]}`);
+process.exit(appNodes > 0 || kbFail.length || unscanned.length ? 1 : 0);
