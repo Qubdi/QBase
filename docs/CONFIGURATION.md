@@ -82,3 +82,11 @@ QAuth is the only sign-in: the people live there. QBase's sign-in screens call i
 - The id QBase is registered with is the one you set in `QBASE_QAUTH_CLIENT_ID`, so it does not change when volumes are lost; QAuth finds the app again by that id.
 
 `scripts/qauth-integration/run.sh` starts the real QAuth image (`qubdi/qauth` from Docker Hub) and a real QBase in Docker and drives the whole flow (sign-in, two-step, QBase roles, password change, a sign-in ended at QAuth, sign-out).
+
+## Personal data QBase keeps, and erasure
+
+- **Accounts:** the email address, and (for an account not signed in through QAuth) a password hash; with two-step on, an encrypted secret and hashed recovery codes. A QAuth account also keeps QAuth's person id.
+- **Sessions:** a hashed session id, when it was made and last used, and the browser's user-agent text (at most 200 characters). A QAuth session also keeps QAuth's refresh token, encrypted. Sessions are deleted when they expire, on sign-out, and with their account.
+- **Audit log:** who did what and when, with a little detail (for a database read: its dialect and host, never the user, database name or password). Rows are removed after `QBASE_AUDIT_RETENTION_DAYS` days.
+- **The request log** (standard output) keeps the method, path, status and caller address; query-string values are replaced by `[redacted]`, and a share link's token is hidden.
+- **Erasure:** an administrator deletes an account on the Users page; its sessions go with it. Deleting an account does **not** delete the person at QAuth (that is a separate system with its own records): remove them there too, or they can sign in to QBase again and get a new, empty account.
