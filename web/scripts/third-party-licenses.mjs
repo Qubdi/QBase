@@ -3,8 +3,7 @@
 // their notice travels with every copy, and Apache 2.0 section 4(d) also asks
 // for a dependency's NOTICE file). Run in a folder with node_modules installed:
 //   node third-party-licenses.mjs <package folder> > THIRD-PARTY-LICENSES.txt
-// The Dockerfile runs it for the editor (served at /THIRD-PARTY-LICENSES.txt)
-// and for the server (/app/THIRD-PARTY-LICENSES-server.txt).
+// The Dockerfile runs it for the editor (served at /THIRD-PARTY-LICENSES.txt).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
