@@ -88,7 +88,7 @@ export const SortableHandle: React.FC<{
         {...attributes}
         {...listeners}
         className={cn(
-            'flex h-8 w-4 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground',
+            'flex h-8 w-6 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground',
             className
         )}
     >
