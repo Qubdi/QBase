@@ -166,6 +166,10 @@ export const workspace = {
         conflict: 'Someone else saved a newer version',
         overwrite: 'Overwrite with mine',
         notSaved: 'Not saved',
+        otherTab:
+            'This diagram was changed in another tab. Reload the page to see the changes; saving here will replace them.',
+        volatile:
+            'This browser is blocking storage, so changes are not saved. Export your diagram before you leave.',
         notSavedRetry: 'Not saved. Click to try again',
         unsaved: 'Unsaved changes',
         unsavedRetry: 'Unsaved changes. Click to save now',

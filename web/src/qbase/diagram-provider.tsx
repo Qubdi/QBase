@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Spinner } from '@/platform/ui/spinner';
 import { useToast } from '@/platform/toast/use-toast';
@@ -12,12 +12,15 @@ import type { WireWarning } from '@/core/wire/warning';
 import { restorePendingCopy } from '@/persistence/pending-copy';
 import { EditorStoreProvider } from '@/store/editor-provider';
 import { useStorageAdapter } from './storage-context';
+import { OtherTabWatch } from './other-tab-watch';
 
 type Loaded =
     | { status: 'loading' }
     | { status: 'missing' }
     | {
           status: 'ready';
+          /** which load this is: a reload from storage remounts the editor */
+          version: number;
           design: Design;
           warnings: WireWarning[];
           filter?: VisibilityFilter;
@@ -61,6 +64,13 @@ export const DiagramProvider: React.FC<
             ? answer.loaded
             : { status: 'loading' };
     const [openId, setOpenId] = useState<string | undefined>();
+    // another tab saved this diagram and nothing here is unsaved: load it again
+    const [reloads, setReloads] = useState(0);
+    const skipCopy = useRef(false);
+    const reload = useCallback(() => {
+        skipCopy.current = true;
+        setReloads((n) => n + 1);
+    }, []);
 
     // read by the load below without making a toggle of it load the diagram again
     const readonlyRef = useRef(readonly);
@@ -86,8 +96,10 @@ export const DiagramProvider: React.FC<
             if (cancelled) return;
             // Edits made in the last moments before the page was left may not have
             // reached IndexedDB; a copy kept as it was left is newer, and wins.
+            const fromTab = skipCopy.current;
+            skipCopy.current = false;
             const found =
-                id && stored
+                id && stored && !fromTab
                     ? await restorePendingCopy(
                           // a read-only session never writes (spec C2): it shows the copy only
                           readonlyRef.current ? undefined : adapter,
@@ -102,6 +114,7 @@ export const DiagramProvider: React.FC<
             setOpenId(id);
             settle({
                 status: 'ready',
+                version: reloads,
                 design: found.design,
                 warnings: found.warnings,
                 filter,
@@ -110,7 +123,7 @@ export const DiagramProvider: React.FC<
         return () => {
             cancelled = true;
         };
-    }, [adapter, routeId, workspace]);
+    }, [adapter, routeId, workspace, reloads]);
 
     if (loaded.status === 'loading')
         return (
@@ -122,7 +135,7 @@ export const DiagramProvider: React.FC<
 
     return (
         <EditorStoreProvider
-            key={openId}
+            key={`${openId}:${loaded.version}`}
             design={loaded.design}
             warnings={loaded.warnings}
             filter={loaded.filter}
@@ -140,6 +153,7 @@ export const DiagramProvider: React.FC<
                 })
             }
         >
+            <OtherTabWatch adapter={adapter} onReload={reload} />
             {children}
         </EditorStoreProvider>
     );

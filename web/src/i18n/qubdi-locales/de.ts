@@ -1306,6 +1306,10 @@ export const de = {
             conflict: 'Jemand anderes hat eine neuere Version gespeichert',
             overwrite: 'Mit meiner überschreiben',
             notSaved: 'Nicht gespeichert',
+            otherTab:
+                'Dieses Diagramm wurde in einem anderen Tab geändert. Laden Sie die Seite neu, um die Änderungen zu sehen; Speichern hier ersetzt sie.',
+            volatile:
+                'Dieser Browser blockiert den Speicher, daher werden Änderungen nicht gespeichert. Exportieren Sie Ihr Diagramm, bevor Sie gehen.',
             notSavedRetry: 'Nicht gespeichert. Zum erneuten Versuch klicken',
             unsaved: 'Ungespeicherte Änderungen',
             unsavedRetry: 'Ungespeicherte Änderungen. Zum Speichern klicken',

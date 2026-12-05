@@ -1301,6 +1301,10 @@ export const fr = {
             conflict: 'Quelqu’un d’autre a enregistré une version plus récente',
             overwrite: 'Écraser avec la mienne',
             notSaved: 'Non enregistré',
+            otherTab:
+                'Ce diagramme a été modifié dans un autre onglet. Rechargez la page pour voir les changements ; enregistrer ici les remplacera.',
+            volatile:
+                'Ce navigateur bloque le stockage : les modifications ne sont pas enregistrées. Exportez votre diagramme avant de partir.',
             notSavedRetry: 'Non enregistré. Cliquez pour réessayer',
             unsaved: 'Modifications non enregistrées',
             unsavedRetry:
