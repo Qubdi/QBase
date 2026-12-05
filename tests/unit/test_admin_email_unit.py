@@ -23,7 +23,7 @@ class FakeTx:
         sql = " ".join(sql.split())
         if "where qauth_sub" in sql:
             return next((u for u in self.users if u["qauth_sub"] == params["sub"]), None)
-        if "where email" in sql:
+        if "where lower(email)" in sql:
             return next((u for u in self.users if u["email"] == params["e"]), None)
         if "from users limit 1" in sql:
             return self.users[0] if self.users else None

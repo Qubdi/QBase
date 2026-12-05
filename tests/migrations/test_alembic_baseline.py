@@ -1,5 +1,5 @@
 """New (no Node original): the Alembic baseline of the Python server (qbase.db.migrate) over the Node server's
-migration history. One Alembic revision per drizzle migration (0000 ... 0032), the same SQL.
+migration history. One Alembic revision per drizzle migration (0000 ... 0033), the same SQL.
 
 A fresh database is migrated to the head; a database the Node server migrated (drizzle's own bookkeeping table, no
 alembic_version) is adopted at the revision that matches and only the rest is applied; running twice changes nothing;
@@ -13,7 +13,7 @@ import psycopg
 import pytest
 from migration_runner import journal_tags, throwaway_db
 
-HEAD = "0032"
+HEAD = "0033"
 
 
 def tables(mig) -> set[str]:
@@ -49,7 +49,7 @@ def test_has_one_revision_for_every_node_migration():
     from qbase.db.migrate import journal_tags as own_tags
 
     assert own_tags() == journal_tags()
-    assert len(journal_tags()) == 33
+    assert len(journal_tags()) == 34
     assert journal_tags()[-1].startswith(HEAD)
 
 

@@ -4,7 +4,7 @@
 
 ## Backing up, updating and going back
 
-**Back up before every update.** QBase's database migrations run when the new version starts and only go forward: there is no downgrade (the last one, `0032`, refuses to run backwards), and an older version cannot read a database a newer one has changed. The way back is the backup you took first.
+**Back up before every update.** QBase's database migrations run when the new version starts and only go forward: there is no downgrade (the last one, `0033`, refuses to run backwards), and an older version cannot read a database a newer one has changed. The way back is the backup you took first.
 
 ```bash
 # 1. before the update: dump every database of the bundled PostgreSQL (QBase's, and the bundled QAuth's accounts).

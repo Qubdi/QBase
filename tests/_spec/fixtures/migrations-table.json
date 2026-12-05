@@ -165,6 +165,11 @@
       "id": 33,
       "hash": "5b83b505854cc1aa3a900e68846d7fe7fd86a32202869b72985c67fd22e3e1de",
       "created_at": "1795100000000"
+    },
+    {
+      "id": 34,
+      "hash": "d687fad307f14bbd0b9b3ef8823a81cc684121705f794df9db93faba5f5bfe51",
+      "created_at": "1795200000000"
     }
   ],
   "columns": [
@@ -1405,11 +1410,6 @@
     },
     {
       "tablename": "users",
-      "indexname": "users_email_unique",
-      "indexdef": "CREATE UNIQUE INDEX users_email_unique ON public.users USING btree (email)"
-    },
-    {
-      "tablename": "users",
       "indexname": "users_pkey",
       "indexdef": "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)"
     },
@@ -2265,12 +2265,6 @@
       "conname": "users_email_not_null",
       "contype": "n",
       "def": "NOT NULL email"
-    },
-    {
-      "table_name": "users",
-      "conname": "users_email_unique",
-      "contype": "u",
-      "def": "UNIQUE (email)"
     },
     {
       "table_name": "users",

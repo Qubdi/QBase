@@ -232,6 +232,13 @@
       "when": 1795100000000,
       "tag": "0032_qauth_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1795200000000,
+      "tag": "0033_drop_users_email_unique",
+      "breakpoints": true
     }
   ]
 }
