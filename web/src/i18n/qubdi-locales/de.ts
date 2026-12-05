@@ -893,6 +893,7 @@ export const de = {
             connect: 'Verbinden',
             connecting: 'Verbindung wird hergestellt…',
             noTables: 'In dieser Datenbank wurden keine Tabellen gefunden.',
+            showMore: 'Mehr anzeigen ({{remaining}} weitere)',
             schemaAria: 'Schema {{schema}}',
             viewSuffix: ' (Sicht)',
             back: 'Zurück',

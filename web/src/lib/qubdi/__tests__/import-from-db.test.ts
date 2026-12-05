@@ -59,10 +59,18 @@ describe('selection helpers', () => {
     it('derives the schemas to request from the selection', () => {
         expect(
             schemasOfSelection(
+                catalog,
                 new Set(['shop.orders', 'shop.order_items', 'public.customers'])
             )
         ).toEqual(['public', 'shop']);
-        expect(schemasOfSelection(new Set())).toEqual([]);
+        expect(schemasOfSelection(catalog, new Set())).toEqual([]);
+        // a dot inside the schema name must not cut the schema short
+        const dotted: CatalogSchema[] = [
+            { schema: 'my.app', tables: ['users'], views: [] },
+        ];
+        expect(schemasOfSelection(dotted, new Set(['my.app.users']))).toEqual([
+            'my.app',
+        ]);
     });
 
     it('maps dialects to QBase database types', () => {

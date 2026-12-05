@@ -66,6 +66,7 @@ export const database = {
         connect: 'Connect',
         connecting: 'Connecting…',
         noTables: 'No tables found in this database.',
+        showMore: 'Show more ({{remaining}} left)',
         schemaAria: 'Schema {{schema}}',
         viewSuffix: ' (view)',
         back: 'Back',

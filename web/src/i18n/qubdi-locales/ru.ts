@@ -926,6 +926,7 @@ export const ru = {
             connect: 'Подключиться',
             connecting: 'Подключение…',
             noTables: 'В этой базе данных нет таблиц.',
+            showMore: 'Показать ещё (осталось {{remaining}})',
             schemaAria: 'Схема {{schema}}',
             viewSuffix: ' (представление)',
             back: 'Назад',

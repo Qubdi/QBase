@@ -893,6 +893,7 @@ export const fr = {
             connect: 'Se connecter',
             connecting: 'Connexion…',
             noTables: 'Aucune table trouvée dans cette base de données.',
+            showMore: 'Afficher plus ({{remaining}} restantes)',
             schemaAria: 'Schéma {{schema}}',
             viewSuffix: ' (vue)',
             back: 'Retour',

@@ -223,6 +223,31 @@ describe('ImportFromDatabaseDialog', () => {
         });
     });
 
+    it('draws a window of a long table list and asks for the dotted schema by its own name', async () => {
+        introspectCatalog.mockResolvedValue({
+            database: 'shop',
+            schemas: [
+                {
+                    schema: 'my.app',
+                    tables: Array.from({ length: 250 }, (_, i) => `t${i}`),
+                    views: [],
+                },
+            ],
+        });
+        syncDiagram.mockResolvedValue('remote-1');
+        mount();
+        await fillAndConnect();
+        expect(screen.getAllByRole('checkbox')).toHaveLength(201);
+        fireEvent.click(screen.getByRole('button', { name: /Show more/ }));
+        expect(screen.getAllByRole('checkbox')).toHaveLength(251);
+        fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+        fireEvent.click(
+            await screen.findByRole('button', { name: 'Create diagram' })
+        );
+        await waitFor(() => expect(introspect).toHaveBeenCalled());
+        expect(introspect.mock.calls[0][0].schemas).toEqual(['my.app']);
+    });
+
     it('leaves nothing to delete when reading the database failed', async () => {
         introspect.mockRejectedValue(new Error('refused'));
         mount();

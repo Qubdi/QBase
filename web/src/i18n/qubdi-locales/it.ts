@@ -875,6 +875,7 @@ export const it = {
             connect: 'Connetti',
             connecting: 'Connessione…',
             noTables: 'Nessuna tabella trovata in questo database.',
+            showMore: 'Mostra altre ({{remaining}} rimaste)',
             schemaAria: 'Schema {{schema}}',
             viewSuffix: ' (vista)',
             back: 'Indietro',

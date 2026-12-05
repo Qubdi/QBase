@@ -46,6 +46,9 @@ export interface ImportFromDatabaseDialogProps {
 
 type Step = 'connect' | 'select' | 'preview';
 
+/** how many tables of a schema the list draws before "show more" */
+const ROW_WINDOW = 200;
+
 const emptyForm = {
     dialect: 'postgresql' as DbDialect,
     host: '',
@@ -74,6 +77,7 @@ export const ImportFromDatabaseDialog: React.FC<
     const [justSavedId, setJustSavedId] = useState<string | null>(null);
     const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
     const [selected, setSelected] = useState<Set<string>>(new Set());
+    const [shown, setShown] = useState<Record<string, number>>({});
     const [name, setName] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -145,6 +149,7 @@ export const ImportFromDatabaseDialog: React.FC<
             }
             setCatalog(res);
             setSelected(new Set(allTableKeys(res.schemas)));
+            setShown({});
             setName(res.database);
             setStep('select');
         } catch (err) {
@@ -171,7 +176,7 @@ export const ImportFromDatabaseDialog: React.FC<
         try {
             const res = await api.introspect({
                 ...ref(),
-                schemas: schemasOfSelection(selected),
+                schemas: schemasOfSelection(catalog.schemas, selected),
                 tables: [...selected],
             });
             const diagram = await metadataToDiagram(
@@ -200,7 +205,7 @@ export const ImportFromDatabaseDialog: React.FC<
                     selected.size === allTableKeys(catalog.schemas).length
                         ? []
                         : [...selected],
-                schemas: schemasOfSelection(selected),
+                schemas: schemasOfSelection(catalog.schemas, selected),
                 sourceKeys: snapshotSourceKeys(
                     diagram,
                     res.metadata as DatabaseMetadata
@@ -376,6 +381,8 @@ export const ImportFromDatabaseDialog: React.FC<
                                     ),
                                 ];
                                 const viewNames = new Set(s.views);
+                                // a database can hold thousands of tables: draw a window of each schema
+                                const limit = shown[s.schema] ?? ROW_WINDOW;
                                 return (
                                     <fieldset
                                         key={s.schema}
@@ -401,7 +408,7 @@ export const ImportFromDatabaseDialog: React.FC<
                                             </label>
                                         </legend>
                                         <ul className="grid grid-cols-2 gap-x-3 text-sm">
-                                            {keys.map((k) => (
+                                            {keys.slice(0, limit).map((k) => (
                                                 <li key={k}>
                                                     <label className="flex items-center gap-2">
                                                         <Checkbox
@@ -433,6 +440,28 @@ export const ImportFromDatabaseDialog: React.FC<
                                                 </li>
                                             ))}
                                         </ul>
+                                        {keys.length > limit ? (
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() =>
+                                                    setShown((m) => ({
+                                                        ...m,
+                                                        [s.schema]:
+                                                            limit + ROW_WINDOW,
+                                                    }))
+                                                }
+                                            >
+                                                {t(
+                                                    'qubdi.database.importFromDb.showMore',
+                                                    {
+                                                        remaining:
+                                                            keys.length - limit,
+                                                    }
+                                                )}
+                                            </Button>
+                                        ) : null}
                                     </fieldset>
                                 );
                             })}

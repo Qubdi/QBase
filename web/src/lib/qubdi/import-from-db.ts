@@ -58,9 +58,24 @@ export function summarizeSelection(
     return { schemas: [...schemas].sort(), tables, views };
 }
 
-/** Schemas that must be requested so that every selected object is read. */
-export const schemasOfSelection = (selected: ReadonlySet<string>): string[] =>
-    [...new Set([...selected].map((k) => k.slice(0, k.indexOf('.'))))].sort();
+/**
+ * Schemas that must be requested so that every selected object is read. Taken
+ * from the catalog, not by cutting the key at its first dot, so a schema whose
+ * own name contains a dot still resolves to itself.
+ */
+export function schemasOfSelection(
+    catalog: CatalogSchema[],
+    selected: ReadonlySet<string>
+): string[] {
+    const out: string[] = [];
+    for (const s of catalog) {
+        const hit = [...s.tables, ...s.views].some((n) =>
+            selected.has(tableKey(s.schema, n))
+        );
+        if (hit) out.push(s.schema);
+    }
+    return [...new Set(out)].sort();
+}
 
 /**
  * Turns server metadata into a QBase diagram using QBase's own importer,
