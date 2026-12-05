@@ -4,6 +4,7 @@ session. QBase's roles stay QBase's."""
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -58,18 +59,18 @@ def _qauth_backing_off(qauth: QauthClient) -> bool:
 
 
 def _note_qauth_failure(qauth: QauthClient) -> None:
-    try:
+    with contextlib.suppress(AttributeError):
         qauth.down_until = time.monotonic() + QAUTH_RETRY_SECONDS  # type: ignore[attr-defined]
-    except AttributeError:
-        pass
 
 
-def seal_refresh(secrets_key: str, token: str) -> str:
-    return crypto_box_for(secrets_key, PURPOSE).encrypt(token)
+def seal_refresh(secrets_key: str, token: str, sid: str | None = None) -> str:
+    """Seals QAuth's refresh token, bound to the id of the session that holds it (v3) so it opens nowhere else."""
+    return crypto_box_for(secrets_key, PURPOSE).encrypt(token, sid)
 
 
-def open_refresh(secrets_key: str, sealed: str) -> str:
-    return crypto_box_for(secrets_key, PURPOSE).decrypt(sealed)
+def open_refresh(secrets_key: str, sealed: str, sid: str | None = None) -> str:
+    """Opens a sealed refresh token. Values sealed before the binding (v1, v2) open without the session id."""
+    return crypto_box_for(secrets_key, PURPOSE).decrypt(sealed, sid)
 
 
 async def account_for_person(db: Db, person: dict[str, Any], admin_email: str = "") -> dict[str, Any]:
@@ -88,7 +89,9 @@ async def account_for_person(db: Db, person: dict[str, Any], admin_email: str = 
             if by_sub:
                 if by_sub["email"] != person["email"]:
                     # QAuth is where the address is kept; follow it unless another account holds it
-                    clash = await tx.fetchrow("select id from users where email = :e", {"e": person["email"]})
+                    clash = await tx.fetchrow(
+                        "select id from users where lower(email) = lower(:e)", {"e": person["email"]}
+                    )
                     if not clash:
                         await tx.execute(
                             "update users set email = :e where id = CAST(:id AS uuid)",
@@ -96,7 +99,8 @@ async def account_for_person(db: Db, person: dict[str, Any], admin_email: str = 
                         )
                 return {"ok": True, "userId": by_sub["id"], "isActive": by_sub["is_active"]}
             by_email = await tx.fetchrow(
-                "select id::text as id, is_active, qauth_sub from users where email = :e", {"e": person["email"]}
+                "select id::text as id, is_active, qauth_sub from users where lower(email) = lower(:e)",
+                {"e": person["email"]},
             )
             if by_email:
                 # an unverified address is not proof of who holds it: do not hand an existing account to whoever
@@ -108,7 +112,10 @@ async def account_for_person(db: Db, person: dict[str, Any], admin_email: str = 
                     {"sub": person["id"], "id": by_email["id"]},
                 )
                 await audit(
-                    tx, user_id=by_email["id"], action="user.update", meta={"targetUserId": by_email["id"], "linkedQauth": True}
+                    tx,
+                    user_id=by_email["id"],
+                    action="user.update",
+                    meta={"targetUserId": by_email["id"], "linkedQauth": True},
                 )
                 return {"ok": True, "userId": by_email["id"], "isActive": by_email["is_active"]}
             if admin_email:
@@ -168,7 +175,7 @@ async def qauth_session_alive(db: Db, config: Config, qauth: QauthClient, token:
         if _qauth_backing_off(qauth):
             return True
         try:
-            refresh_token = open_refresh(config.secrets_key, row["sealed"])
+            refresh_token = open_refresh(config.secrets_key, row["sealed"], sid)
         except Exception:
             # a sealed token this key cannot open can never be checked: the sign-in is dead, not merely unchecked
             await destroy_session(db, token)
@@ -181,7 +188,7 @@ async def qauth_session_alive(db: Db, config: Config, qauth: QauthClient, token:
                    where id = :id""",
                 {
                     "id": sid,
-                    "enc": seal_refresh(config.secrets_key, tokens["refreshToken"])
+                    "enc": seal_refresh(config.secrets_key, tokens["refreshToken"], sid)
                     if tokens.get("refreshToken")
                     else None,
                 },
@@ -214,10 +221,10 @@ async def qauth_access_for(db: Db, config: Config, qauth: QauthClient, token: st
         row = await db.fetchrow("select idp_refresh_enc as sealed from sessions where id = :id", {"id": sid})
         if not row or not row["sealed"]:
             return None
-        tokens: dict[str, Any] = await qauth.refresh(open_refresh(config.secrets_key, row["sealed"]))
+        tokens: dict[str, Any] = await qauth.refresh(open_refresh(config.secrets_key, row["sealed"], sid))
         if tokens.get("refreshToken"):
             await db.execute(
                 "update sessions set idp_refresh_enc = :enc, idp_checked_at = now() where id = :id",
-                {"enc": seal_refresh(config.secrets_key, tokens["refreshToken"]), "id": sid},
+                {"enc": seal_refresh(config.secrets_key, tokens["refreshToken"], sid), "id": sid},
             )
         return tokens
