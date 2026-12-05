@@ -13,6 +13,8 @@ import asyncio
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "blackbox"))
 
 import crypto_box_node as node_box  # noqa: E402  (writes the v1 test value; see that file)
@@ -26,12 +28,8 @@ class TestResealingStoredSecrets:
         crypto = impl("qbase.introspect.crypto_box")
         old = node_box.legacy(SECRETS_KEY, None, "x")
         webhook = crypto.CryptoBox(SECRETS_KEY, "webhook")
-        raised = False
-        try:
+        with pytest.raises(crypto.CryptoError):
             webhook.decrypt(old)
-        except Exception:
-            raised = True
-        assert raised
         assert crypto.CryptoBox(SECRETS_KEY).decrypt_legacy_shared(old) == "x"
 
     def test_skips_the_columns_whose_key_is_not_set(self, database_url):

@@ -135,7 +135,7 @@ def test_a_failing_migration_leaves_the_database_as_it_was(monkeypatch):
             return out + ["select * from a_table_that_is_not_there"] if tag.startswith("0010") else out
 
         monkeypatch.setattr(m, "statements", broken)
-        with pytest.raises((psycopg.errors.UndefinedTable, Exception)):
+        with pytest.raises(psycopg.errors.UndefinedTable):
             migrate(mig)
         monkeypatch.undo()
         # the whole run was one transaction: not even 0000 is left

@@ -274,7 +274,7 @@ class TestResolveAllowedTarget:
         g = ng()
         # decimal, shortened, hex and octal forms all mean 127.0.0.1 to getaddrinfo
         for host in ["2130706433", "127.1", "0x7f000001", "0177.0.0.1", "0"]:
-            with pytest.raises(g.ForbiddenTargetError):
+            with pytest.raises(g.ForbiddenTargetError, match="address"):
                 resolve(host)
 
     def test_blocks_hosts_that_do_not_resolve_or_are_empty(self):
@@ -323,10 +323,10 @@ class TestCryptoBox:
         enc = box.encrypt("secret-password")
         parts = enc.split(":")
         parts[4] = base64.b64encode(b"tampered-data").decode()
-        with pytest.raises(Exception):  # noqa: B017  (the module is already imported by box())
+        with pytest.raises(cb().CryptoError):
             box.decrypt(":".join(parts))
         flipped = enc[:-2] + ("B=" if enc.endswith("A=") else "A=")
-        with pytest.raises(Exception):  # noqa: B017
+        with pytest.raises(cb().CryptoError):
             box.decrypt(flipped)
 
     def test_refuses_a_shortened_authentication_tag(self):

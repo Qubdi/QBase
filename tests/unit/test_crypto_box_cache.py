@@ -59,7 +59,7 @@ class TestCryptoBoxFor:
         b = mod.crypto_box_for("second-secret-16-chars")
         assert a is not b
         sealed = a.encrypt("hunter2")
-        with pytest.raises(Exception):
+        with pytest.raises(crypto().CryptoError):
             b.decrypt(sealed)
         assert a.decrypt(sealed) == "hunter2"
 
