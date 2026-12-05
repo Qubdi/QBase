@@ -6,6 +6,7 @@ import { FolderKanban } from 'lucide-react';
 import { Badge } from '@/platform/ui/badge';
 import { AdminLandingRedirect } from '@/components/qubdi/admin-landing-redirect';
 import { AppShell } from '@/components/qubdi/app-shell';
+import { ListError } from '@/components/qubdi/list-error';
 import { ListPager } from '@/components/qubdi/list-pager';
 import { SearchInput } from '@/components/qubdi/search-input';
 import { Spinner } from '@/platform/ui/spinner';
@@ -44,9 +45,11 @@ export const ProjectList: React.FC = () => {
                 {t('qubdi.account.home.description')}
             </p>
             {list.error ? (
-                <p role="alert" className="mb-4 text-sm text-destructive">
-                    {list.error}
-                </p>
+                <ListError
+                    className="mb-4"
+                    message={list.error}
+                    onRetry={list.reload}
+                />
             ) : null}
             {/* hidden only when the user has no projects at all */}
             {list.total > 0 || list.query ? (
@@ -60,7 +63,8 @@ export const ProjectList: React.FC = () => {
             ) : null}
             {list.initialLoading ? (
                 <Spinner size="large" className="mx-auto mt-12 text-primary" />
-            ) : list.total === 0 && list.query ? (
+            ) : list.error && list.total === 0 ? null : list.total === 0 &&
+              list.query ? (
                 <p className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
                     {t('qubdi.account.home.noMatch', { query: list.query })}
                 </p>

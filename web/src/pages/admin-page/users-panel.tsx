@@ -29,6 +29,7 @@ import {
     DialogTitle,
 } from '@/platform/ui/dialog';
 import { useToast } from '@/platform/toast/use-toast';
+import { ListError } from '@/components/qubdi/list-error';
 import { ListPager } from '@/components/qubdi/list-pager';
 import { SearchInput } from '@/components/qubdi/search-input';
 import { usePagedList } from '@/hooks/use-paged-list';
@@ -244,9 +245,7 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
             ) : null}
 
             {list.error ? (
-                <p role="alert" className="text-sm text-destructive">
-                    {list.error}
-                </p>
+                <ListError message={list.error} onRetry={list.reload} />
             ) : null}
 
             <div className="flex flex-col gap-2 rounded-xl border bg-card p-2 shadow-xs">
@@ -418,7 +417,8 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
                                         {t('qubdi.adminUsers.users.loading')}
                                     </TableCell>
                                 </TableRow>
-                            ) : list.items.length === 0 ? (
+                            ) : list.items.length === 0 &&
+                              list.error ? null : list.items.length === 0 ? (
                                 <TableRow>
                                     <TableCell
                                         colSpan={7}
@@ -543,7 +543,7 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
                                                     </span>
                                                 )}
                                                 {u.lastActiveAt ? (
-                                                    <span className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
+                                                    <span className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
                                                         <span
                                                             aria-hidden
                                                             className="size-1.5 rounded-full bg-current"
@@ -819,7 +819,10 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
                             />
                         ) : null}
                         {proofError ? (
-                            <p role="alert" className="text-sm text-red-500">
+                            <p
+                                role="alert"
+                                className="text-sm text-destructive"
+                            >
                                 {proofError}
                             </p>
                         ) : null}
@@ -908,7 +911,7 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
                         </div>
                     ) : null}
                     {proofError ? (
-                        <p role="alert" className="text-sm text-red-500">
+                        <p role="alert" className="text-sm text-destructive">
                             {proofError}
                         </p>
                     ) : null}
@@ -1035,7 +1038,7 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
                         />
                     </div>
                     {proofError ? (
-                        <p role="alert" className="text-sm text-red-500">
+                        <p role="alert" className="text-sm text-destructive">
                             {proofError}
                         </p>
                     ) : null}

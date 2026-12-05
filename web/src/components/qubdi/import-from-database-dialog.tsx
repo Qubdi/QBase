@@ -33,7 +33,7 @@ import {
     summarizeSelection,
     tableKey,
 } from '@/lib/qubdi/import-from-db';
-import { PasswordInput } from './password-input';
+import { ConnectionFields } from './connection-fields';
 import { Checkbox } from '@/platform/ui/checkbox';
 
 export interface ImportFromDatabaseDialogProps {
@@ -298,128 +298,38 @@ export const ImportFromDatabaseDialog: React.FC<
                                 ]}
                             />
                         ) : null}
-                        <div className="flex flex-wrap gap-2">
-                            <OptionSelect
-                                aria-label={t(
+                        <ConnectionFields
+                            form={form}
+                            onChange={(patch) =>
+                                setForm((f) => ({ ...f, ...patch }))
+                            }
+                            locked={!!savedId}
+                            passwordRequired={!savedId}
+                            labels={{
+                                dialect: t(
                                     'qubdi.database.importFromDb.dialectLabel'
-                                )}
-                                className="w-40 shrink-0"
-                                value={form.dialect}
-                                disabled={!!savedId}
-                                onValueChange={(v) => {
-                                    const d = v as DbDialect;
-                                    setForm((f) => ({
-                                        ...f,
-                                        dialect: d,
-                                        port: DEFAULT_PORT[d],
-                                    }));
-                                }}
-                                options={[
-                                    {
-                                        value: 'postgresql',
-                                        label: 'PostgreSQL',
-                                    },
-                                    { value: 'sqlserver', label: 'SQL Server' },
-                                ]}
-                            />
-                            <Input
-                                placeholder={t(
-                                    'qubdi.database.importFromDb.host'
-                                )}
-                                aria-label={t(
-                                    'qubdi.database.importFromDb.host'
-                                )}
-                                value={form.host}
-                                disabled={!!savedId}
-                                onChange={(e) => set('host', e.target.value)}
-                                required
-                            />
-                            <Input
-                                className="w-24"
-                                placeholder={t(
-                                    'qubdi.database.importFromDb.port'
-                                )}
-                                aria-label={t(
-                                    'qubdi.database.importFromDb.port'
-                                )}
-                                inputMode="numeric"
-                                value={form.port}
-                                disabled={!!savedId}
-                                onChange={(e) => set('port', e.target.value)}
-                            />
-                        </div>
-                        <Input
-                            placeholder={t(
-                                'qubdi.database.importFromDb.database'
-                            )}
-                            aria-label={t(
-                                'qubdi.database.importFromDb.database'
-                            )}
-                            value={form.database}
-                            disabled={!!savedId}
-                            onChange={(e) => set('database', e.target.value)}
-                            required
-                        />
-                        <Input
-                            placeholder={t('qubdi.database.importFromDb.user')}
-                            aria-label={t('qubdi.database.importFromDb.user')}
-                            autoComplete="off"
-                            value={form.user}
-                            disabled={!!savedId}
-                            onChange={(e) => set('user', e.target.value)}
-                            required
-                        />
-                        <PasswordInput
-                            placeholder={
-                                savedId
+                                ),
+                                host: t('qubdi.database.importFromDb.host'),
+                                port: t('qubdi.database.importFromDb.port'),
+                                database: t(
+                                    'qubdi.database.importFromDb.database'
+                                ),
+                                user: t('qubdi.database.importFromDb.user'),
+                                password: t(
+                                    'qubdi.database.importFromDb.password'
+                                ),
+                                passwordHint: savedId
                                     ? t(
                                           'qubdi.database.importFromDb.passwordSaved'
                                       )
-                                    : t('qubdi.database.importFromDb.password')
-                            }
-                            aria-label={t(
-                                'qubdi.database.importFromDb.password'
-                            )}
-                            autoComplete="new-password"
-                            value={form.password}
-                            onChange={(e) => set('password', e.target.value)}
-                            required={!savedId}
-                        />
-                        <div className="flex flex-wrap gap-4 text-sm">
-                            <label className="flex items-center gap-2">
-                                <Checkbox
-                                    checked={form.ssl}
-                                    disabled={!!savedId}
-                                    onCheckedChange={(v) =>
-                                        set('ssl', v === true)
-                                    }
-                                />
-                                {t('qubdi.database.importFromDb.ssl')}
-                            </label>
-                            <label className="flex items-center gap-2">
-                                <Checkbox
-                                    checked={form.trustServerCertificate}
-                                    disabled={!!savedId}
-                                    onCheckedChange={(v) =>
-                                        set(
-                                            'trustServerCertificate',
-                                            v === true
-                                        )
-                                    }
-                                />
-                                {t(
+                                    : t('qubdi.database.importFromDb.password'),
+                                ssl: t('qubdi.database.importFromDb.ssl'),
+                                trustCertificate: t(
                                     'qubdi.database.importFromDb.trustCertificate'
-                                )}
-                            </label>
-                        </div>
-                        {!form.ssl && (
-                            <p
-                                role="alert"
-                                className="text-sm text-destructive"
-                            >
-                                {t('qubdi.database.importFromDb.sslOff')}
-                            </p>
-                        )}
+                                ),
+                                sslOff: t('qubdi.database.importFromDb.sslOff'),
+                            }}
+                        />
                         {!savedId ? (
                             <Input
                                 placeholder={t(
@@ -433,7 +343,10 @@ export const ImportFromDatabaseDialog: React.FC<
                             />
                         ) : null}
                         {error ? (
-                            <p role="alert" className="text-sm text-red-500">
+                            <p
+                                role="alert"
+                                className="text-sm text-destructive"
+                            >
                                 {error}
                             </p>
                         ) : null}
@@ -577,7 +490,10 @@ export const ImportFromDatabaseDialog: React.FC<
                             })}
                         </p>
                         {error ? (
-                            <p role="alert" className="text-sm text-red-500">
+                            <p
+                                role="alert"
+                                className="text-sm text-destructive"
+                            >
                                 {error}
                             </p>
                         ) : null}

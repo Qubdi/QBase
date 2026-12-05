@@ -153,6 +153,11 @@ describe('ShareDialog links', () => {
         expect(screen.getByText(/cannot be shown again/)).toBeInTheDocument();
         expect(screen.queryByLabelText('Share URL')).toBeNull();
         fireEvent.click(screen.getByRole('button', { name: 'Regenerate' }));
+        // asks first: the old URL stops working
+        expect(api.regenerateShareLink).not.toHaveBeenCalled();
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Yes, regenerate' })
+        );
         await settle();
         expect(api.regenerateShareLink).toHaveBeenCalledWith('r1', 'l1');
         expect(new URL(urlField().value).pathname).toBe('/s/fresh');

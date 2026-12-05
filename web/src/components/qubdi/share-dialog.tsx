@@ -64,6 +64,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
 
     // each opening starts clean: reset while rendering, before the effect
     // below starts the load
+    const [regenerating, setRegenerating] = useState<string | null>(null);
     const [openSeen, setOpenSeen] = useState(false);
     if (openSeen !== open) {
         setOpenSeen(open);
@@ -71,6 +72,7 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
             setError(null);
             setCopied(null);
             setLinks(null);
+            setRegenerating(null);
         }
     }
 
@@ -277,29 +279,68 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
                                         {t('qubdi.workspace.share.live')}
                                     </label>
                                 </div>
-                                <div className="flex gap-2">
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() =>
-                                            void run(async (id) => {
-                                                const r =
-                                                    await api.regenerateShareLink(
-                                                        id,
-                                                        l.id
-                                                    );
-                                                setUrls((u) => ({
-                                                    ...u,
-                                                    [l.id]: buildShareUrl(
-                                                        window.location.origin,
-                                                        r.token
-                                                    ),
-                                                }));
-                                            })
-                                        }
-                                    >
-                                        {t('qubdi.workspace.share.regenerate')}
-                                    </Button>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {regenerating === l.id ? (
+                                        <>
+                                            <Button
+                                                variant="destructive"
+                                                size="sm"
+                                                disabled={busy}
+                                                onClick={() => {
+                                                    setRegenerating(null);
+                                                    void run(async (id) => {
+                                                        const r =
+                                                            await api.regenerateShareLink(
+                                                                id,
+                                                                l.id
+                                                            );
+                                                        setUrls((u) => ({
+                                                            ...u,
+                                                            [l.id]:
+                                                                buildShareUrl(
+                                                                    window
+                                                                        .location
+                                                                        .origin,
+                                                                    r.token
+                                                                ),
+                                                        }));
+                                                    });
+                                                }}
+                                            >
+                                                {t(
+                                                    'qubdi.workspace.share.confirmRegenerate'
+                                                )}
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() =>
+                                                    setRegenerating(null)
+                                                }
+                                            >
+                                                {t(
+                                                    'qubdi.workspace.share.keepLink'
+                                                )}
+                                            </Button>
+                                            <p className="basis-full text-xs text-muted-foreground">
+                                                {t(
+                                                    'qubdi.workspace.share.regenerateWarning'
+                                                )}
+                                            </p>
+                                        </>
+                                    ) : (
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() =>
+                                                setRegenerating(l.id)
+                                            }
+                                        >
+                                            {t(
+                                                'qubdi.workspace.share.regenerate'
+                                            )}
+                                        </Button>
+                                    )}
                                 </div>
                             </>
                         );

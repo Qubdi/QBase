@@ -47,7 +47,7 @@ describe('EDT-242 EDT-243 diff marks on the canvas', () => {
         const name = document.querySelector(
             `[data-testid="entity-${fresh}"] [data-diff-name]`
         )!;
-        expect(name.className).toContain('text-green-600');
+        expect(name.className).toContain('text-green-700');
         expect(name.textContent).toBe('fresh');
     });
 

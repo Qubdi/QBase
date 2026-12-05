@@ -162,8 +162,15 @@ export const workspace = {
         note: 'Note (optional)',
         autoPublish: 'Auto-publish on every save',
     },
+    listError: {
+        retry: 'Try again',
+    },
     autosave: {
         conflict: 'Someone else saved a newer version',
+        overwriteTitle: 'Overwrite the saved version?',
+        overwriteBody:
+            'Your version replaces the newer one someone else saved. Their changes are lost.',
+        overwriteCancel: 'Cancel',
         overwrite: 'Overwrite with mine',
         notSaved: 'Not saved',
         notSavedRetry: 'Not saved. Click to try again',
@@ -189,6 +196,10 @@ export const workspace = {
         accessAria: 'Who can open this link',
         expires: 'Expires',
         live: 'Live updates',
+        confirmRegenerate: 'Yes, regenerate',
+        keepLink: 'Keep',
+        regenerateWarning:
+            'The current URL stops working for everyone who has it.',
         regenerate: 'Regenerate',
         create: 'Create link',
     },

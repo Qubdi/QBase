@@ -1297,8 +1297,15 @@ export const fr = {
             note: 'Note (facultative)',
             autoPublish: 'Publier automatiquement à chaque enregistrement',
         },
+        listError: {
+            retry: 'Réessayer',
+        },
         autosave: {
             conflict: 'Quelqu’un d’autre a enregistré une version plus récente',
+            overwriteTitle: 'Écraser la version enregistrée ?',
+            overwriteBody:
+                "Votre version remplace la plus récente enregistrée par quelqu'un d'autre. Ses modifications seront perdues.",
+            overwriteCancel: 'Annuler',
             overwrite: 'Écraser avec la mienne',
             notSaved: 'Non enregistré',
             notSavedRetry: 'Non enregistré. Cliquez pour réessayer',
@@ -1326,6 +1333,10 @@ export const fr = {
             accessAria: 'Qui peut ouvrir ce lien',
             expires: 'Expiration',
             live: 'Mises à jour en direct',
+            confirmRegenerate: 'Oui, régénérer',
+            keepLink: 'Conserver',
+            regenerateWarning:
+                "L'URL actuelle cesse de fonctionner pour tous ceux qui l'ont.",
             regenerate: 'Régénérer',
             create: 'Créer le lien',
         },

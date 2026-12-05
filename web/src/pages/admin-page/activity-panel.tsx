@@ -5,6 +5,7 @@ import { Button } from '@/platform/ui/button';
 import { Input } from '@/platform/ui/input';
 import { OptionSelect } from '@/components/option-select/option-select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/platform/ui/popover';
+import { ListError } from '@/components/qubdi/list-error';
 import { UserPicker } from '@/components/qubdi/user-picker';
 import { useCursorList } from '@/hooks/use-cursor-list';
 import {
@@ -274,9 +275,11 @@ export const ActivityPanel: React.FC = () => {
             ) : null}
 
             {list.error ? (
-                <p role="alert" className="px-1 text-sm text-destructive">
-                    {list.error}
-                </p>
+                <ListError
+                    className="px-1"
+                    message={list.error}
+                    onRetry={list.reload}
+                />
             ) : null}
 
             <div
@@ -287,7 +290,8 @@ export const ActivityPanel: React.FC = () => {
                     <p className="p-4 text-sm text-muted-foreground">
                         {t('qubdi.adminProjects.activity.loading')}
                     </p>
-                ) : list.items.length === 0 ? (
+                ) : list.items.length === 0 && list.error ? null : list.items
+                      .length === 0 ? (
                     <p className="p-4 text-sm text-muted-foreground">
                         {filtered
                             ? t('qubdi.adminProjects.activity.noMatch')

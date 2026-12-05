@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TooltipProvider } from '@/platform/ui/tooltip';
 import {
@@ -114,6 +114,13 @@ describe('ServerSaveStatus', () => {
         expect(screen.queryByRole('button', { name: /Not saved/ })).toBeNull();
         fireEvent.click(
             screen.getByRole('button', { name: 'Overwrite with mine' })
+        );
+        // one click only asks; the confirm does it
+        expect(overwrite).not.toHaveBeenCalled();
+        fireEvent.click(
+            within(screen.getByRole('alertdialog')).getByRole('button', {
+                name: 'Overwrite with mine',
+            })
         );
         expect(overwrite).toHaveBeenCalledTimes(1);
     });

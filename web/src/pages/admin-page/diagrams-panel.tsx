@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/platform/ui/badge';
 import { Button } from '@/platform/ui/button';
+import { ListError } from '@/components/qubdi/list-error';
 import { ListPager } from '@/components/qubdi/list-pager';
 import { SearchInput } from '@/components/qubdi/search-input';
 import {
@@ -46,9 +47,7 @@ export const DiagramsPanel: React.FC = () => {
     return (
         <div className="flex flex-col gap-3">
             {list.error ? (
-                <p role="alert" className="text-sm text-destructive">
-                    {list.error}
-                </p>
+                <ListError message={list.error} onRetry={list.reload} />
             ) : null}
 
             <div className="flex flex-col gap-2 rounded-xl border bg-card p-2 shadow-xs">
@@ -118,7 +117,8 @@ export const DiagramsPanel: React.FC = () => {
                                         )}
                                     </TableCell>
                                 </TableRow>
-                            ) : list.items.length === 0 ? (
+                            ) : list.items.length === 0 &&
+                              list.error ? null : list.items.length === 0 ? (
                                 <TableRow>
                                     <TableCell
                                         colSpan={7}

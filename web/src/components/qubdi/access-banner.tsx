@@ -8,6 +8,7 @@ import { useQubdi } from '@/hooks/use-qubdi';
 import { isLocked, lockedReason } from '@/lib/qubdi/access';
 import { api, errorMessage, type MyProject } from '@/lib/qubdi/api';
 import { fetchAllPages } from '@/lib/qubdi/paging';
+import { ListError } from './list-error';
 import { useDiagramAccess } from './diagram-access-context';
 import { TakenBanner } from './taken-banner';
 
@@ -22,6 +23,9 @@ export const AccessBanner: React.FC = () => {
     const [choice, setChoice] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    // the project list could not be read: say so, not "ask an admin"
+    const [projectsError, setProjectsError] = useState<string | null>(null);
+    const [projectsTry, setProjectsTry] = useState(0);
 
     const unbound = access.status === 'unbound';
     const projectId =
@@ -32,10 +36,22 @@ export const AccessBanner: React.FC = () => {
     // the projects to choose from when moving a diagram into one
     useEffect(() => {
         if (!unbound) return;
+        let cancelled = false;
         fetchAllPages((page) => api.listProjects({ limit: 100, page }))
-            .then(setProjects)
-            .catch(() => setProjects([]));
-    }, [unbound]);
+            .then((list) => {
+                if (cancelled) return;
+                setProjects(list);
+                setProjectsError(null);
+            })
+            .catch((e: unknown) => {
+                if (cancelled) return;
+                setProjects([]);
+                setProjectsError(errorMessage(e));
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [unbound, projectsTry]);
 
     // no project: no name to show. Reset while rendering, when the id changes
     // to none, not in an effect.
@@ -128,7 +144,16 @@ export const AccessBanner: React.FC = () => {
                     </Button>
                 </span>
             ) : null}
-            {unbound && writable.length === 0 && projects.length === 0 ? (
+            {unbound && projectsError ? (
+                <ListError
+                    message={projectsError}
+                    onRetry={() => setProjectsTry((n) => n + 1)}
+                />
+            ) : null}
+            {unbound &&
+            !projectsError &&
+            writable.length === 0 &&
+            projects.length === 0 ? (
                 <span className="text-muted-foreground">
                     {t('qubdi.workspace.accessBanner.askAdmin')}
                 </span>

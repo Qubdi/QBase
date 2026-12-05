@@ -1302,8 +1302,15 @@ export const de = {
             note: 'Notiz (optional)',
             autoPublish: 'Bei jedem Speichern automatisch veröffentlichen',
         },
+        listError: {
+            retry: 'Erneut versuchen',
+        },
         autosave: {
             conflict: 'Jemand anderes hat eine neuere Version gespeichert',
+            overwriteTitle: 'Gespeicherte Version überschreiben?',
+            overwriteBody:
+                'Ihre Version ersetzt die neuere Version, die jemand anderes gespeichert hat. Deren Änderungen gehen verloren.',
+            overwriteCancel: 'Abbrechen',
             overwrite: 'Mit meiner überschreiben',
             notSaved: 'Nicht gespeichert',
             notSavedRetry: 'Nicht gespeichert. Zum erneuten Versuch klicken',
@@ -1330,6 +1337,10 @@ export const de = {
             accessAria: 'Wer diesen Link öffnen kann',
             expires: 'Läuft ab',
             live: 'Live-Aktualisierungen',
+            confirmRegenerate: 'Ja, neu erzeugen',
+            keepLink: 'Behalten',
+            regenerateWarning:
+                'Die aktuelle URL funktioniert für niemanden mehr, der sie hat.',
             regenerate: 'Neu erzeugen',
             create: 'Link erstellen',
         },

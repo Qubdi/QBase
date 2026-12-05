@@ -1,6 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CloudCheck, CloudUpload, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/platform/ui/alert-dialog';
 import { Button } from '@/platform/ui/button';
 import { useDiagram } from '@/qbase/use-diagram';
 import { useQubdi } from '@/hooks/use-qubdi';
@@ -273,6 +283,7 @@ export const ServerSaveStatus: React.FC<{ fallback?: React.ReactNode }> = ({
     const { enabled } = useQubdi();
     const { access } = useDiagramAccess();
     const { status, retry, overwrite } = useSaveStatus();
+    const [confirmOverwrite, setConfirmOverwrite] = useState(false);
 
     if (!enabled || access.status !== 'editor' || status === 'idle') {
         return <>{fallback}</>;
@@ -291,10 +302,36 @@ export const ServerSaveStatus: React.FC<{ fallback?: React.ReactNode }> = ({
                     variant="ghost"
                     size="sm"
                     className="h-6 px-2 text-xs"
-                    onClick={overwrite}
+                    onClick={() => setConfirmOverwrite(true)}
                 >
                     {t('qubdi.workspace.autosave.overwrite')}
                 </Button>
+                <AlertDialog
+                    open={confirmOverwrite}
+                    onOpenChange={setConfirmOverwrite}
+                >
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>
+                                {t('qubdi.workspace.autosave.overwriteTitle')}
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                                {t('qubdi.workspace.autosave.overwriteBody')}
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>
+                                {t('qubdi.workspace.autosave.overwriteCancel')}
+                            </AlertDialogCancel>
+                            <AlertDialogAction
+                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                onClick={overwrite}
+                            >
+                                {t('qubdi.workspace.autosave.overwrite')}
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </span>
         );
     }

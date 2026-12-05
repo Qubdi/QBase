@@ -1280,8 +1280,15 @@ export const it = {
             note: 'Nota (facoltativa)',
             autoPublish: 'Pubblica automaticamente a ogni salvataggio',
         },
+        listError: {
+            retry: 'Riprova',
+        },
         autosave: {
             conflict: 'Qualcun altro ha salvato una versione più recente',
+            overwriteTitle: 'Sovrascrivere la versione salvata?',
+            overwriteBody:
+                'La tua versione sostituisce quella più recente salvata da un altro. Le sue modifiche andranno perse.',
+            overwriteCancel: 'Annulla',
             overwrite: 'Sovrascrivi con la mia',
             notSaved: 'Non salvato',
             notSavedRetry: 'Non salvato. Clicca per riprovare',
@@ -1308,6 +1315,10 @@ export const it = {
             accessAria: 'Chi può aprire questo link',
             expires: 'Scade',
             live: 'Aggiornamenti in tempo reale',
+            confirmRegenerate: 'Sì, rigenera',
+            keepLink: 'Mantieni',
+            regenerateWarning:
+                "L'URL attuale smette di funzionare per tutti coloro che ce l'hanno.",
             regenerate: 'Rigenera',
             create: 'Crea link',
         },

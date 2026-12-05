@@ -20,23 +20,16 @@ import {
     DialogTitle,
 } from '@/platform/ui/dialog';
 import { Input } from '@/platform/ui/input';
-import { OptionSelect } from '@/components/option-select/option-select';
+import { api, errorMessage, type SavedConnection } from '@/lib/qubdi/api';
 import {
-    api,
-    errorMessage,
-    type DbDialect,
-    type SavedConnection,
-} from '@/lib/qubdi/api';
-import {
-    DEFAULT_PORT,
     describeConnection,
     emptyConnectionForm,
     formFromConnection,
     formToConnection,
     type ConnectionForm,
 } from '@/lib/qubdi/connection-form';
-import { PasswordInput } from './password-input';
-import { Checkbox } from '@/platform/ui/checkbox';
+import { ConnectionFields } from './connection-fields';
+import { ListError } from './list-error';
 
 export interface ConnectionsDialogProps {
     open: boolean;
@@ -72,6 +65,8 @@ export const ConnectionsDialog: React.FC<ConnectionsDialogProps> = ({
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [tested, setTested] = useState<string | null>(null);
+    // the list could not be read: show the error with a retry, not "none yet"
+    const [loadFailed, setLoadFailed] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState<SavedConnection | null>(
         null
     );
@@ -88,11 +83,13 @@ export const ConnectionsDialog: React.FC<ConnectionsDialogProps> = ({
             (list) => {
                 if (request !== newestLoad.current) return;
                 setConnections(list);
+                setLoadFailed(false);
                 setError(null);
             },
             (e: unknown) => {
                 if (request !== newestLoad.current) return;
                 setConnections([]);
+                setLoadFailed(true);
                 setError(errorMessage(e));
             }
         );
@@ -106,6 +103,7 @@ export const ConnectionsDialog: React.FC<ConnectionsDialogProps> = ({
         setOpenFor(wantedFor);
         if (wantedFor !== null) {
             setConnections(null);
+            setLoadFailed(false);
             setEditing(null);
             setError(null);
             setTested(null);
@@ -270,6 +268,11 @@ export const ConnectionsDialog: React.FC<ConnectionsDialogProps> = ({
                                 <p className="text-sm text-muted-foreground">
                                     {t('qubdi.database.connections.loading')}
                                 </p>
+                            ) : connections.length === 0 && loadFailed ? (
+                                <ListError
+                                    message={error ?? ''}
+                                    onRetry={() => void load()}
+                                />
                             ) : connections.length === 0 ? (
                                 <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
                                     <Database className="mx-auto mb-2 size-6" />
@@ -329,7 +332,8 @@ export const ConnectionsDialog: React.FC<ConnectionsDialogProps> = ({
                                     ))}
                                 </ul>
                             )}
-                            {error ? (
+                            {error &&
+                            !(loadFailed && connections?.length === 0) ? (
                                 <p
                                     role="alert"
                                     className="text-sm text-destructive"
@@ -364,94 +368,27 @@ export const ConnectionsDialog: React.FC<ConnectionsDialogProps> = ({
                                 maxLength={100}
                                 required
                             />
-                            <div className="flex flex-wrap gap-2">
-                                <OptionSelect
-                                    aria-label={t(
+                            <ConnectionFields
+                                form={form}
+                                onChange={(patch) => {
+                                    setForm((f) => ({ ...f, ...patch }));
+                                    setTested(null);
+                                }}
+                                passwordRequired={isNew || movesTarget}
+                                labels={{
+                                    dialect: t(
                                         'qubdi.database.connections.dialectLabel'
-                                    )}
-                                    className="w-40 shrink-0"
-                                    value={form.dialect}
-                                    onValueChange={(v) => {
-                                        const dialect = v as DbDialect;
-                                        setForm((f) => ({
-                                            ...f,
-                                            dialect,
-                                            // keep a port the user chose
-                                            port:
-                                                f.port ===
-                                                DEFAULT_PORT[f.dialect]
-                                                    ? DEFAULT_PORT[dialect]
-                                                    : f.port,
-                                        }));
-                                        setTested(null);
-                                    }}
-                                    options={[
-                                        {
-                                            value: 'postgresql',
-                                            label: 'PostgreSQL',
-                                        },
-                                        {
-                                            value: 'sqlserver',
-                                            label: 'SQL Server',
-                                        },
-                                    ]}
-                                />
-                                <Input
-                                    placeholder={t(
-                                        'qubdi.database.connections.host'
-                                    )}
-                                    aria-label={t(
-                                        'qubdi.database.connections.host'
-                                    )}
-                                    value={form.host}
-                                    onChange={(e) =>
-                                        set('host', e.target.value)
-                                    }
-                                    required
-                                />
-                                <Input
-                                    className="w-24"
-                                    placeholder={t(
-                                        'qubdi.database.connections.port'
-                                    )}
-                                    aria-label={t(
-                                        'qubdi.database.connections.port'
-                                    )}
-                                    inputMode="numeric"
-                                    value={form.port}
-                                    onChange={(e) =>
-                                        set('port', e.target.value)
-                                    }
-                                />
-                            </div>
-                            <Input
-                                placeholder={t(
-                                    'qubdi.database.connections.database'
-                                )}
-                                aria-label={t(
-                                    'qubdi.database.connections.database'
-                                )}
-                                value={form.database}
-                                onChange={(e) =>
-                                    set('database', e.target.value)
-                                }
-                                required
-                            />
-                            <Input
-                                placeholder={t(
-                                    'qubdi.database.connections.user'
-                                )}
-                                aria-label={t(
-                                    'qubdi.database.connections.user'
-                                )}
-                                autoComplete="off"
-                                value={form.user}
-                                onChange={(e) => set('user', e.target.value)}
-                                required
-                            />
-                            <PasswordInput
-                                placeholder={
-                                    isNew
+                                    ),
+                                    host: t('qubdi.database.connections.host'),
+                                    port: t('qubdi.database.connections.port'),
+                                    database: t(
+                                        'qubdi.database.connections.database'
+                                    ),
+                                    user: t('qubdi.database.connections.user'),
+                                    password: t(
+                                        'qubdi.database.connections.password'
+                                    ),
+                                    passwordHint: isNew
                                         ? t(
                                               'qubdi.database.connections.password'
                                           )
@@ -461,51 +398,16 @@ export const ConnectionsDialog: React.FC<ConnectionsDialogProps> = ({
                                             )
                                           : t(
                                                 'qubdi.database.connections.passwordKeep'
-                                            )
-                                }
-                                aria-label={t(
-                                    'qubdi.database.connections.password'
-                                )}
-                                autoComplete="new-password"
-                                value={form.password}
-                                onChange={(e) =>
-                                    set('password', e.target.value)
-                                }
-                                required={isNew || movesTarget}
-                            />
-                            <div className="flex flex-wrap gap-4 text-sm">
-                                <label className="flex items-center gap-2">
-                                    <Checkbox
-                                        checked={form.ssl}
-                                        onCheckedChange={(v) =>
-                                            set('ssl', v === true)
-                                        }
-                                    />
-                                    {t('qubdi.database.connections.ssl')}
-                                </label>
-                                <label className="flex items-center gap-2">
-                                    <Checkbox
-                                        checked={form.trustServerCertificate}
-                                        onCheckedChange={(v) =>
-                                            set(
-                                                'trustServerCertificate',
-                                                v === true
-                                            )
-                                        }
-                                    />
-                                    {t(
+                                            ),
+                                    ssl: t('qubdi.database.connections.ssl'),
+                                    trustCertificate: t(
                                         'qubdi.database.connections.trustCertificate'
-                                    )}
-                                </label>
-                            </div>
-                            {!form.ssl && (
-                                <p
-                                    role="alert"
-                                    className="text-sm text-destructive"
-                                >
-                                    {t('qubdi.database.connections.sslOff')}
-                                </p>
-                            )}
+                                    ),
+                                    sslOff: t(
+                                        'qubdi.database.connections.sslOff'
+                                    ),
+                                }}
+                            />
                             {tested ? (
                                 <p role="status" className="text-sm">
                                     {tested}

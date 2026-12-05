@@ -28,6 +28,7 @@ import {
 } from '@/lib/qubdi/api';
 import { NewProjectDialog } from './new-project-dialog';
 import { ProjectMembers } from './project-members';
+import { ListError } from '@/components/qubdi/list-error';
 import { ProjectSettings } from './project-settings';
 import type { OwnProof } from './proof-fields';
 import { DEFAULT_PROJECT_SORT, ProjectSortMenu } from './project-sort-menu';
@@ -281,9 +282,7 @@ export const ProjectsPanel: React.FC = () => {
                 </Button>
 
                 {list.error ? (
-                    <p role="alert" className="text-sm text-destructive">
-                        {list.error}
-                    </p>
+                    <ListError message={list.error} onRetry={list.reload} />
                 ) : null}
                 <div className="flex gap-2">
                     <SearchInput
@@ -306,7 +305,8 @@ export const ProjectsPanel: React.FC = () => {
                         <li className="text-sm text-muted-foreground">
                             {t('qubdi.adminProjects.projects.loading')}
                         </li>
-                    ) : list.items.length === 0 ? (
+                    ) : list.items.length === 0 && list.error ? null : list
+                          .items.length === 0 ? (
                         <li className="text-sm text-muted-foreground">
                             {list.query
                                 ? t('qubdi.adminProjects.projects.noMatch', {
@@ -468,8 +468,8 @@ export const ProjectsPanel: React.FC = () => {
                             </TabsContent>
                         </Tabs>
                     </section>
-                ) : list.initialLoading ? null : list.total === 0 &&
-                  !list.query ? (
+                ) : list.initialLoading || list.error ? null : list.total ===
+                      0 && !list.query ? (
                     <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center">
                         <FolderPlus
                             className="size-8 text-muted-foreground"
