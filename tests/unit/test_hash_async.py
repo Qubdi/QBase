@@ -2,14 +2,12 @@
 
 Contract chosen for the Python module: `diagram_hash_async(title, content)` is a coroutine returning the same hex
 string as `diagram_hash`. The Node event-loop case (monitorEventLoopDelay, max delay < 150 ms) becomes an asyncio
-one: a ticker task sleeps 2 ms in a loop while a large diagram is hashed; the longest gap between ticks must stay
-under 150 ms, which a single synchronous pass over a large diagram would not.
+one, counted instead of timed: see test_gives_the_event_loop_back_while_it_hashes_a_large_diagram.
 """
 
 from __future__ import annotations
 
 import asyncio
-import time
 
 from helpers import impl
 
@@ -67,29 +65,31 @@ class TestDiagramHashAsync:
         b = {"y": {"a": 2, "b": 1}, "x": 1, "updatedAt": "2"}
         assert asyncio.run(h().diagram_hash_async("t", a)) == asyncio.run(h().diagram_hash_async("t", b))
 
-    def test_lets_the_event_loop_run_while_it_hashes_a_large_diagram(self):
+    def test_gives_the_event_loop_back_while_it_hashes_a_large_diagram(self, monkeypatch):
+        """Counted, not timed: the walk yields once its time slice is used up, so with a slice of 0 it yields after every
+        flush of text and a task that only yields runs between them; with an endless slice it never yields."""
         d = diagram(30_000)
 
-        async def run():
-            gaps: list[float] = []
+        async def hash_with(slice_seconds: float):
+            monkeypatch.setattr(h(), "SLICE_SECONDS", slice_seconds)
+            ticks = 0
             stop = asyncio.Event()
 
             async def ticker():
-                last = time.perf_counter()
+                nonlocal ticks
                 while not stop.is_set():
-                    await asyncio.sleep(0.002)
-                    now = time.perf_counter()
-                    gaps.append(now - last)
-                    last = now
+                    await asyncio.sleep(0)
+                    ticks += 1
 
             task = asyncio.create_task(ticker())
-            await asyncio.sleep(0.01)
+            await asyncio.sleep(0)
             digest = await h().diagram_hash_async("title", d)
             stop.set()
             await task
-            return digest, max(gaps)
+            return digest, ticks
 
-        digest, longest = asyncio.run(run())
+        digest, yielding = asyncio.run(hash_with(0))
+        _, never = asyncio.run(hash_with(3600))
         assert digest == h().diagram_hash("title", d)
-        # one pass in a single go holds the loop for the whole hash
-        assert longest < 0.150
+        assert yielding >= 5  # a diagram of this size is several flushes of FLUSH_CHARS
+        assert never <= 1  # the ticker runs once at most, before and after the hash

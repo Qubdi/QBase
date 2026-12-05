@@ -109,11 +109,16 @@ def test_a_transaction_left_open_is_ended_by_the_database_after_a_minute_by_defa
 def test_a_connection_idle_inside_a_transaction_is_ended_and_the_pool_carries_on(database_url):
     async def go():
         db = client.create_db(database_url, idle_in_transaction_timeout_ms=300)
+        watcher = client.create_db(database_url, idle_in_transaction_timeout_ms=0)
         try:
             with pytest.raises(client.QueryError) as caught:
                 async with db.transaction() as tx:
-                    await tx.fetchval("select 1")
-                    await asyncio.sleep(0.9)  # idle inside the transaction: the database ends the session
+                    pid = await tx.fetchval("select pg_backend_pid()")
+                    # idle inside the transaction until the database has ended the session (polled, not slept)
+                    for _ in range(200):
+                        if not await watcher.fetchval("select count(*) from pg_stat_activity where pid = :p", {"p": pid}):
+                            break
+                        await asyncio.sleep(0.05)
                     await tx.fetchval("select 1")
             # the database's own reason is the cause
             assert isinstance(caught.value.cause, psycopg.errors.IdleInTransactionSessionTimeout)
@@ -121,5 +126,6 @@ def test_a_connection_idle_inside_a_transaction_is_ended_and_the_pool_carries_on
             assert await asyncio.wait_for(db.fetchval("select 1"), 3) == 1
         finally:
             await db.close()
+            await watcher.close()
 
     asyncio.run(go())
