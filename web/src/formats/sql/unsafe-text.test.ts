@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sampleS1 } from '@/dialects/testing/sample-designs';
-import { breaksStatement } from './unsafe-text';
+import { breaksStatement, hasTopLevelComma, unsafeText } from './unsafe-text';
 import { exportSql } from './export-sql';
 
 describe('breaksStatement', () => {
@@ -104,5 +104,36 @@ describe('composite type members (SEC-052)', () => {
         const r = exportSql(design, 'postgresql');
         expect(r.text).toBe('');
         expect(r.diagnostics[0].message).toMatch(/member type .* cannot/);
+    });
+});
+
+describe('column type and default text cannot add columns (SEC-054, SEC-059)', () => {
+    const problems = (type: string, def?: string) => {
+        const design = sampleS1('postgresql');
+        const c = Object.values(design.columns).find(
+            (x) => x.name === 'full_name'
+        )!;
+        c.type = { ...c.type, name: type };
+        c.default = def;
+        return unsafeText(design);
+    };
+    it('finds a comma outside quotes and parentheses only', () => {
+        expect(hasTopLevelComma('0, evil INT')).toBe(true);
+        expect(hasTopLevelComma('numeric(10,2)')).toBe(false);
+        expect(hasTopLevelComma("'a,b'")).toBe(false);
+        expect(hasTopLevelComma('f(1, g(2,3))')).toBe(false);
+    });
+    it('rejects a type with a top-level comma or stray brackets', () => {
+        for (const t of ['int, evil int', 'int[', '[int]', 'a[b]c'])
+            expect(problems(t), t).not.toHaveLength(0);
+    });
+    it('keeps ordinary types', () => {
+        for (const t of ['numeric(10,2)', 'varchar(10)', 'int[]', 'int[3]'])
+            expect(problems(t), t).toHaveLength(0);
+    });
+    it('rejects a default that adds a column, keeps ordinary ones', () => {
+        expect(problems('text', '0, evil INT')).not.toHaveLength(0);
+        expect(problems('text', "'a,b'")).toHaveLength(0);
+        expect(problems('text', 'coalesce(1,2)')).toHaveLength(0);
     });
 });

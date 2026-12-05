@@ -4,8 +4,25 @@ import { error } from './diagnostics';
 import { isQuotedText } from '@/dialects/shared/defaults';
 import { checkExpression } from './check-expression';
 
-/** Characters a column's type name may hold: words, spaces, dots, quotes, brackets, lengths. */
-const TYPE_TEXT = /^[A-Za-z0-9_$ ."(),[\]]+$/;
+/** Characters a column's type name may hold: words, spaces, dots, quotes, lengths; brackets only as a trailing array suffix. */
+const TYPE_TEXT = /^[A-Za-z0-9_$ ."(),]+(\[\d*\])*$/;
+
+/** True when text has a comma outside single quotes, double quotes and parentheses (it would start another column). */
+export function hasTopLevelComma(text: string): boolean {
+    let depth = 0;
+    let quote = '';
+    for (const ch of text) {
+        if (quote) {
+            if (ch === quote) quote = '';
+            continue;
+        }
+        if (ch === "'" || ch === '"') quote = ch;
+        else if (ch === '(') depth++;
+        else if (ch === ')') depth = Math.max(0, depth - 1);
+        else if (ch === ',' && depth === 0) return true;
+    }
+    return false;
+}
 
 /**
  * True when text would end the statement it is written into: a `;`, a comment
@@ -62,7 +79,9 @@ export function unsafeText(design: Design): Diagnostic[] {
     for (const rule of Object.values(design.rules))
         expression('A check', rule.expression);
     const badType = (text: string) =>
-        !TYPE_TEXT.test(text) || breaksStatement(text);
+        !TYPE_TEXT.test(text) ||
+        hasTopLevelComma(text) ||
+        breaksStatement(text);
     // composite members and alias bases are written into CREATE TYPE as they are
     for (const type of Object.values(design.userTypes.byId)) {
         for (const member of type.members ?? [])
@@ -93,9 +112,10 @@ export function unsafeText(design: Design): Diagnostic[] {
         // a default that is one whole quoted text is re-quoted by the writers, so a backslash in it is only text
         if (
             text &&
-            (isQuotedText(text)
-                ? scanStatement(text, false)
-                : breaksStatement(text))
+            (hasTopLevelComma(text) ||
+                (isQuotedText(text)
+                    ? scanStatement(text, false)
+                    : breaksStatement(text)))
         )
             out.push(
                 error(`${label}: the default value could end the statement`)
