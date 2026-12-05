@@ -40,7 +40,7 @@ function typeText(c: Column): string {
                 ? `(${c.precision},${c.scale})`
                 : `(${c.precision})`;
     const array = c.isArray || /\[\]$/.test(c.type.name) ? '[]' : '';
-    const bare = /^[\w$]+(?:\([^)]*\))?$/.test(name);
+    const bare = /^[\w$]+(?:\([\w\s,]*\))?$/.test(name);
     return (bare ? name : q(name)) + array;
 }
 
@@ -257,7 +257,12 @@ export function exportDbml(
             if (cols.length === 0) continue;
             const attrs = [`name: ${q(key.label)}`];
             if (key.distinct) attrs.push('unique');
-            if (key.algorithm) attrs.push(`type: ${key.algorithm}`);
+            if (key.algorithm) {
+                const algo = /^\w+$/.test(key.algorithm)
+                    ? key.algorithm
+                    : q(key.algorithm);
+                attrs.push(`type: ${algo}`);
+            }
             if (key.note) attrs.push(`note: ${str(key.note)}`);
             if (key.where)
                 diagnostics.push({
