@@ -180,12 +180,29 @@ export const DbmlSection: React.FC = () => {
             setStale(false);
             const mine = ++parseSeq.current;
             // the parser is the heaviest library; it is fetched at the first edit
-            const { importDbml } = await import('@/formats/dbml/import-dbml');
+            const loaded = await import('@/formats/dbml/import-dbml').catch(
+                () => null
+            );
+            if (!loaded) {
+                if (mine !== parseSeq.current) return;
+                setPending(undefined);
+                clearMarks();
+                setErrorLine(null);
+                return;
+            }
             if (mine !== parseSeq.current) return;
             const current = store.getState().design;
-            const imported = importDbml(source, current.databaseType, {
-                name: current.name,
-            });
+            let imported: ReturnType<typeof loaded.importDbml>;
+            try {
+                imported = loaded.importDbml(source, current.databaseType, {
+                    name: current.name,
+                });
+            } catch {
+                setPending(undefined);
+                clearMarks();
+                setErrorLine(null);
+                return;
+            }
             if (!imported.design) {
                 const first =
                     imported.diagnostics.find((d) => d.severity === 'error') ??

@@ -17,6 +17,7 @@ import type { RandomInt } from '../model/ids';
 import { KEY_METHODS } from '../model/key';
 import type { Key, KeyMethod } from '../model/key';
 import type { Cardinality, Link } from '../model/link';
+import { hexOr } from '../model/colour';
 import { MEMO_SIZE, MEMO_TINT } from '../model/memo';
 import type { Memo } from '../model/memo';
 import { attachNotes } from './attach-notes';
@@ -155,7 +156,7 @@ export function parse(input: unknown, options: ParseOptions = {}): ParseResult {
         const region: Region = {
             id,
             label: rd.str('name') ?? `Area ${i + 1}`,
-            tint: rd.str('color') ?? '#8eb7ff',
+            tint: hexOr(rd.str('color'), '#8eb7ff'),
             box: {
                 x: rd.num('x') ?? 0,
                 y: rd.num('y') ?? 0,
@@ -195,7 +196,7 @@ export function parse(input: unknown, options: ParseOptions = {}): ParseResult {
         const memo: Memo = {
             id,
             body: rd.str('content') ?? '',
-            tint: rd.str('color') ?? MEMO_TINT,
+            tint: hexOr(rd.str('color'), MEMO_TINT),
             box: {
                 x: rd.num('x') ?? 0,
                 y: rd.num('y') ?? 0,
@@ -279,7 +280,7 @@ export function parse(input: unknown, options: ParseOptions = {}): ParseResult {
             kind: isView ? 'view' : 'table',
             x: rd.num('x') ?? (i % 4) * 320,
             y: rd.num('y') ?? Math.floor(i / 4) * 360,
-            color: rd.str('color') ?? (isView ? VIEW_COLOR : TABLE_COLOR),
+            color: hexOr(rd.str('color'), isView ? VIEW_COLOR : TABLE_COLOR),
             createdAt: rd.num('createdAt') ?? now,
             columnIds: [],
             keyIds: [],

@@ -64,6 +64,19 @@ describe('looking for the session when the app starts', () => {
         expect(api.me).toHaveBeenCalledTimes(3);
     });
 
+    it('asks again after a 429 or 408 instead of showing the sign-in', async () => {
+        api.me
+            .mockRejectedValueOnce(new ApiError(429, 'rate_limited'))
+            .mockRejectedValueOnce(new ApiError(408, 'timeout'))
+            .mockResolvedValue({ id: 'u1', email: 'a@b.c' });
+        await start();
+        expect(held.ctx!.user).toBeUndefined();
+        await later(1000);
+        await later(2000);
+        expect(held.ctx!.user).toMatchObject({ id: 'u1' });
+        expect(api.me).toHaveBeenCalledTimes(3);
+    });
+
     it('gives up and shows the sign-in once the server stays down', async () => {
         api.me.mockRejectedValue(new ApiError(503, 'unavailable'));
         await start();

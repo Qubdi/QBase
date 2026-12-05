@@ -15,7 +15,7 @@ import { Switch } from '@/platform/ui/switch';
 import { OptionSelect } from '@/components/option-select/option-select';
 import { fieldAttributeState, lengthModeOf } from './field-rules';
 import type { LengthMode } from './field-rules';
-import { lengthLimit, precisionRange } from './type-traits';
+import { clampInt, lengthLimit, precisionRange } from './type-traits';
 
 const numberOrUndefined = (value: string): number | undefined => {
     const n = Number(value);
@@ -154,7 +154,11 @@ export const AttributesPopover: React.FC<{
                                     label={text('fields.lengthCustom')}
                                     readOnly={readOnly}
                                     value={column.length}
-                                    onCommit={(length) => onChange({ length })}
+                                    onCommit={(length) =>
+                                        onChange({
+                                            length: clampInt(length, 1, limit),
+                                        })
+                                    }
                                 />
                             ) : null}
                         </div>
@@ -171,13 +175,26 @@ export const AttributesPopover: React.FC<{
                                 placeholder={String(range.defaultPrecision)}
                                 readOnly={readOnly}
                                 value={column.precision ?? ''}
-                                onChange={(e) =>
+                                onChange={(e) => {
+                                    const n = numberOrUndefined(e.target.value);
+                                    const precision =
+                                        n === undefined
+                                            ? undefined
+                                            : clampInt(
+                                                  n,
+                                                  range.minPrecision,
+                                                  range.maxPrecision
+                                              );
+                                    // the scale never exceeds the precision
                                     onChange({
-                                        precision: numberOrUndefined(
-                                            e.target.value
-                                        ),
-                                    })
-                                }
+                                        precision,
+                                        ...(precision !== undefined &&
+                                        column.scale !== undefined &&
+                                        column.scale > precision
+                                            ? { scale: precision }
+                                            : {}),
+                                    });
+                                }}
                             />
                         </Label>
                         <Label className="space-y-1 text-sm">
@@ -185,17 +202,30 @@ export const AttributesPopover: React.FC<{
                             <Input
                                 type="number"
                                 min={0}
-                                max={range.maxScale}
+                                max={Math.min(
+                                    range.maxScale,
+                                    column.precision ?? range.maxScale
+                                )}
                                 placeholder={String(range.defaultScale)}
                                 readOnly={readOnly}
                                 value={column.scale ?? ''}
-                                onChange={(e) =>
+                                onChange={(e) => {
+                                    const n = numberOrUndefined(e.target.value);
                                     onChange({
-                                        scale: numberOrUndefined(
-                                            e.target.value
-                                        ),
-                                    })
-                                }
+                                        scale:
+                                            n === undefined
+                                                ? undefined
+                                                : clampInt(
+                                                      n,
+                                                      0,
+                                                      Math.min(
+                                                          range.maxScale,
+                                                          column.precision ??
+                                                              range.maxScale
+                                                      )
+                                                  ),
+                                    });
+                                }}
                             />
                         </Label>
                     </div>

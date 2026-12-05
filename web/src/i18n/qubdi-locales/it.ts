@@ -1338,6 +1338,10 @@ export const it = {
             overwriteCancel: 'Annulla',
             overwrite: 'Sovrascrivi con la mia',
             notSaved: 'Non salvato',
+            otherTab:
+                'Questo diagramma è stato modificato in un altro tab. Ricarica la pagina per vedere le modifiche; salvare qui le sostituirà.',
+            volatile:
+                "Questo browser blocca l'archiviazione, quindi le modifiche non vengono salvate. Esporta il diagramma prima di andare via.",
             notSavedRetry: 'Non salvato. Clicca per riprovare',
             unsaved: 'Modifiche non salvate',
             unsavedRetry: 'Modifiche non salvate. Clicca per salvare ora',

@@ -36,6 +36,9 @@ export const de = {
                     title: 'Etwas ist schiefgelaufen.',
                     body: 'Die Seite konnte nicht angezeigt werden. Laden Sie neu und versuchen Sie es erneut; Ihre gespeicherten Diagramme sind nicht betroffen.',
                     reload: 'Neu laden',
+                    partBody:
+                        'Dieser Teil konnte nicht angezeigt werden. Der übrige Editor und Ihre gespeicherten Diagramme sind nicht betroffen.',
+                    retry: 'Erneut versuchen',
                 },
                 colorPicker: {
                     change: 'Farbe ändern',
@@ -235,6 +238,9 @@ export const de = {
                     search: 'Nach Namen suchen',
                     empty: 'Hier sind noch keine Diagramme gespeichert.',
                     noMatch: 'Kein Diagramm hat diesen Namen.',
+                    loadFailed:
+                        'Die gespeicherten Diagramme konnten nicht gelesen werden.',
+                    retry: 'Erneut versuchen',
                     columns: {
                         name: 'Name',
                         created: 'Erstellt',
@@ -545,6 +551,7 @@ export const de = {
                     copied: 'Skript kopiert',
                     download: '.sql herunterladen',
                     nothing: 'Es gibt noch keine Tabellen zum Exportieren.',
+                    warnings: 'Nicht alles konnte geschrieben werden:',
                 },
                 json: {
                     title: 'Als Diagrammdatei speichern',

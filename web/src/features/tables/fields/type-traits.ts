@@ -49,6 +49,13 @@ const INTEGER_TYPES = new Set([
     'mediumint',
 ]);
 
+/** `bit(n)` exists in these databases only; elsewhere `bit` is a flag. */
+const BIT_LENGTH_DATABASES: readonly DatabaseType[] = [
+    'mysql',
+    'mariadb',
+    'postgresql',
+];
+
 const idOf = (typeId: string) => typeId.trim().toLowerCase();
 
 export interface TypeTraits {
@@ -71,7 +78,9 @@ export function traitsOfType(
     const id = idOf(typeId);
     const serial = isSerialType(id);
     return {
-        hasLength: LENGTH_TYPES.has(id),
+        hasLength:
+            LENGTH_TYPES.has(id) &&
+            (id !== 'bit' || BIT_LENGTH_DATABASES.includes(databaseType)),
         allowsMax: databaseType === 'sql_server' && MAX_TYPES.has(id),
         hasPrecisionScale: PRECISION_TYPES.has(id),
         allowsArray: traitsOf(databaseType).hasArrays && !serial,
@@ -109,6 +118,7 @@ export function lengthLimit(
             return 8000;
         case 'mysql':
         case 'mariadb':
+            if (id === 'bit') return 64;
             return id === 'char' || id === 'binary' ? 255 : 65535;
         case 'postgresql':
             return 10485760;
@@ -166,4 +176,10 @@ export function precisionRange(databaseType: DatabaseType): PrecisionRange {
                 defaultScale: 0,
             };
     }
+}
+
+/** A whole number inside [min, max]: fractions are cut, anything outside is pulled in (CLI-146). */
+export function clampInt(n: number, min: number, max?: number): number {
+    const whole = Math.trunc(n);
+    return Math.max(min, max === undefined ? whole : Math.min(whole, max));
 }

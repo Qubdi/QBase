@@ -199,12 +199,23 @@ function readDefault(cur: Cursor, ctx: ReadContext): string | undefined {
             return;
         }
         const following = cur.peek();
+        // `DATE '2020-01-01'`, `INTERVAL '1 day'`, `E'x'`: a type word, then its literal
         if (
             t.kind === 'word' &&
             following?.kind === 'string' &&
-            following.start === t.end
+            (following.start === t.end || !/^comment$/i.test(t.value))
         )
             cur.next();
+        // `ARRAY[1, 2]`, `ARRAY[[1, 2], [3, 4]]`: the whole bracket group
+        if (t.kind === 'word' && /^array$/i.test(t.value) && cur.isPunct('[')) {
+            let depth = 0;
+            while (!cur.done) {
+                const b = cur.next()!;
+                if (b.kind !== 'punct') continue;
+                if (b.text === '[') depth++;
+                else if (b.text === ']' && --depth === 0) break;
+            }
+        }
         if (cur.isPunct('(')) cur.readGroup();
         if (
             t.kind === 'word' &&

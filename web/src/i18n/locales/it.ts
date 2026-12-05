@@ -35,6 +35,9 @@ export const it = {
                     title: 'Qualcosa è andato storto.',
                     body: 'Non è stato possibile mostrare la pagina. Ricarica per riprovare; i diagrammi salvati non sono interessati.',
                     reload: 'Ricarica',
+                    partBody:
+                        "Questa parte non ha potuto essere mostrata. Il resto dell'editor e i diagrammi salvati non sono toccati.",
+                    retry: 'Riprova',
                 },
                 colorPicker: {
                     change: 'Cambia colore',
@@ -236,6 +239,9 @@ export const it = {
                     search: 'Cerca per nome',
                     empty: 'Non ci sono ancora diagrammi salvati qui.',
                     noMatch: 'Nessun diagramma ha questo nome.',
+                    loadFailed:
+                        'Non è stato possibile leggere i diagrammi salvati.',
+                    retry: 'Riprova',
                     columns: {
                         name: 'Nome',
                         created: 'Creato',
@@ -558,6 +564,7 @@ export const it = {
                     copied: 'Script copiato',
                     download: 'Scarica .sql',
                     nothing: 'Non ci sono ancora tabelle da esportare.',
+                    warnings: 'Non tutto ha potuto essere scritto:',
                 },
                 json: {
                     title: 'Salva come file di diagramma',

@@ -69,19 +69,24 @@ export function analyzeImport(
     }
     if (method === 'dbml') {
         // the DBML parser is large: it loads the first time DBML is read
-        return import('@/formats/dbml/import-dbml').then(({ importDbml }) => {
-            const result = importDbml(text, databaseType, {
-                name: options.diagramName,
-            });
-            return finish(result.diagnostics, {
-                design: result.design,
-                counts: {
-                    ...EMPTY_COUNTS,
-                    tables: result.counts.tables,
-                    relationships: result.counts.relationships,
-                },
-            });
-        });
+        // a failed load or parse answers with an error, never a hung promise
+        return import('@/formats/dbml/import-dbml')
+            .then(({ importDbml }) => {
+                const result = importDbml(text, databaseType, {
+                    name: options.diagramName,
+                });
+                return finish(result.diagnostics, {
+                    design: result.design,
+                    counts: {
+                        ...EMPTY_COUNTS,
+                        tables: result.counts.tables,
+                        relationships: result.counts.relationships,
+                    },
+                });
+            })
+            .catch(() =>
+                finish([error('The DBML reader could not be loaded or run.')])
+            );
     }
     const parsed = parseMetadataText(text);
     if (!parsed.ok) return finish([error(parsed.message)]);

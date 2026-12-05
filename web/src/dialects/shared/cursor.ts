@@ -137,8 +137,9 @@ export function splitTop(tokens: Token[]): Token[][] {
     let depth = 0;
     for (const t of tokens) {
         if (t.kind === 'punct') {
-            if (t.text === '(') depth++;
-            else if (t.text === ')') depth--;
+            // brackets too: a comma inside `ARRAY[1, 2]` does not end the item
+            if (t.text === '(' || t.text === '[') depth++;
+            else if (t.text === ')' || (t.text === ']' && depth > 0)) depth--;
             else if (t.text === ',' && depth === 0) {
                 out.push(current);
                 current = [];

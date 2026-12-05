@@ -41,16 +41,24 @@ export function contains(outer: Box, inner: Box): boolean {
     );
 }
 
-/** How many other boxes each overlapping box touches (boxes touching nothing are left out). */
+/**
+ * How many other boxes each overlapping box touches (boxes touching nothing are
+ * left out). A sweep over the boxes sorted by left edge: each box is compared
+ * only with those that start before its right edge, not with all of them.
+ */
 export function overlapCounts(
     boxes: ReadonlyArray<{ id: Id; box: Box }>
 ): Map<Id, number> {
     const counts = new Map<Id, number>();
-    for (let i = 0; i < boxes.length; i++) {
-        for (let j = i + 1; j < boxes.length; j++) {
-            if (intersects(boxes[i].box, boxes[j].box)) {
-                counts.set(boxes[i].id, (counts.get(boxes[i].id) ?? 0) + 1);
-                counts.set(boxes[j].id, (counts.get(boxes[j].id) ?? 0) + 1);
+    const sorted = [...boxes].sort((a, b) => a.box.x - b.box.x);
+    for (let i = 0; i < sorted.length; i++) {
+        const a = sorted[i];
+        for (let j = i + 1; j < sorted.length; j++) {
+            const b = sorted[j];
+            if (b.box.x >= a.box.x + a.box.width) break;
+            if (intersects(a.box, b.box)) {
+                counts.set(a.id, (counts.get(a.id) ?? 0) + 1);
+                counts.set(b.id, (counts.get(b.id) ?? 0) + 1);
             }
         }
     }
