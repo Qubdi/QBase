@@ -1,6 +1,6 @@
 import React from 'react';
 import { MoreHorizontal, StickyNote, Trash2 } from 'lucide-react';
-import type { Column } from '@/core/model/column';
+import type { Column, ColumnLength } from '@/core/model/column';
 import type { DatabaseType } from '@/core/model/database';
 import {
     DebouncedInput,
@@ -149,24 +149,12 @@ export const AttributesPopover: React.FC<{
                                 ]}
                             />
                             {mode === 'custom' ? (
-                                <Input
-                                    type="number"
-                                    min={1}
+                                <LengthInput
                                     max={limit}
-                                    aria-label={text('fields.lengthCustom')}
+                                    label={text('fields.lengthCustom')}
                                     readOnly={readOnly}
-                                    value={String(column.length)}
-                                    onChange={(e) => {
-                                        const n = numberOrUndefined(
-                                            e.target.value
-                                        );
-                                        if (n !== undefined)
-                                            onChange({
-                                                length: limit
-                                                    ? Math.min(n, limit)
-                                                    : n,
-                                            });
-                                    }}
+                                    value={column.length}
+                                    onCommit={(length) => onChange({ length })}
                                 />
                             ) : null}
                         </div>
@@ -262,5 +250,42 @@ export const AttributesPopover: React.FC<{
                 )}
             </PopoverContent>
         </Popover>
+    );
+};
+
+/**
+ * The custom length box. It keeps what is typed as text, so the last digit can
+ * be deleted and a new number typed; a valid number is saved as it is typed,
+ * and leaving the box with nothing in it shows the saved value again.
+ */
+const LengthInput: React.FC<{
+    value: ColumnLength | undefined;
+    max: number | undefined;
+    label: string;
+    readOnly: boolean | undefined;
+    onCommit: (length: number) => void;
+}> = ({ value, max, label, readOnly, onCommit }) => {
+    const [draft, setDraft] = React.useState(String(value));
+    // another source changed the value (a type switch, an undo): show it
+    const [seen, setSeen] = React.useState(value);
+    if (seen !== value) {
+        setSeen(value);
+        if (numberOrUndefined(draft) !== value) setDraft(String(value));
+    }
+    return (
+        <Input
+            type="number"
+            min={1}
+            max={max}
+            aria-label={label}
+            readOnly={readOnly}
+            value={draft}
+            onChange={(e) => {
+                setDraft(e.target.value);
+                const n = numberOrUndefined(e.target.value);
+                if (n !== undefined) onCommit(max ? Math.min(n, max) : n);
+            }}
+            onBlur={() => setDraft(String(value))}
+        />
     );
 };

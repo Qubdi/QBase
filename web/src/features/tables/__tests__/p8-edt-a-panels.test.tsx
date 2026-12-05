@@ -128,6 +128,28 @@ describe('p8 EDT-129 EDT-130 length, precision and scale', () => {
         ).toBe(40);
     });
 
+    it('FE-015: the custom length can be emptied and retyped; a blur shows the saved value', async () => {
+        const { pop, store } = await open('varchar', 'sql_server');
+        await userEvent.click(
+            within(pop).getByRole('combobox', { name: 'Max length' })
+        );
+        await userEvent.click(screen.getByRole('option', { name: 'Custom' }));
+        const box = within(pop).getByRole('spinbutton', {
+            name: 'Custom',
+        }) as HTMLInputElement;
+        fireEvent.change(box, { target: { value: '4' } });
+        fireEvent.change(box, { target: { value: '' } });
+        expect(box.value).toBe('');
+        fireEvent.change(box, { target: { value: '12' } });
+        expect(box.value).toBe('12');
+        expect(
+            store.getState().design.columns[firstIds(store).column].length
+        ).toBe(12);
+        fireEvent.change(box, { target: { value: '' } });
+        fireEvent.blur(box);
+        expect(box.value).toBe('12');
+    });
+
     it('EDT-129: PostgreSQL has no Max choice', async () => {
         const { pop } = await open('varchar', 'postgresql');
         await userEvent.click(
