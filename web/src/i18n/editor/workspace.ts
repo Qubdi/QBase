@@ -34,6 +34,9 @@ export const workspaceStrings = {
             title: 'Something went wrong.',
             body: 'The page could not be shown. Reload to try again; your saved diagrams are not affected.',
             reload: 'Reload',
+            partBody:
+                'This part could not be shown. The rest of the editor and your saved diagrams are not affected.',
+            retry: 'Try again',
         },
         colorPicker: {
             change: 'Change color',

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { SidePanel } from '@/pages/editor-page/side-panel/side-panel';
+import { PartBoundary } from '@/platform/router/part-boundary';
 import { useCanvasActions } from './canvas-bridge-context';
 
 /**
@@ -23,7 +24,12 @@ export const SidePanelSlot: React.FC<{
                     {t('editor.workspace.drawer.title')}
                 </h2>
             ) : null}
-            <SidePanel viewportOrigin={viewportOrigin} onFocused={onFocused} />
+            <PartBoundary>
+                <SidePanel
+                    viewportOrigin={viewportOrigin}
+                    onFocused={onFocused}
+                />
+            </PartBoundary>
         </div>
     );
 };

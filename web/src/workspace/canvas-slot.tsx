@@ -20,6 +20,7 @@ import {
     useEditorStoreApi,
     useOptionalEditorStoreApi,
 } from '@/store/store-context';
+import { PartBoundary } from '@/platform/router/part-boundary';
 import { useRegisterCanvas } from './canvas-bridge-context';
 import { EntityEditor } from './entity-editor';
 import { QuickLinkCard } from './quick-link-card';
@@ -132,7 +133,12 @@ const Surface: React.FC = () => {
 export const CanvasSlot: React.FC = () => {
     const { t } = useTranslation();
     const store = useOptionalEditorStoreApi();
-    if (store) return <Surface />;
+    if (store)
+        return (
+            <PartBoundary>
+                <Surface />
+            </PartBoundary>
+        );
     return (
         <div
             data-slot="canvas"
