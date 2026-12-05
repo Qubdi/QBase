@@ -89,6 +89,7 @@ class TestLockEventsBetweenReplicas:
             assert len(decoded) == 1 and decoded[0]["t"] == "lock" and decoded[0]["e"] == POKE
             loop.run_until_complete(stop())
         finally:
+            asyncio.set_event_loop(None)
             loop.close()
 
     def test_is_delivered_from_another_replica_but_only_when_it_is_well_formed(self):
@@ -127,4 +128,5 @@ class TestLockEventsBetweenReplicas:
             assert len(heard) == 1
             loop.run_until_complete(stop())
         finally:
+            asyncio.set_event_loop(None)
             loop.close()
