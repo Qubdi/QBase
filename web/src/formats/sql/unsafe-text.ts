@@ -1,6 +1,7 @@
 import type { Design } from '@/core/model/design';
 import type { Diagnostic } from '@/dialects/script-model';
 import { error } from './diagnostics';
+import { isQuotedText } from '@/dialects/shared/defaults';
 import { checkExpression } from './check-expression';
 
 /** Characters a column's type name may hold: words, spaces, dots, quotes, brackets, lengths. */
@@ -89,7 +90,13 @@ export function unsafeText(design: Design): Diagnostic[] {
         if (column.generated)
             expression(`${label} (generated)`, column.generated.expression);
         const text = column.default?.trim();
-        if (text && breaksStatement(text))
+        // a default that is one whole quoted text is re-quoted by the writers, so a backslash in it is only text
+        if (
+            text &&
+            (isQuotedText(text)
+                ? scanStatement(text, false)
+                : breaksStatement(text))
+        )
             out.push(
                 error(`${label}: the default value could end the statement`)
             );

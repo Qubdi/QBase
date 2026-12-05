@@ -31,7 +31,10 @@ export function checkExpression(expression: string): CheckProblem | undefined {
     return scan(expression, false) ?? scan(expression, true);
 }
 
-function scan(expression: string, backslash: boolean): CheckProblem | undefined {
+function scan(
+    expression: string,
+    backslash: boolean
+): CheckProblem | undefined {
     if (expression.trim() === '')
         return { message: 'The expression is empty', line: 1, column: 1 };
     let line = 1;
