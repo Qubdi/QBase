@@ -53,10 +53,10 @@ def ids(db, sql: str, params: tuple = ()) -> list:
 class TestMaintenance:
     def test_carries_on_with_the_later_steps_when_one_of_them_fails_and_says_which(self, world, db, start_target):
         owner = world["owner"]
-        db.execute("delete from mfa_challenges")
+        db.execute("delete from diagram_locks")
         db.execute(
-            "insert into mfa_challenges (id, user_id, expires_at) values ('stale', %s, now() - interval '1 day')",
-            (owner.id,),
+            "insert into diagram_locks (diagram_id, user_id, editor_id, expires_at) values (%s, %s, 'tab', now() - interval '1 day')",
+            (world["diagram"], owner.id),
         )
         db.execute("insert into sessions (id, user_id, expires_at) values ('gone', %s, now() - interval '1 day')", (owner.id,))
         # the sessions step is the first one, and it fails
@@ -73,8 +73,8 @@ class TestMaintenance:
         assert 'Maintenance step "' not in log.replace('Maintenance step "sessions" failed', "")
         # the failed step removed nothing (result.sessions == 0)
         assert ids(db, "select id from sessions where id = 'gone'") == ["gone"]
-        # a step after the failed one still ran (result.mfaChallenges == 1)
-        assert ids(db, "select id from mfa_challenges") == []
+        # a step after the failed one still ran
+        assert ids(db, "select diagram_id::text from diagram_locks") == []
         # only what kind of failure it was, never the statement or its values
         assert "delete from" not in log.lower()
 
@@ -82,19 +82,6 @@ class TestMaintenance:
         log = run_maintenance(db, start_target, world["diagram"])
         assert "Maintenance step" not in log
         assert "Maintenance failed" not in log
-
-    def test_deletes_expired_second_step_challenges_and_keeps_live_ones(self, world, db, start_target):
-        s = world["s"]
-        other = s.register_user("b@example.com")
-        db.execute("delete from mfa_challenges")
-        # one pending challenge per account, so the two belong to two people
-        db.execute(
-            "insert into mfa_challenges (id, user_id, expires_at) values "
-            "('old', %s, now() - interval '1 day'), ('new', %s, now() + interval '1 hour')",
-            (world["owner"].id, other.id),
-        )
-        run_maintenance(db, start_target, world["diagram"])
-        assert ids(db, "select id from mfa_challenges") == ["new"]
 
     def test_deletes_expired_sessions_and_keeps_live_ones(self, world, db, start_target):
         db.execute(

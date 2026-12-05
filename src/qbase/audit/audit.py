@@ -14,11 +14,13 @@ from qbase.db.client import Db, Tx
 from qbase.lib.request_context import request_id
 from qbase.lib.safe_error import safe_error
 
+# Only actions the server writes. The local sign-up, lockout and authenticator actions went with the local sign-in
+# (QAuth keeps them now); rows an older version wrote stay in the log and show on the Activity page, but are no longer
+# a filter option or counted by the stats.
 AUDIT_ACTIONS = [
-    "user.register", "user.create", "user.update", "user.delete", "user.disable", "user.enable", "user.sign_out",
-    "user.sign_in", "user.logout", "user.sign_in_failed", "user.password_check_failed", "user.locked",
-    "user.password_change", "mfa.setup", "mfa.enable", "mfa.disable", "mfa.reset", "mfa.recovery_used",
-    "mfa.recovery_renew", "mfa.failed", "project.create", "project.update", "project.delete", "project.member_set",
+    "user.create", "user.update", "user.delete", "user.disable", "user.enable", "user.sign_out",
+    "user.sign_in", "user.logout", "user.password_check_failed",
+    "user.password_change", "mfa.failed", "project.create", "project.update", "project.delete", "project.member_set",
     "project.member_remove", "diagram.create", "diagram.update", "diagram.delete", "diagram.publish", "share.create",
     "share.update", "share.revoke", "share.regenerate", "connection.create", "connection.update", "connection.delete",
     "drift.configure", "drift.check", "drift.dismiss", "lint.configure", "introspect.run", "audit.export",
