@@ -13,6 +13,12 @@ export const ru = {
                 close: 'Закрыть',
                 back: 'Назад',
                 continue: 'Продолжить',
+                refused: {
+                    'read-only': "Эту диаграмму нельзя редактировать",
+                    'not-found': "Этого элемента больше нет",
+                    invalid: "Это изменение не разрешено",
+                    duplicate: "Это имя уже используется",
+                },
                 loading: 'Загрузка',
                 app: {
                     titleNamed: 'QBase - {{name}}',

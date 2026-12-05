@@ -12,6 +12,12 @@ export const workspaceStrings = {
         close: 'Close',
         back: 'Back',
         continue: 'Continue',
+        refused: {
+            'read-only': 'This diagram cannot be edited',
+            'not-found': 'That item no longer exists',
+            invalid: 'That change is not allowed',
+            duplicate: 'That name is already in use',
+        },
         loading: 'Loading',
         app: {
             titleNamed: 'QBase - {{name}}',

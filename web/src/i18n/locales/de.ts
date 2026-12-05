@@ -14,6 +14,12 @@ export const de = {
                 close: 'Schließen',
                 back: 'Zurück',
                 continue: 'Weiter',
+                refused: {
+                    'read-only': "Dieses Diagramm kann nicht bearbeitet werden",
+                    'not-found': "Dieses Element existiert nicht mehr",
+                    invalid: "Diese Änderung ist nicht erlaubt",
+                    duplicate: "Dieser Name wird bereits verwendet",
+                },
                 loading: 'Wird geladen',
                 app: {
                     titleNamed: 'QBase - {{name}}',

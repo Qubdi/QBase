@@ -13,6 +13,12 @@ export const it = {
                 close: 'Chiudi',
                 back: 'Indietro',
                 continue: 'Continua',
+                refused: {
+                    'read-only': "Questo diagramma non può essere modificato",
+                    'not-found': "Questo elemento non esiste più",
+                    invalid: "Questa modifica non è consentita",
+                    duplicate: "Questo nome è già in uso",
+                },
                 loading: 'Caricamento',
                 app: {
                     titleNamed: 'QBase - {{name}}',
