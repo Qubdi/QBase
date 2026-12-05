@@ -184,4 +184,18 @@ describe('ProjectSettings', () => {
         );
         expect(screen.getByRole('alertdialog')).toBeTruthy();
     });
+
+    it('forgets a typed password when the dialog is cancelled (PRIV-006)', () => {
+        acting.mfaEnabled = false;
+        setup();
+        let confirm = openConfirm();
+        fireEvent.change(within(confirm).getByLabelText('Your password'), {
+            target: { value: 'secret' },
+        });
+        fireEvent.click(
+            within(confirm).getByRole('button', { name: 'Cancel' })
+        );
+        confirm = openConfirm();
+        expect(within(confirm).getByLabelText('Your password')).toHaveValue('');
+    });
 });

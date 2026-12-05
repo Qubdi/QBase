@@ -99,6 +99,10 @@ export const TwoFactorDialog: React.FC<TwoFactorDialogProps> = ({
         if (open) {
             reset();
             setView({ kind: 'loading' });
+        } else {
+            // typed passwords and codes do not outlive the dialog
+            setCode('');
+            setPassword('');
         }
     }
 

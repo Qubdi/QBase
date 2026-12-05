@@ -107,6 +107,9 @@ export const ConnectionsDialog: React.FC<ConnectionsDialogProps> = ({
             setEditing(null);
             setError(null);
             setTested(null);
+        } else {
+            // a password typed and then cancelled must not linger in state
+            setForm((f) => (f.password ? { ...f, password: '' } : f));
         }
     }
 

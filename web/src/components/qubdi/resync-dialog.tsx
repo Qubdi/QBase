@@ -66,6 +66,8 @@ export const ResyncDialog: React.FC<ResyncDialogProps> = ({
             setPlan(null);
             setError(null);
             setPassword('');
+        } else {
+            setPassword('');
         }
     }
 

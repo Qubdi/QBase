@@ -69,7 +69,10 @@ export const AuthDialog: React.FC<AuthDialogProps> = ({
     }, [open]);
 
     const close = (o: boolean) => {
-        if (!o) leaveCodeStep();
+        if (!o) {
+            leaveCodeStep();
+            setPassword('');
+        }
         onOpenChange(o);
     };
 

@@ -113,6 +113,17 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
         setOwnCode('');
         setProofError(null);
     };
+    // no dialog that asks for a password or proof is open: none stays in state
+    if (
+        !resetFor &&
+        !mfaResetFor &&
+        !promoteFor &&
+        (ownPassword || ownCode || newPassword)
+    ) {
+        setOwnPassword('');
+        setOwnCode('');
+        setNewPassword('');
+    }
     /** What the server wants with a change to this person, or nothing for an ordinary account. */
     const proofFor = (target: AdminUser) =>
         target.isAdmin

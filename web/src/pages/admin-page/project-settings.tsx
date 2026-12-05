@@ -47,6 +47,11 @@ export const ProjectSettings: React.FC<ProjectSettingsProps> = ({
     const [ownPassword, setOwnPassword] = useState('');
     const [ownCode, setOwnCode] = useState('');
     const [proofError, setProofError] = useState<string | null>(null);
+    // the proof is only wanted by the delete dialog: cancelled, it is dropped
+    if (!confirmDelete && (ownPassword || ownCode)) {
+        setOwnPassword('');
+        setOwnCode('');
+    }
     const proofMissing =
         ownPassword === '' || (needsOwnCode && ownCode.trim() === '');
 

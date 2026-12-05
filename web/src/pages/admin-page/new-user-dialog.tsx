@@ -70,6 +70,10 @@ export const NewUserDialog: React.FC<NewUserDialogProps> = ({
             setOwnCode('');
             setQauthAsked(false);
             setError(null);
+        } else {
+            setPassword('');
+            setOwnPassword('');
+            setOwnCode('');
         }
     }
 
