@@ -58,6 +58,32 @@ def plain_server():
 
 
 @contextlib.contextmanager
+def redirecting_server(location: str):
+    """Answers every POST with a 302 to `location`; `hits` lists what reached it."""
+    hits: list[str] = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            hits.append(self.path)
+            self.rfile.read(int(self.headers.get("content-length") or 0))
+            self.send_response(302)
+            self.send_header("location", location)
+            self.send_header("content-length", "0")
+            self.end_headers()
+
+        def log_message(self, *_a):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        yield server.server_address[1], hits
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+@contextlib.contextmanager
 def trickle_server():
     """Answers with headers that never end, one small piece every 40 ms: an idle timeout keeps being reset."""
     listener = socket.socket()
@@ -130,6 +156,22 @@ class TestWebhookUrlScheme:
         r = asyncio.run(webhook().post_json(f"http://127.0.0.1:{closed_port()}/h", {}, allow=[]))
         assert r["ok"] is False
         assert re.search(r"https", r["error"])
+
+
+class TestPostJsonRefusesPrivateTargets:
+    def test_refuses_the_cloud_metadata_address_and_ipv6_loopback(self):
+        w = webhook()
+        for url in ["https://169.254.169.254/latest/meta-data", "https://[::1]/h", "https://127.0.0.1/h"]:
+            r = asyncio.run(w.post_json(url, {}, allow=[]))
+            assert r == {"ok": False, "error": w.WEBHOOK_HOST_REFUSED}, url
+
+    def test_does_not_follow_a_redirect_to_another_host(self):
+        with redirecting_server("http://127.0.0.1:1/never") as (port, hits):
+            r = asyncio.run(
+                webhook().post_json(f"http://127.0.0.1:{port}/h", {"a": 1}, allow=["127.0.0.1"])
+            )
+        assert hits == ["/h"]
+        assert r == {"ok": False, "status": 302}
 
 
 class TestPostJsonFailuresAnswerWithAFixedText:

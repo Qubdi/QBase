@@ -51,7 +51,7 @@ class TestLintCliInputShape:
 
     def test_still_lints_a_well_formed_diagram(self):
         code, _, err = run({"tables": [{"id": "t", "name": "users", "fields": [FIELD]}]})
-        assert code in (0, 1)
+        assert code == 0
         assert err == ""
 
     def test_exits_2_for_a_field_without_a_name_and_for_content_whose_tables_are_not_a_list(self):

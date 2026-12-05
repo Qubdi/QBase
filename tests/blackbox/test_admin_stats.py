@@ -163,11 +163,13 @@ class TestTheCounts:
 class TestTheActivityChart:
     def test_has_one_row_for_each_of_the_last_seven_days_oldest_first_today_last(self, ctx):
         ctx.clear_log()
+        before = day_in(now_ms(), TBILISI)
         s = ctx.stats(f"?tz={TBILISI}")
+        after = day_in(now_ms(), TBILISI)
         assert s["activity"]["timeZone"] == TBILISI
         assert len(s["activity"]["days"]) == ACTIVITY_DAYS
-        today = day_in(now_ms(), TBILISI)
-        assert s["activity"]["days"][-1]["day"] == today
+        # the day may turn between our clock and the server's: either side of the call is right
+        assert s["activity"]["days"][-1]["day"] in (before, after)
         names = [d["day"] for d in s["activity"]["days"]]
         assert sorted(names) == names
         # consecutive days, no gap
@@ -178,6 +180,8 @@ class TestTheActivityChart:
     def test_counts_what_happened_on_each_day(self, ctx):
         ctx.clear_log()
         today = day_in(now_ms(), TBILISI)
+        if today != day_in(now_ms() + 60_000, TBILISI):
+            pytest.skip("the Tbilisi day turns within the next minute: the day buckets cannot be told apart reliably")
 
         def noon(days_ago: int) -> int:
             return tbilisi_midnight(today) - days_ago * DAY + 12 * HOUR

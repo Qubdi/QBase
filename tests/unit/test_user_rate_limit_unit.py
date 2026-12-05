@@ -91,8 +91,8 @@ class TestTheAllRoutesAllowancePerUser:
                 last = await ctx.me(ctx.users["busy"])
                 codes.append(last.status_code)
             first_429 = codes.index(429) if 429 in codes else -1
-            assert first_429 > 0
-            assert first_429 <= 5
+            # the allowance is 5 a window: five answers, then the sixth is held back
+            assert first_429 == 5, codes
             # once held back, every call in the window is
             assert all(c == 429 for c in codes[first_429:])
             assert int(last.headers["retry-after"]) > 0

@@ -150,11 +150,13 @@ class TestTheSharedSnapshotCache:
 
     def test_stops_listening_and_forgets_everything_on_close(self):
         latest = Calls(snap(1))
-        cache, _bus, _clock = make(latest, ttl=60_000)
+        cache, bus, _clock = make(latest, ttl=60_000)
 
         async def go():
             await cache.get("d1")
+            assert any(bus._listeners.values())  # it is listening
             cache.close()
+            assert bus._listeners == {"publish": [], "link": [], "lock": []}
             await cache.get("d1")
             assert latest.count == 2
 

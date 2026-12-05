@@ -1,5 +1,4 @@
-"""Tests about the settings that are not part of the Node suite's config.test.ts (tests/unit/test_config_unit.py keeps exactly its cases,
-which tests/_spec/check_ports.py counts): the QBASE_ prefix, and the bundled QAuth's dummies in .env.example."""
+"""Tests about the settings that are not part of the Node suite's config.test.ts (tests/unit/test_config_unit.py keeps the cases of that file): the QBASE_ prefix, and the bundled QAuth's dummies in .env.example."""
 
 from __future__ import annotations
 
