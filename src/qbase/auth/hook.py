@@ -22,8 +22,6 @@ from qbase.auth.sessions import (
 from qbase.lib.rate_key import address_key
 from qbase.lib.respond import fail
 
-USER_RATE_WINDOW_MS = 60_000
-
 
 def cookie_secure(request: Request) -> bool:
     return is_secure_request(request.state.protocol, request.app.config.cookie_secure)
