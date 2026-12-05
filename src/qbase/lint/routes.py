@@ -67,12 +67,6 @@ def valid_lint_diagram(diagram: Any) -> bool:
     return relationships is None or (isinstance(relationships, list) and all(_is_object(r) for r in relationships))
 
 
-def _record(value: Any) -> Any:
-    if not isinstance(value, dict) or not all(isinstance(k, str) for k in value):
-        raise ValueError("Invalid input: expected record")
-    return value
-
-
 class StatelessBody(BaseModel):
     model_config = ConfigDict(strict=True)
     diagram: dict[str, Any]

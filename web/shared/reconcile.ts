@@ -151,7 +151,9 @@ function pairUp<T>(
         const index = new Map<string, T[]>();
         for (const x of r) {
             const k = rightKeys[i](x);
-            index.set(k, [...(index.get(k) ?? []), x]);
+            const bucket = index.get(k);
+            if (bucket) bucket.push(x);
+            else index.set(k, [x]);
         }
         // a key two left items share is ambiguous from their side too
         const leftCounts = new Map<string, number>();
@@ -324,7 +326,6 @@ function diffMatchedTable(
     d: TableDesc,
     i: TableDesc,
     opts: ReconcileOptions,
-    threshold: number,
     renames: PossibleRename[],
     /** collects, per table, which diagram column name maps to which database name */
     colMaps?: Map<string, Map<string, string>>
@@ -459,7 +460,6 @@ function diffMatchedTable(
             });
         }
     }
-    void threshold;
     return changes;
 }
 
@@ -492,7 +492,7 @@ export function reconcile(
         matched.push({ diagramKey: d.key, dbKey: i.key, diagramId: d.id });
         dToDb.set(d.key, i.key);
         changes.push(
-            ...diffMatchedTable(d, i, opts, threshold, renames, colMaps)
+            ...diffMatchedTable(d, i, opts, renames, colMaps)
         );
     }
 
@@ -512,7 +512,7 @@ export function reconcile(
             from: d.key,
             to: i.key,
             score,
-            followUps: diffMatchedTable(d, i, opts, threshold, []),
+            followUps: diffMatchedTable(d, i, opts, []),
         });
     }
 
@@ -581,10 +581,10 @@ function diffRelationships(
     // same signature = same relationship (name differences do not matter)
     const dbBySig = new Map<string, RelationshipDesc[]>();
     for (const r of dbRelationships) {
-        dbBySig.set(relSignature(r), [
-            ...(dbBySig.get(relSignature(r)) ?? []),
-            r,
-        ]);
+        const sig = relSignature(r);
+        const bucket = dbBySig.get(sig);
+        if (bucket) bucket.push(r);
+        else dbBySig.set(sig, [r]);
     }
     for (const m of mapped) {
         const hit = (dbBySig.get(relSignature(m.translated)) ?? []).find(

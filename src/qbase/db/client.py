@@ -16,7 +16,7 @@ import re
 import select
 import time
 import weakref
-from collections.abc import AsyncIterator, Awaitable, Callable, Mapping, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
@@ -280,10 +280,6 @@ def create_db(
         name="qbase",
     )
     return Db(pool)
-
-
-def row_values(rows: Sequence[Mapping[str, Any]], key: str) -> list[Any]:
-    return [r[key] for r in rows]
 
 
 async def with_advisory_lock(

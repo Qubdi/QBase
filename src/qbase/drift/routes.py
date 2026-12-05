@@ -34,12 +34,6 @@ def _present_check(r: dict[str, Any]) -> dict[str, Any]:
     return {**present_report(r), "badge": badge_of(r)}
 
 
-def _record(value: Any) -> Any:
-    if not isinstance(value, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in value.items()):
-        raise ValueError("Invalid input: expected record of strings")
-    return value
-
-
 class SourceKeys(BaseModel):
     model_config = ConfigDict(strict=True)
     tables: dict[str, str] = Field(default_factory=dict)

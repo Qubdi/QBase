@@ -2,7 +2,7 @@ import type { DatabaseType } from '@/core/model/database';
 import { dialectFor } from '@/dialects/registry';
 
 /** The six targets, offered after the diagram's own database (spec A6, EXP-001). */
-export const EXPORT_TARGETS: readonly DatabaseType[] = [
+const EXPORT_TARGETS: readonly DatabaseType[] = [
     'postgresql',
     'mysql',
     'sql_server',

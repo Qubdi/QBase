@@ -1,8 +1,7 @@
 """Unit half of node-reference:server/test/admin-audit.test.ts (5 of 23 cases; the 18 route cases are in
-tests/blackbox/test_admin_audit_list.py). White-box: qbase.audit.audit and qbase.audit.activity
-(modules not built yet).
+tests/blackbox/test_admin_audit_list.py). White-box: qbase.audit.audit and qbase.audit.activity.
 
-Contract chosen: audit.AUDIT_ACTIONS (iterable of str), audit.AUDIT_GROUP_NAMES (iterable of str),
+Contract: audit.AUDIT_ACTIONS (iterable of str), audit.AUDIT_GROUP_NAMES (iterable of str),
 audit.actions_in_group(name) -> list[str]; activity.encode_cursor({"at": str, "id": int}) -> str and
 activity.decode_cursor(text) -> dict | None (None for anything this server did not issue; the "at" has six decimals).
 """

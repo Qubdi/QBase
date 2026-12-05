@@ -204,7 +204,7 @@ function readCreateTable(
         const parsed = readColumn(element, ctx);
         if (!parsed) continue;
         const { column } = parsed;
-        if (table.columns.some((c) => c.name === column.name)) {
+        if (table.columns.some((c) => sameName(c.name, column.name))) {
             ctx.diagnostics.push({
                 severity: 'warning',
                 message: `Column ${column.name} is defined twice in table ${name.name}: the second definition was ignored.`,
@@ -643,7 +643,16 @@ export function readStatements(
     };
     const diagnostics: Diagnostic[] = [];
     const ctx: ReadContext = { profile, source: text, diagnostics };
-    const source = profile.lex.dollarStrings ? blankCopyData(text) : text;
+    const source = profile.lex.dollarStrings
+        ? blankCopyData(text, (line) =>
+              diagnostics.push({
+                  severity: 'warning',
+                  message:
+                      'COPY data is never closed by a line holding only \\.; everything after it was skipped',
+                  line,
+              })
+          )
+        : text;
     ctx.source = source;
     const { tokens } = lex(source, profile.lex);
     const statements = splitStatements(tokens, profile.goBatches);

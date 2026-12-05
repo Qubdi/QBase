@@ -40,7 +40,6 @@ addopts = "-ra"
 timeout = 60
 markers = [
     "config(**env): start the target with these environment settings (a config group); the harness restarts the target per group",
-    "needs_mssql: needs the SQL Server container",
 ]
 
 [tool.ruff]

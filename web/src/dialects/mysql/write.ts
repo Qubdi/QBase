@@ -78,7 +78,7 @@ const DIRECT: Record<string, string> = {
 const TEXTUAL_FOR_INDEX = new Set(['text', 'mediumtext', 'longtext', 'blob']);
 
 /** The MySQL spelling of a stored column type, with its arguments. */
-export function mysqlType(column: Column): string {
+function mysqlType(column: Column): string {
     const raw = column.type.name;
     const lower = raw.toLowerCase();
     if (column.isArray || lower.endsWith('[]')) return 'JSON';

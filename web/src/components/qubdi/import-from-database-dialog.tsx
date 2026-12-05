@@ -234,7 +234,11 @@ export const ImportFromDatabaseDialog: React.FC<
         });
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog
+            open={open}
+            // closing while the diagram is being made would still navigate away on success
+            onOpenChange={(next) => !(busy && !next) && onOpenChange(next)}
+        >
             <DialogContent className="max-w-lg" showClose>
                 <DialogHeader>
                     <DialogTitle>
@@ -459,6 +463,7 @@ export const ImportFromDatabaseDialog: React.FC<
                                         tableKey(s.schema, v)
                                     ),
                                 ];
+                                const viewNames = new Set(s.views);
                                 return (
                                     <fieldset
                                         key={s.schema}
@@ -502,7 +507,7 @@ export const ImportFromDatabaseDialog: React.FC<
                                                                 s.schema
                                                                     .length + 1
                                                             )}
-                                                            {s.views.includes(
+                                                            {viewNames.has(
                                                                 k.slice(
                                                                     s.schema
                                                                         .length +

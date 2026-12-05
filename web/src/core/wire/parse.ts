@@ -123,10 +123,15 @@ export function parse(input: unknown, options: ParseOptions = {}): ParseResult {
         // an old local row holds a real Date object
         if (value instanceof Date && !Number.isNaN(value.getTime()))
             return value.getTime();
-        if (typeof value === 'number' && Number.isFinite(value)) return value;
+        if (
+            typeof value === 'number' &&
+            Number.isFinite(value) &&
+            Math.abs(value) <= 8.64e15
+        )
+            return value;
         if (typeof value === 'string') {
             const ms = Date.parse(value);
-            if (!Number.isNaN(ms)) return ms;
+            if (!Number.isNaN(ms) && Math.abs(ms) <= 8.64e15) return ms;
         }
         if (value !== undefined) warn(key, 'unreadable date; replaced by now');
         return now;

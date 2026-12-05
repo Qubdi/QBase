@@ -7,7 +7,7 @@
 #   bash scripts/load/run.sh down            remove the stack
 #
 # The server under test is the image built from this checkout (server/Dockerfile), or any image named in
-# LOAD_APP_IMAGE, e.g. the Node reference image qbase-node:ref (built from the node-reference tag), to compare two.
+# LOAD_APP_IMAGE.
 #
 # Knobs (environment): VUS, DURATION, RATE, LOAD_USERS (accounts, keep >= VUS),
 # LOAD_TABLES (default 35), VIEWERS, PUBLISHES, LOAD_APP_CPUS, LOAD_APP_MEM, DB_POOL_MAX.

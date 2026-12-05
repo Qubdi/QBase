@@ -53,14 +53,19 @@ function setDocumentLanguage(lng: string) {
 
 // The language changes (at start, from the detector, and when the person picks
 // one): fetch its translations, then switch again so every screen redraws.
+let shownLanguage = 'en';
 i18n.on('languageChanged', (lng) => {
     setDocumentLanguage(lng);
     void ensureLocale(lng)
         .then(async (added) => {
+            shownLanguage = lng;
             // a later pick wins over a language whose file arrived late
             if (added && i18n.language === lng) await i18n.changeLanguage(lng);
         })
-        .catch(() => undefined);
+        .catch(() => {
+            // the text stays in the last language that loaded, so lang and dir follow it
+            if (i18n.language === lng) setDocumentLanguage(shownLanguage);
+        });
 });
 
 /** Settles once the first screen can be shown in the person's language. */

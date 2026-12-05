@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-from typing import Any
 
 from fastapi.exceptions import RequestValidationError
 
@@ -30,7 +29,3 @@ def text_param(value: str, name: str, *, min_length: int = 1, max_length: int = 
     if not (min_length <= len(value) <= max_length):
         raise invalid(name, f"Expected {min_length}..{max_length} characters")
     return value
-
-
-def query_dict(raw: Any) -> dict[str, str]:
-    return {k: v for k, v in dict(raw).items()}

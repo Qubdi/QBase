@@ -6,7 +6,7 @@ export function byText(a: string, b: string): number {
 }
 
 /** Wraps a name in quotes, doubling the closing quote inside it. */
-export function wrapName(open: string, close: string, name: string): string {
+function wrapName(open: string, close: string, name: string): string {
     return open + name.split(close).join(close + close) + close;
 }
 

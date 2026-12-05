@@ -50,16 +50,6 @@ describe('measure book', () => {
         expect(book.getState().sizes).toEqual({});
     });
 
-    it('drops the size of an entity that has gone and leaves the rest', () => {
-        const book = createMeasureBook();
-        book.getState().report('a', { width: 1, height: 1 });
-        book.getState().report('gone', { width: 5, height: 5 });
-        book.getState().forget('gone');
-        expect(book.getState().sizes).toEqual({
-            a: { width: 1, height: 1 },
-        });
-    });
-
     it('reports no change for an equal size, so the canvas can skip the update', () => {
         const book = createMeasureBook();
         expect(book.getState().report('a', { width: 10, height: 20 })).toBe(

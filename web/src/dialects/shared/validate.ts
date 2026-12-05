@@ -31,7 +31,7 @@ export interface Masked {
  * Blanks comments and quoted text with spaces (line breaks stay), so that
  * checks see only code. Reports quoted text or comments left open.
  */
-export function maskCode(source: string, profile: LexProfile): Masked {
+function maskCode(source: string, profile: LexProfile): Masked {
     const problems: Diagnostic[] = [];
     let out = '';
     let line = 1;
@@ -126,10 +126,19 @@ export function maskCode(source: string, profile: LexProfile): Masked {
         } else if (
             c === '$' &&
             profile.dollarStrings &&
+            // a `$` inside a word (a$b) is part of the name, as the tokenizer reads it
+            !isWordChar(source[i - 1] ?? ' ') &&
             DOLLAR_TAG.test(source.slice(i, i + 64))
         ) {
             const tag = DOLLAR_TAG.exec(source.slice(i, i + 64))![0];
             const close = source.indexOf(tag, i + tag.length);
+            if (close < 0)
+                problems.push({
+                    severity: 'error',
+                    message: 'Unterminated quoted text',
+                    line,
+                    suggestion: `Close the text with ${tag}`,
+                });
             const end = close < 0 ? n : close + tag.length;
             blank(i, end);
             i = end;

@@ -100,8 +100,19 @@ export const OpenDesignDialog: React.FC<OpenDesignDialogProps> = ({
     const format = (ms: number) =>
         new Date(ms).toLocaleString(localeTag(i18n.language));
 
+    const storageFailed = (err: unknown) =>
+        toast({
+            title: err instanceof Error ? err.message : String(err),
+            variant: 'destructive',
+        });
+
     const openDesign = async (id: string) => {
-        await rememberDefault(adapter, id);
+        try {
+            await rememberDefault(adapter, id);
+        } catch (err) {
+            storageFailed(err);
+            return;
+        }
         onClose();
         navigate(`/diagrams/${id}`);
     };
@@ -123,11 +134,17 @@ export const OpenDesignDialog: React.FC<OpenDesignDialogProps> = ({
     };
 
     const duplicate = async (id: string) => {
-        const copy = await duplicateDesign(
-            adapter,
-            id,
-            t('editor.designs.open.copySuffix')
-        );
+        let copy: Awaited<ReturnType<typeof duplicateDesign>>;
+        try {
+            copy = await duplicateDesign(
+                adapter,
+                id,
+                t('editor.designs.open.copySuffix')
+            );
+        } catch (err) {
+            storageFailed(err);
+            return;
+        }
         if (copy)
             toast({
                 title: t('editor.designs.open.duplicated', { name: copy.name }),

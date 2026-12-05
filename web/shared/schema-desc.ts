@@ -24,6 +24,10 @@ export interface IndexDesc {
     name: string;
     unique: boolean;
     columns: string[];
+    /** predicate of a partial index (diagram side only) */
+    where?: string;
+    /** access method, e.g. btree (diagram side only) */
+    method?: string;
     id?: string;
 }
 
@@ -103,7 +107,7 @@ export function canonicalType(raw: string): string {
         cut -= 2;
     const arrays = lower.slice(cut);
     const base = lower.slice(0, cut).trim();
-    return `${ALIASES[base] ?? base}${arrays}`;
+    return `${Object.hasOwn(ALIASES, base) ? ALIASES[base] : base}${arrays}`;
 }
 
 // --- conversion from an introspection (QBase's metadata format) -----------
@@ -348,6 +352,8 @@ export function diagramToDesc(diagram: DiagramLike): SchemaDesc {
                 name: i.name,
                 unique: i.unique,
                 columns: i.fieldIds.map((id) => fieldName.get(id) as string),
+                ...(i.where ? { where: i.where } : {}),
+                ...(i.type ? { method: i.type } : {}),
                 id: i.id,
             }));
         return {

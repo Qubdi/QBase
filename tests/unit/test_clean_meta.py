@@ -1,7 +1,7 @@
 """The cleanMeta half of node-reference:server/test/audit-meta.test.ts (4 of 18 cases; the 14 route cases are in
-tests/blackbox/test_audit_meta.py). White-box: qbase.audit.audit.clean_meta (module not built yet).
+tests/blackbox/test_audit_meta.py). White-box: qbase.audit.audit.clean_meta.
 
-Contract chosen: clean_meta(dict | None) -> dict | None, keys as stored (camelCase); None values count as unset (Node's
+Contract: clean_meta(dict | None) -> dict | None, keys as stored (camelCase); None values count as unset (Node's
 undefined); the name is cut to 100 characters; the input is not changed.
 """
 

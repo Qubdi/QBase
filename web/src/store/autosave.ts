@@ -3,7 +3,7 @@ import type { EditorStore } from './editor-store';
 
 export const AUTOSAVE_DELAY_MS = 1000;
 /** the longest a change waits when edits never pause for the quiet time */
-export const AUTOSAVE_MAX_WAIT_MS = 10_000;
+const AUTOSAVE_MAX_WAIT_MS = 10_000;
 
 export interface AutosaveOptions {
     store: EditorStore;

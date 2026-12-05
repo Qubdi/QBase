@@ -15,12 +15,11 @@ from types import SimpleNamespace
 from typing import Any
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.exceptions import RequestValidationError
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from qbase.audit.audit import audit, audit_diagram_save
-from qbase.auth.hook import current_user, enforce_user_limit, require_user, session_token
+from qbase.auth.hook import enforce_user_limit, require_user, session_token
 from qbase.auth.sessions import get_session_user
 from qbase.config import Config
 from qbase.db.client import Db
@@ -49,7 +48,6 @@ from qbase.lib.respond import ApiJSONResponse, fail, no_content, reply
 from qbase.lib.safe_error import safe_error
 from qbase.lib.sse_write import EVENT_STREAM_HEADERS, MAX_SSE_BUFFER_BYTES
 from qbase.lib.validate import invalid, uuid_param
-from qbase.share.tokens import hash_token  # noqa: F401
 
 # A list not narrowed to one project is cut to this many diagrams unless the caller asks for another page size: it would
 # read, sort and send every diagram there is. One project's list is bounded by the project.
@@ -879,6 +877,3 @@ def _stats_tuple(content: Any, content_bytes: int) -> tuple[Any, ...]:
         values["stat_created_at"],
         values["stat_content_bytes"],
     )
-
-
-__all__ = ["RequestValidationError", "current_user", "diagrams_router", "invalid"]

@@ -50,7 +50,7 @@ const Shell: React.FC<React.PropsWithChildren<{ title?: string }>> = ({
  * The admin panel's frame: the sections on the left (a row on small screens),
  * the section's title, and the section itself in the outlet.
  */
-export const AdminLayout: React.FC = () => {
+const AdminLayout: React.FC = () => {
     const { t } = useTranslation();
     const { enabled, user } = useQubdi();
     const { pathname } = useLocation();

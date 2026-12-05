@@ -1,4 +1,4 @@
-"""Port of node-reference:server/test/slug.test.ts (8 cases). White-box: qbase.projects.slug (module not built yet).
+"""Port of node-reference:server/test/slug.test.ts (8 cases). White-box: qbase.projects.slug.
 
 slug_for returns a dict with the same shape as Node's result: {"ok": True, "slug": ...} or {"ok": False, "error": ...}.
 """
