@@ -308,7 +308,7 @@ function FieldCard({
             ref={card}
             role="tooltip"
             data-testid="field-card"
-            className="pointer-events-none fixed z-50 w-[248px] rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg"
+            className="pointer-events-none fixed z-overlay w-[248px] rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg"
             style={{
                 left: place?.left ?? -9999,
                 top: place?.top ?? -9999,

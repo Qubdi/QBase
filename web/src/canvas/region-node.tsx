@@ -97,8 +97,8 @@ export const RegionCard = memo(function RegionCard({
                         width: 10,
                         height: 10,
                         borderRadius: 0,
-                        background: 'oklch(0.6 0.118 184.704)',
-                        border: '1px solid #fff',
+                        background: 'var(--line-picked)',
+                        border: '1px solid var(--handle-ink)',
                     }}
                     onResize={(_, box) =>
                         surface.resizeLive(id, {

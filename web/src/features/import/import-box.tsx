@@ -586,7 +586,7 @@ export const ImportBox: React.FC<ImportBoxProps> = ({
 
             <div className="flex min-h-0 flex-col gap-2 overflow-auto md:pl-0">
                 <div className="relative flex min-h-[200px] flex-1 overflow-hidden rounded-md border">
-                    <span className="pointer-events-none absolute right-2 top-1 z-10 text-xs text-muted-foreground">
+                    <span className="pointer-events-none absolute right-2 top-1 z-raised text-xs text-muted-foreground">
                         {t(`editor.importing.box.output.${method}`)}
                     </span>
                     <div

@@ -90,7 +90,7 @@ export const QuickLinkCard: React.FC<LinkCardProps> = ({
                 if (e.key === 'Enter' && e.target instanceof HTMLInputElement)
                     create();
             }}
-            className="outline-none fixed z-40 w-72 max-w-[calc(100vw-1rem)] space-y-2 rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-lg"
+            className="outline-none fixed z-panel w-72 max-w-[calc(100vw-1rem)] space-y-2 rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-lg"
             style={{ left: place.left, top: place.top }}
         >
             <h3 className="font-semibold">

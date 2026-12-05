@@ -141,7 +141,7 @@ export const FieldsEditor: React.FC<{
                         }
                         handleClassName={
                             compact
-                                ? 'absolute -left-1 z-10 h-6 w-3 bg-card opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100'
+                                ? 'absolute -left-1 z-raised h-6 w-3 bg-card opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100'
                                 : undefined
                         }
                     >

@@ -161,7 +161,7 @@ export const ActivityChart: React.FC<ActivityChartProps> = ({
                                             <div
                                                 role="tooltip"
                                                 className={cn(
-                                                    'pointer-events-none absolute z-20 w-max rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-md',
+                                                    'pointer-events-none absolute z-float w-max rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-md',
                                                     i === 0
                                                         ? 'left-0'
                                                         : i === last

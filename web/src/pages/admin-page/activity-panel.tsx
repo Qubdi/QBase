@@ -303,7 +303,7 @@ export const ActivityPanel: React.FC = () => {
                 ) : (
                     days.map((day) => (
                         <section key={day.key} aria-label={day.label}>
-                            <h2 className="sticky top-0 z-10 border-b bg-card px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                            <h2 className="sticky top-0 z-raised border-b bg-card px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                                 {day.label}
                             </h2>
                             <ul>

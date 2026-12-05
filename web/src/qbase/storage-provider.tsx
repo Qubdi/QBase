@@ -69,7 +69,7 @@ export const StorageProvider: React.FC<
             {volatile ? (
                 <p
                     role="alert"
-                    className="pointer-events-none fixed inset-x-2 bottom-2 z-[100] mx-auto max-w-xl rounded-md border border-destructive/40 bg-background p-3 text-center text-sm text-destructive shadow-md"
+                    className="pointer-events-none fixed inset-x-2 bottom-2 z-toast mx-auto max-w-xl rounded-md border border-destructive/40 bg-background p-3 text-center text-sm text-destructive shadow-md"
                 >
                     {t('qubdi.workspace.autosave.volatile')}
                 </p>

@@ -17,8 +17,8 @@ export const RailDrawer: React.FC<RailDrawerProps> = ({
     return (
         <Sheet.Root open={open} onOpenChange={onOpenChange}>
             <Sheet.Portal>
-                <Sheet.Overlay className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
-                <Sheet.Content className="fixed inset-y-0 left-0 z-50 flex w-[91px] flex-col bg-sidebar shadow-lg outline-none duration-150 data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left">
+                <Sheet.Overlay className="fixed inset-0 z-panel bg-black/60 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
+                <Sheet.Content className="fixed inset-y-0 left-0 z-overlay flex w-[91px] flex-col bg-sidebar shadow-lg outline-none duration-150 data-[state=open]:animate-in data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left">
                     <Sheet.Title asChild>
                         <span className="px-2 pt-2 text-base font-semibold">
                             <span className="sr-only">

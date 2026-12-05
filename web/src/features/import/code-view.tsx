@@ -7,15 +7,15 @@ import type { CodeKind, CodeLanguage } from './code-highlight';
 
 const KIND_CLASS: Record<CodeKind, string> = {
     plain: '',
-    punct: 'text-[#0000ff] dark:text-[#569cd6]',
-    keyword: 'text-[#0000ff] dark:text-[#569cd6]',
-    string: 'text-[#e50000] dark:text-[#ce9178]',
-    comment: 'italic text-[#008000] dark:text-[#6a9955]',
-    number: 'text-[#098658] dark:text-[#b5cea8]',
-    func: 'text-[#af00db] dark:text-[#c586c0]',
-    ident: 'text-[#001080] dark:text-[#9cdcfe]',
-    flag: 'text-[#e50000] dark:text-[#ce9178]',
-    type: 'text-[#267f99] dark:text-[#4ec9b0]',
+    punct: 'text-syntax-keyword',
+    keyword: 'text-syntax-keyword',
+    string: 'text-syntax-string',
+    comment: 'italic text-syntax-comment',
+    number: 'text-syntax-number',
+    func: 'text-syntax-func',
+    ident: 'text-syntax-ident',
+    flag: 'text-syntax-string',
+    type: 'text-syntax-type',
 };
 
 export interface CodeViewProps {
@@ -57,7 +57,7 @@ export const CodeView: React.FC<CodeViewProps> = ({
                 <div className="flex min-w-max">
                     <div
                         aria-hidden
-                        className="sticky left-0 select-none bg-background pl-2 pr-3 text-right text-[#237893] dark:text-[#858585]"
+                        className="sticky left-0 select-none bg-background pl-2 pr-3 text-right text-syntax-gutter"
                     >
                         {lines.map((_, n) => (
                             <div key={n}>{n + 1}</div>

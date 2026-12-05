@@ -29,7 +29,7 @@ describe('carrying a table in the side panel', () => {
         const card = cards()[0];
         // the card is the moving element: it floats above the others, with a shadow
         expect(card.className).toContain('opacity-80');
-        expect(card.className).toContain('z-10');
+        expect(card.className).toContain('z-raised');
         expect(card.className).toContain('shadow-md');
         // the header strip inside it is not what moves (it would be clipped by the card)
         expect(card.querySelector('.group')?.className).not.toContain(

@@ -145,7 +145,7 @@ export const TableRow: React.FC<{
             }}
             className={cn(
                 'relative overflow-hidden rounded-[10px] border bg-card',
-                isDragging && 'z-10 opacity-80 shadow-md'
+                isDragging && 'z-raised opacity-80 shadow-md'
             )}
             data-testid="table-row"
         >

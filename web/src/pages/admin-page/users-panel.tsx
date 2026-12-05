@@ -357,7 +357,7 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
                 ) : null}
                 <div className="max-h-[26rem] min-h-40 overflow-y-auto [&_td]:px-2.5 [&_th]:px-2.5">
                     <Table containerClassName="overflow-visible">
-                        <TableHeader className="sticky top-0 z-10 bg-card">
+                        <TableHeader className="sticky top-0 z-raised bg-card">
                             <TableRow>
                                 <TableHead className="w-10">
                                     <Checkbox

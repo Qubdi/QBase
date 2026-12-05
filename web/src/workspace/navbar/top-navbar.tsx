@@ -44,7 +44,7 @@ export interface TopNavbarProps {
 export const TopNavbar: React.FC<TopNavbarProps> = ({ commands }) => {
     const { t } = useTranslation();
     return (
-        <header className="relative z-10 grid min-h-12 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 border-b bg-background px-4 max-lg:grid-cols-[minmax(0,auto)_minmax(0,1fr)] max-lg:gap-y-1 max-lg:py-1">
+        <header className="relative z-raised grid min-h-12 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 border-b bg-background px-4 max-lg:grid-cols-[minmax(0,auto)_minmax(0,1fr)] max-lg:gap-y-1 max-lg:py-1">
             <Slot
                 name="navbar-left"
                 className="flex min-w-0 flex-wrap items-center gap-2"
@@ -94,7 +94,7 @@ export const MobileNavbar: React.FC<MobileNavbarProps> = ({
 }) => {
     const { t } = useTranslation();
     return (
-        <header className="relative z-10 grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[44px_auto_auto] overflow-x-clip border-b bg-background pb-1">
+        <header className="relative z-raised grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[44px_auto_auto] overflow-x-clip border-b bg-background pb-1">
             <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 pl-3">
                 <Button
                     variant="ghost"

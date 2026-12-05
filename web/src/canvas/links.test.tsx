@@ -391,9 +391,7 @@ describe('how a link is drawn', () => {
             await screen.findByTestId(`link-dot-${s.link}`)
         ).toBeInTheDocument();
         const path = container.querySelector('.react-flow__edge-path')!;
-        expect(path.getAttribute('style')).toContain(
-            'oklch(0.6 0.118 184.704)'
-        );
+        expect(path.getAttribute('style')).toContain('var(--line-picked)');
         expect(path.getAttribute('style')).toContain('stroke-dasharray');
     });
 

@@ -12,9 +12,7 @@ import { Z } from './z-index';
  * below them, the Show All pill below the toolbar, so nothing overlaps.
  */
 export const CHROME_CSS = `
-:root { --minimap-bg:#fff; --minimap-node:rgb(226,226,226); --minimap-mask:rgba(240,240,240,0.6); }
-.dark { --minimap-bg:rgb(20,20,20); --minimap-node:rgb(43,43,43); --minimap-mask:rgba(60,60,60,0.6); --memo-base:#000; }
-.dark .react-flow { background-color:rgb(20,20,20) !important; }
+.dark .react-flow { background-color:var(--canvas-dark-bg) !important; }
 .qb-corner { position:absolute; z-index:${Z.CHROME}; display:flex; gap:8px;
   left:calc(var(--canvas-inset-left,0px) + 15px); top:calc(var(--canvas-inset-top,0px) + 15px); }
 .qb-legend { position:absolute; z-index:${Z.CHROME};

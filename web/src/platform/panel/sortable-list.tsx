@@ -133,7 +133,7 @@ export const SortableRow: React.FC<{
             }}
             className={cn(
                 'flex items-center gap-1',
-                isDragging && 'relative z-10 opacity-80',
+                isDragging && 'relative z-raised opacity-80',
                 className
             )}
         >

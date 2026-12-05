@@ -171,7 +171,7 @@ const Body: React.FC<{ desktop: boolean }> = ({ desktop }) => {
                     {!desktop && !locked ? (
                         <Button
                             size="icon"
-                            className="absolute bottom-4 left-4 z-20 size-12 rounded-full shadow-lg"
+                            className="absolute bottom-4 left-4 z-float size-12 rounded-full shadow-lg"
                             aria-label={t('editor.workspace.frame.openPanel')}
                             onClick={() => store.getState().showPanel()}
                         >

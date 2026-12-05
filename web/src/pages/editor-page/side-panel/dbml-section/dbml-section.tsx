@@ -317,14 +317,14 @@ export const DbmlSection: React.FC = () => {
                 <div
                     role="status"
                     aria-live="polite"
-                    className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-background/70"
+                    className="absolute inset-0 z-float flex flex-col items-center justify-center gap-2 bg-background/70"
                 >
                     <Spinner />
                     <span className="text-sm">{text('dbml.applying')}</span>
                 </div>
             ) : null}
             <div className="relative min-h-0 flex-1 overflow-hidden rounded-[10px] border bg-background">
-                <div className="absolute right-3 top-1 z-10 flex flex-col gap-1">
+                <div className="absolute right-3 top-1 z-raised flex flex-col gap-1">
                     <Button
                         type="button"
                         size="icon"

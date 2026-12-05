@@ -14,7 +14,7 @@ export function EndMarker({
     dir,
     cardinality,
     fill,
-    ink = '#fff',
+    ink = 'var(--marker-ink)',
 }: {
     x: number;
     y: number;

@@ -49,10 +49,10 @@ export const MobilePanel: React.FC = () => {
             }
         >
             <Drawer.Portal>
-                <Drawer.Overlay className="fixed inset-0 z-40 bg-black/40" />
+                <Drawer.Overlay className="fixed inset-0 z-panel bg-black/40" />
                 <Drawer.Content
                     aria-describedby="mobile-panel-description"
-                    className="fixed inset-x-0 bottom-0 z-50 flex h-dvh flex-col border bg-background"
+                    className="fixed inset-x-0 bottom-0 z-overlay flex h-dvh flex-col border bg-background"
                 >
                     <div className="mx-auto mt-4 h-2 w-24 shrink-0 rounded-full bg-muted" />
                     <div className="px-4 pb-3 pt-3 text-center">

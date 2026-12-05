@@ -72,7 +72,7 @@ export function LinkPopover({ linkId, at, onClose }: Props) {
             ref={ref}
             role="dialog"
             aria-label={t('canvas.link.label', { name: link.name })}
-            className="fixed z-50 flex flex-wrap items-center gap-1 rounded-[10px] border bg-popover p-2 text-popover-foreground shadow-md"
+            className="fixed z-overlay flex flex-wrap items-center gap-1 rounded-[10px] border bg-popover p-2 text-popover-foreground shadow-md"
             style={{
                 left: place.left,
                 top: place.top,

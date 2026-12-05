@@ -46,6 +46,31 @@
     --rail-selected-text: 173 100% 24%;
     --tab-active: 202 100% 38%;
     --tab-active-foreground: 0 0% 100%;
+
+    /* diagram canvas: lines, markers, notes (colours that are not part of the hsl set above) */
+    --line-plain: oklch(0.704 0.04 256.788); /* slate-400 */
+    --line-picked: oklch(0.6 0.118 184.704); /* teal-600 */
+    --line-added: #16a34a;
+    --marker-picked: #0f766e;
+    --marker-added: #15803d;
+    --marker-removed: #b91c1c;
+    --marker-ink: #fff;
+    --handle-ink: #fff;
+    --memo-tie: #94a3b8;
+    --minimap-bg: #fff;
+    --minimap-node: rgb(226, 226, 226);
+    --minimap-mask: rgba(240, 240, 240, 0.6);
+    --canvas-dark-bg: rgb(20, 20, 20);
+
+    /* SQL code view */
+    --syntax-keyword: #0000ff;
+    --syntax-string: #e50000;
+    --syntax-comment: #008000;
+    --syntax-number: #098658;
+    --syntax-func: #af00db;
+    --syntax-ident: #001080;
+    --syntax-type: #267f99;
+    --syntax-gutter: #237893;
 }
 
 .dark {
@@ -79,6 +104,20 @@
     --rail-selected-text: 175 100% 42%;
     --tab-active: 200 100% 48%;
     --tab-active-foreground: 200 40% 6%;
+
+    --minimap-bg: rgb(20, 20, 20);
+    --minimap-node: rgb(43, 43, 43);
+    --minimap-mask: rgba(60, 60, 60, 0.6);
+    --memo-base: #000;
+
+    --syntax-keyword: #569cd6;
+    --syntax-string: #ce9178;
+    --syntax-comment: #6a9955;
+    --syntax-number: #b5cea8;
+    --syntax-func: #c586c0;
+    --syntax-ident: #9cdcfe;
+    --syntax-type: #4ec9b0;
+    --syntax-gutter: #858585;
 }
 
 @layer base {

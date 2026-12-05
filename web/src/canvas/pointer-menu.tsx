@@ -129,7 +129,7 @@ export function PointerMenu({
             role="menu"
             data-testid="pointer-menu"
             tabIndex={-1}
-            className="fixed z-50 min-w-44 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+            className="fixed z-overlay min-w-44 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
             style={{
                 left: place.left,
                 top: place.top,

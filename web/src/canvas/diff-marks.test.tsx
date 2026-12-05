@@ -62,7 +62,7 @@ describe('EDT-242 EDT-243 diff marks on the canvas', () => {
             );
             expect(path).toBeTruthy();
             expect(path!.getAttribute('style')).toContain('stroke-width: 3');
-            expect(path!.getAttribute('style')).toContain('#16a34a');
+            expect(path!.getAttribute('style')).toContain('var(--line-added)');
         });
     });
 

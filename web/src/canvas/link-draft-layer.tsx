@@ -59,7 +59,7 @@ export function LinkDraftLayer({ sourceId, container }: Props) {
     return (
         <div
             data-testid="link-draft"
-            className="pointer-events-none absolute inset-0 z-40"
+            className="pointer-events-none absolute inset-0 z-panel"
         >
             {from && target ? (
                 <svg className="h-full w-full">

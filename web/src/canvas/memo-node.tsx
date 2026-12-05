@@ -99,7 +99,7 @@ export const MemoCard = memo(function MemoCard({
                     style={{ background: safeTint(memo.tint) }}
                 />
                 {surface.editable && !editing ? (
-                    <div className="nodrag absolute right-1 top-3 z-10 flex items-center gap-0.5 rounded bg-white/90 p-1 opacity-0 shadow-md transition-opacity focus-within:opacity-100 group-hover/note:opacity-100 pointer-coarse:opacity-100 dark:bg-slate-800/90">
+                    <div className="nodrag absolute right-1 top-3 z-raised flex items-center gap-0.5 rounded bg-white/90 p-1 opacity-0 shadow-md transition-opacity focus-within:opacity-100 group-hover/note:opacity-100 pointer-coarse:opacity-100 dark:bg-slate-800/90">
                         <button
                             type="button"
                             aria-label={t('canvas.memo.editNote')}
@@ -205,11 +205,11 @@ const TieLine: React.FC<{
                 y1={startY}
                 x2={tieX}
                 y2={tieY}
-                stroke="#94a3b8"
+                stroke="var(--memo-tie)"
                 strokeWidth={2}
                 strokeDasharray="6 4"
             />
-            <circle cx={tieX} cy={tieY} r={3.5} fill="#94a3b8" />
+            <circle cx={tieX} cy={tieY} r={3.5} fill="var(--memo-tie)" />
         </svg>
     );
 };

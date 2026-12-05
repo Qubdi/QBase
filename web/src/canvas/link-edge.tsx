@@ -57,7 +57,8 @@ export const LinkLine = memo(function LinkLine(props: EdgeProps<LinkEdge>) {
     const showEnds = surface.prefs.showCardinality;
     const shade = (colour: string) =>
         props.data?.dimmed ? fade(colour) : colour;
-    const endInk = tone === 'plain' ? 'hsl(var(--background))' : '#fff';
+    const endInk =
+        tone === 'plain' ? 'hsl(var(--background))' : 'var(--marker-ink)';
     const endFill = shade(
         tone === 'plain' ? 'hsl(var(--muted-foreground))' : MARKER_FILL[tone]
     );

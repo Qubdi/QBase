@@ -5,9 +5,9 @@ export type LineTone = 'plain' | 'picked' | 'added' | 'removed';
 
 /** slate-400 at rest, teal-600 when selected (both themes), as the old editor drew them. */
 export const TONE_STROKE: Record<LineTone, string> = {
-    plain: 'oklch(0.704 0.04 256.788)',
-    picked: 'oklch(0.6 0.118 184.704)',
-    added: '#16a34a',
+    plain: 'var(--line-plain)',
+    picked: 'var(--line-picked)',
+    added: 'var(--line-added)',
     removed: 'hsl(var(--destructive))',
 };
 
@@ -16,9 +16,9 @@ export const TONE_STROKE: Record<LineTone, string> = {
  * 4.5:1 (the plain marker uses --muted-foreground with a --background letter).
  */
 export const MARKER_FILL: Record<Exclude<LineTone, 'plain'>, string> = {
-    picked: '#0f766e',
-    added: '#15803d',
-    removed: '#b91c1c',
+    picked: 'var(--marker-picked)',
+    added: 'var(--marker-added)',
+    removed: 'var(--marker-removed)',
 };
 
 /** Measured: a 2 px line, a 35 px stub off the card, quarter circles of 14 px. */

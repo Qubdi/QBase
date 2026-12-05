@@ -214,7 +214,7 @@ export const LintControl: React.FC = () => {
                       <aside
                           aria-label={t('qubdi.database.lint.panel')}
                           data-testid="lint-panel"
-                          className="fixed bottom-4 right-4 top-14 z-50 flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-y-auto rounded-md border bg-card p-3 text-sm shadow-lg"
+                          className="fixed bottom-4 right-4 top-14 z-overlay flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-y-auto rounded-md border bg-card p-3 text-sm shadow-lg"
                       >
                           <div className="flex items-center justify-between">
                               <h2 className="text-sm font-semibold leading-5">

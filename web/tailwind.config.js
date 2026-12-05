@@ -46,6 +46,24 @@ export default {
                 popover: surface('popover'),
                 card: surface('card'),
                 sidebar: sidebarTokens,
+                syntax: {
+                    keyword: 'var(--syntax-keyword)',
+                    string: 'var(--syntax-string)',
+                    comment: 'var(--syntax-comment)',
+                    number: 'var(--syntax-number)',
+                    func: 'var(--syntax-func)',
+                    ident: 'var(--syntax-ident)',
+                    type: 'var(--syntax-type)',
+                    gutter: 'var(--syntax-gutter)',
+                },
+            },
+            // the layers outside the canvas, bottom to top (the canvas has its own in canvas/z-index.ts)
+            zIndex: {
+                raised: '10',
+                float: '20',
+                panel: '40',
+                overlay: '50',
+                toast: '100',
             },
             borderRadius: {
                 lg: 'var(--radius)',
