@@ -102,12 +102,11 @@ def database_url() -> str:
         exists = admin.execute("select 1 from pg_database where datname = %s", (TEST_DB,)).fetchone()
         if not exists:
             admin.execute(f"create database {TEST_DB}")
-    if os.environ.get("QBASE_START_CMD"):
-        # the Python server is the target: the white-box tests that run the app in this process need the schema
-        # before any target has started (the Node target migrates its own database, in its own way)
-        from qbase.db.migrate import run_migrations_sync
+    # the white-box tests that run the app in this process need the schema before any target has started, also when
+    # only tests/unit is run (the migration is idempotent: a target migrating the same database later finds nothing to do)
+    from qbase.db.migrate import run_migrations_sync
 
-        run_migrations_sync(pg_url(TEST_DB))
+    run_migrations_sync(pg_url(TEST_DB))
     return pg_url(TEST_DB)
 
 
