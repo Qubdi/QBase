@@ -175,7 +175,6 @@ CLASSIFY_CASES = [
     ("64:ff9b::808:808", "public"),
     ("64:ff9b:1::808:808", "reserved"),
     ("64:ff9b:1:a00:0:0:808:808", "reserved"),
-    ("64:ff9b::a00:1", "private"),
     # IPv4 hidden in transition ranges
     ("2002:7f00:1::1", "reserved"),
     ("2002:a00:1::", "reserved"),

@@ -79,7 +79,6 @@ def data_db():
         yield m
 
 
-@pytest.mark.usefixtures("data_db")
 class TestOnADatabaseThatHoldsData:
     # the cases run in order over one migrated database, as in Node (the second one hands out id 4)
     def test_keeps_every_audit_row_and_its_id(self, data_db):
