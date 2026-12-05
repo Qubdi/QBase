@@ -226,9 +226,9 @@ def introspect_router(config: Config) -> APIRouter:
     async def audit_run(db: Db, user_id: str, params: Mapping[str, Any]) -> None:
         # typed-in credentials leave no other trace: record that someone read a database, and which one (never the user,
         # database or password)
-        await audit(
-            db, user_id=user_id, action="introspect.run", meta={"dialect": params["dialect"], "host": params["host"]}
-        )
+        # (the meta is capped at 1 KB: a long multibyte host is cut so it cannot cost the row)
+        meta = {"dialect": params["dialect"], "host": params["host"][:200]}
+        await audit(db, user_id=user_id, action="introspect.run", meta=meta)
 
     async def with_introspector[T](
         request: Request, params: Mapping[str, Any], fn: Callable[[Introspector], Awaitable[T]]
