@@ -56,14 +56,15 @@ def listeners(conn) -> int:
     return conn.execute("select count(*) from pg_stat_activity where query = 'LISTEN qubdi_events'").fetchone()[0]
 
 
-def wait_for_signal_handlers(conn, before: int) -> None:
+def wait_for_signal_handlers(t) -> None:
     """The server answers /health right after it listens, but installs its signal handlers only after the events
-    bridge and maintenance have started (server.ts): a signal sent earlier would kill the process the default way. The
-    events bridge's LISTEN connection appearing, plus a short pause for the lines that follow it, is the sign."""
-    deadline = time.monotonic() + 10
-    while time.monotonic() < deadline and listeners(conn) <= before:
+    bridge and maintenance have started (server.ts): a signal sent earlier would kill the process the default way.
+    run_server installs the handlers before it starts serving, and the server prints that it is listening only after the
+    events bridge is up, so this line in its log is the sign that a signal is handled and the bridge's LISTEN is open."""
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline and "QBase server listening on" not in (t.log.read_text() if t.log else ""):
         time.sleep(0.05)
-    time.sleep(0.5)
+    assert "QBase server listening on" in t.log.read_text(), "the server never said it was listening"
 
 
 @pytest.fixture
@@ -119,9 +120,8 @@ def test_relays_events_through_the_app_pools_pg_notify(world, database_url):
 
 def test_stops_on_sigterm_and_closes_what_it_opened(world, start_target):
     conn = world["conn"]
-    base = listeners(conn)
     with start_target.extra() as t:
-        wait_for_signal_handlers(conn, base)
+        wait_for_signal_handlers(t)
         n = listeners(conn)
         assert t.proc is not None
         signal_tree(t.proc, signal.SIGTERM)
@@ -137,9 +137,8 @@ def test_stops_on_sigterm_and_closes_what_it_opened(world, start_target):
 
 
 def test_shuts_down_once_however_many_signals_arrive(world, start_target):
-    base = listeners(world["conn"])
     with start_target.extra() as t:
-        wait_for_signal_handlers(world["conn"], base)
+        wait_for_signal_handlers(t)
         assert t.proc is not None
         # the server itself (the deepest process), not the tsx wrapper that relays signals and may exit first
         leaf = descendants(t.proc.pid)[-1]

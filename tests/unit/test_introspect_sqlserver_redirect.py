@@ -148,6 +148,19 @@ def refused(port: int) -> Exception | None:
     return None
 
 
+def after_sentinel(server: FakeServer) -> list[str]:
+    """What `server` was reached by, once a connection of our own has been seen too. Connections are accepted in the order
+    they were made, so a dial the driver made before this call would be listed before the sentinel: waiting for the
+    sentinel (a positive marker) replaces a sleep that a slow run could outgrow."""
+    before = len(server.reached)
+    with socket.create_connection(("127.0.0.1", server.port), timeout=5):
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline and len(server.reached) <= before:
+            time.sleep(0.01)
+    assert len(server.reached) > before, "the fake server never accepted the sentinel connection"
+    return server.reached[:-1]  # without the sentinel itself
+
+
 class TestASqlServerThatRedirectsTheLogin:
     def test_is_not_followed_to_another_port(self, servers):
         internal = FakeServer()
@@ -155,9 +168,8 @@ class TestASqlServerThatRedirectsTheLogin:
         server = gateway(servers, lambda: ("127.0.0.1", internal.port))
         err = refused(server.port)
         assert err is not None and re.search(r"which is not allowed", str(err))
-        time.sleep(0.1)
-        assert internal.reached == []
-        assert server.reached == ["127.0.0.1"]
+        assert after_sentinel(internal) == []
+        assert after_sentinel(server) == ["127.0.0.1"]
 
     def test_is_not_followed_to_another_host(self, servers):
         port = [0]
@@ -165,6 +177,5 @@ class TestASqlServerThatRedirectsTheLogin:
         port[0] = server.port
         err = refused(server.port)
         assert err is not None and re.search(r"which is not allowed", str(err))
-        time.sleep(0.1)
         # only ever the vetted 127.0.0.1, never a second connection to 127.0.0.2
-        assert server.reached == ["127.0.0.1"]
+        assert after_sentinel(server) == ["127.0.0.1"]

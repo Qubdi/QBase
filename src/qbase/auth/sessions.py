@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from qbase.db.client import Db, Tx
+from qbase.db.queries import DELETE_SESSIONS_OF_USER_SQL
 from qbase.share.tokens import hash_token
 
 SESSION_COOKIE = "qbase_session"
@@ -64,7 +65,7 @@ async def create_session(
     async with db.transaction() as tx:
         # two sign-ins at once take turns, so exactly one session survives
         await tx.fetch("select id from users where id = CAST(:u AS uuid) for update", {"u": user_id})
-        await tx.execute("delete from sessions where user_id = CAST(:u AS uuid)", {"u": user_id})
+        await tx.execute(DELETE_SESSIONS_OF_USER_SQL, {"u": user_id})
         await tx.execute("delete from diagram_locks where user_id = CAST(:u AS uuid)", {"u": user_id})
         await tx.execute("update users set last_login_at = now() where id = CAST(:u AS uuid)", {"u": user_id})
         await tx.execute(

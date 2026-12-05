@@ -92,15 +92,15 @@ class TestCryptoBoxPurposes:
         mfa, hook, bare = mod.CryptoBox(SECRET, "mfa"), mod.CryptoBox(SECRET, "webhook"), mod.CryptoBox(SECRET)
         sealed = mfa.encrypt("seed")
         assert mfa.decrypt(sealed) == "seed"
-        with pytest.raises(Exception):
+        with pytest.raises(crypto().CryptoError, match="Unsupported"):
             hook.decrypt(sealed)
-        with pytest.raises(Exception):
+        with pytest.raises(crypto().CryptoError, match="Unsupported"):
             bare.decrypt(sealed)
 
     def test_no_longer_opens_a_value_sealed_before_purposes_existed_through_a_purpose_box(self):
         mod = crypto()
         old = node_box.legacy(SECRET, None, "https://hook.example/t0ken")
-        with pytest.raises(Exception):
+        with pytest.raises(crypto().CryptoError, match="Unsupported"):
             mod.CryptoBox(SECRET, "webhook").decrypt(old)
         # the start-up re-seal opens it with the shared key and writes it again
         assert mod.CryptoBox(SECRET, "webhook").decrypt_legacy_shared(old) == "https://hook.example/t0ken"

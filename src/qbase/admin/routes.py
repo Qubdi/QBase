@@ -25,6 +25,7 @@ from qbase.auth.qauth_session import qauth_access_for, reply_for_qauth_error
 from qbase.auth.sessions import destroy_other_sessions, is_secure_request, session_token_of
 from qbase.auth.step_up import StepUpFields
 from qbase.db.client import Db, Tx
+from qbase.db.queries import ADMIN_PROJECTS_SQL, REASSIGN_DIAGRAMS_SQL
 from qbase.events import emit_link_changed
 from qbase.lib.limits import MAX_UNPAGED_ROWS
 from qbase.lib.paging import PagingQuery, contains_pattern, offset_of, page_of
@@ -204,7 +205,7 @@ async def remove_users(tx: Tx, ids: list[str], heir_id: str) -> list[str]:
     # cascade-deleted with the account. Ordered, so two deletions of overlapping sets cannot lock in opposite orders.
     await tx.fetch("select id from users where id = any(CAST(:ids AS uuid[])) order by id for update", {"ids": ids})
     await tx.execute(
-        "update diagrams set owner_id = CAST(:h AS uuid) where owner_id = any(CAST(:ids AS uuid[]))",
+        REASSIGN_DIAGRAMS_SQL,
         {"h": heir_id, "ids": ids},
     )
     # before the delete: the links' created_by is cleared with the account
@@ -649,10 +650,7 @@ def admin_router() -> APIRouter:
             params["pat"] = contains_pattern(paging.q)
         total = await db.fetchval(f"select count(*)::int from projects p {where}", params)
         items = await db.fetch(
-            f"""select {_PROJECT_ROW},
-                    (select count(*)::int from project_members pm where pm.project_id = p.id) as members,
-                    (select count(*)::int from diagrams d where d.project_id = p.id) as diagrams
-                from projects p {where} order by {_PROJECT_ORDER[sort]} limit :limit offset :offset""",
+            ADMIN_PROJECTS_SQL.format(row=_PROJECT_ROW, where=where, order=_PROJECT_ORDER[sort]),
             params,
         )
         return reply(200, page_of(items, int(total), paging))

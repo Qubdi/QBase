@@ -99,8 +99,12 @@ class TestTheHourlyCleanUpRunsInOneProcessAtATime:
         try:
             holder.execute("select pg_advisory_lock(%s::bigint)", (MAINTENANCE_LOCK,))
             # another process holds the lock: the start-up run is skipped
-            with start_target(LOG_LEVEL="silent"):
-                time.sleep(3)
+            with start_target(LOG_LEVEL="silent") as t:
+                # the start-up run says it was skipped: wait for that, then see that nothing was cleaned
+                deadline = time.monotonic() + 30
+                while time.monotonic() < deadline and "Maintenance run skipped" not in t.log.read_text():
+                    time.sleep(0.1)
+                assert "Maintenance run skipped" in t.log.read_text()
                 assert old_left()
         finally:
             holder.execute("select pg_advisory_unlock(%s::bigint)", (MAINTENANCE_LOCK,))

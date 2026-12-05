@@ -46,7 +46,7 @@ def test_still_fails_an_action_whose_audit_row_is_part_of_its_transaction(sessio
             await db.close()
 
     with psycopg.connect(database_url, autocommit=True) as conn, broken(conn):
-        with pytest.raises(Exception):
+        with pytest.raises(mod("db.client").QueryError, match="insert into audit_log"):
             asyncio.run(go())
 
 

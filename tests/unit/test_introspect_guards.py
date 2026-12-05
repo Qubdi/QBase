@@ -332,22 +332,22 @@ class TestCryptoBox:
         box = self.box()
         parts = box.encrypt("secret-password").split(":")
         parts[3] = base64.b64encode(base64.b64decode(parts[3])[:4]).decode()
-        with pytest.raises(Exception, match="Unsupported encrypted value"):
+        with pytest.raises(cb().CryptoError, match="Unsupported encrypted value"):
             box.decrypt(":".join(parts))
 
     def test_fails_with_the_wrong_key(self):
         box = self.box()
         other = cb().CryptoBox("another-long-secret-key!")
-        with pytest.raises(Exception):
+        with pytest.raises(cb().CryptoError, match="Unsupported"):
             other.decrypt(box.encrypt("secret-password"))
 
     def test_rejects_unsupported_formats_and_weak_keys(self):
         box = self.box()
-        with pytest.raises(Exception, match="Unsupported"):
+        with pytest.raises(cb().CryptoError, match="Unsupported"):
             box.decrypt("v2:a:b:c")
-        with pytest.raises(Exception):
+        with pytest.raises(cb().CryptoError, match="Unsupported"):
             box.decrypt("garbage")
-        with pytest.raises(Exception, match="at least 16"):
+        with pytest.raises(ValueError, match="at least 16"):
             cb().CryptoBox("short")
 
 

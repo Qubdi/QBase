@@ -5,7 +5,9 @@
  *
  * Left out, because the dictionary keeps them in LONG columns that SQL cannot
  * aggregate: column default values, view definitions and check conditions.
- * Not yet run against a live Oracle server.
+ * EXPERIMENTAL: not run against a live Oracle server (that needs an Oracle
+ * container, which no test or CI job here starts). oracle.test.ts checks what a
+ * static run can: the text of the script and the JSON shape it promises.
  */
 export const ORACLE_SCRIPT = `SELECT JSON_OBJECT(
   'database_name' VALUE SYS_CONTEXT('USERENV', 'DB_NAME'),

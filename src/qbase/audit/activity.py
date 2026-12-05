@@ -17,6 +17,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from qbase.audit.audit import AUDIT_GROUP_NAMES, actions_in_group
 from qbase.db.client import Db
+from qbase.db.queries import (
+    AUDIT_FILTER_ACTION,
+    AUDIT_FILTER_DIAGRAM,
+    AUDIT_FILTER_USER,
+    AUDIT_PAGE_SQL,
+)
 from qbase.lib.paging import _number
 from qbase.lib.pg_date import pg_date
 from qbase.lib.validate import _UUID, UUID_SHAPE
@@ -148,13 +154,13 @@ async def list_activity(db: Db, q: dict[str, Any]) -> dict[str, Any]:
         where.append("action = any(CAST(:actions AS text[]))")
         params["actions"] = actions_in_group(q["group"])
     if q.get("action"):
-        where.append("action = :action")
+        where.append(AUDIT_FILTER_ACTION)
         params["action"] = q["action"]
     if q.get("userId"):
-        where.append("user_id = CAST(:uid AS uuid)")
+        where.append(AUDIT_FILTER_USER)
         params["uid"] = q["userId"]
     if q.get("diagramId"):
-        where.append("diagram_id = CAST(:did AS uuid)")
+        where.append(AUDIT_FILTER_DIAGRAM)
         params["did"] = q["diagramId"]
     if q.get("from"):
         where.append("at >= :from_at")
@@ -171,10 +177,7 @@ async def list_activity(db: Db, q: dict[str, Any]) -> dict[str, Any]:
 
     # one more than asked for, to know whether another page exists
     rows = await db.fetch(
-        f"""select id, at,
-                   to_char(at at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as at_key,
-                   action, user_id::text as user_id, diagram_id::text as diagram_id, meta
-            from audit_log {clause} order by at desc, id desc limit :n""",
+        AUDIT_PAGE_SQL.format(clause=clause),
         params,
     )
     has_more = len(rows) > limit

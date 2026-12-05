@@ -26,6 +26,8 @@ jobs:
           persist-credentials: false
       - name: Run the flows
         run: make e2e
+      - name: Sign-in throttling at the default limit
+        run: DEFAULT_AUTH_LIMITS=1 SCRIPT=e2e/ratelimit-flow.mjs bash e2e/run-server-flows.sh
 
   a11y:
     name: Accessibility audit and performance budget of the editor

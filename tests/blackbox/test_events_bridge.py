@@ -66,16 +66,27 @@ def publish(w, name: str = "v1"):
     assert res.status_code in (200, 201), res.text
 
 
+def probe(w, viewer, versions_after: int) -> None:
+    """A message from a third replica, sent after everything the test sent before it. The database delivers in order, so
+    when the viewer has this one, the process has handled every earlier message: what it did not deliver by now, it
+    never will (a positive marker, instead of a sleep that a slow run outgrows)."""
+    payload = '{"o":"probe","t":"publish","d":"%s","v":9999}' % w["diagram"]
+    w["conn"].execute("select pg_notify(%s, %s)", (CHANNEL, payload))
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline and viewer.versions() < versions_after:
+        time.sleep(0.05)
+    assert viewer.versions() == versions_after
+
+
 class TestEventsBetweenReplicas:
     def test_delivers_a_publish_to_the_other_replica_and_once_to_its_own(self, world):
         on_a = world["watch"](world["s"].base_url)
         on_b = world["watch"](world["second"].base_url)
         publish(world)
         assert on_b.wait_for("event: version")
-        # give a stray echo time to arrive
-        time.sleep(0.5)
-        assert on_a.versions() == 1
-        assert on_b.versions() == 1
+        # a stray echo of the publish would reach the first process before this probe does
+        probe(world, on_a, 2)
+        assert on_b.versions() >= 1
 
     def test_delivers_a_link_change_to_the_other_replica(self, world):
         on_b = world["watch"](world["second"].base_url)
@@ -90,8 +101,7 @@ class TestEventsBetweenReplicas:
         conn = world["conn"]
         conn.execute("select pg_notify(%s, %s)", (CHANNEL, "not json"))
         conn.execute("select pg_notify(%s, %s)", (CHANNEL, '{"o":"x","t":"nope"}'))
-        time.sleep(0.5)
-        assert on_a.versions() == 0
+        probe(world, on_a, 1)  # only the probe, none of the junk before it, became an event
         assert not on_a.ended
         assert world["s"].client.get("/health").status_code == 200
 

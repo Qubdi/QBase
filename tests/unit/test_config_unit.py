@@ -327,6 +327,19 @@ class TestConnectionAndListeningDefaults:
         assert load_config({"HOST": "0.0.0.0"}).host == "0.0.0.0"
 
 
+class TestServerLimitDefaults:
+    def test_the_defaults_and_the_megabyte_setting_of_the_body_limits_and_snapshot_numbers(self):
+        c = load_config()
+        assert (c.diagram_body_limit, c.body_limit) == (25 * 1024 * 1024, 1024 * 1024)
+        assert (c.snapshot_keep, c.auto_publish_coalesce_seconds) == (200, 300)
+        assert load_config({"DIAGRAM_BODY_LIMIT_MB": "8"}).diagram_body_limit == 8 * 1024 * 1024
+        assert impl("qbase.diagrams.routes").MAX_LISTED_VERSIONS == 500
+
+    def test_the_listening_connection_asks_the_os_to_probe_it_and_keeps_the_url_it_was_given(self):
+        url = "postgres://u:p@db.internal:5433/app"
+        assert impl("qbase.events").listen_client_config(url) == {"conninfo": url, "keepalives": 1, "keepalives_idle": 10}
+
+
 class TestTheExampleSettingsFile:
     # server/.env.example, read per test
 

@@ -122,13 +122,23 @@ class TestCreateShutdown:
             async def close_app():
                 await asyncio.Event().wait()  # never finishes
 
+            # a fake clock: the timer is recorded instead of waited for, and fired by hand
+            timers: list[tuple[float, object]] = []
+
+            class Timer:
+                def cancel(self):
+                    pass
+
+            loop = asyncio.get_running_loop()
+            loop.call_later = lambda delay, callback: (timers.append((delay, callback)), Timer())[1]  # type: ignore[method-assign]
             shutdown, _, exits, _ = setup(close_app=close_app, force_after_ms=400)
             task = asyncio.create_task(shutdown("SIGTERM"))
             try:
-                # Node: 4999 ms of 5000 (not yet), then 2 more (forced); here 400 ms with real waits
-                await asyncio.sleep(0.25)
-                assert exits == []
-                await asyncio.sleep(0.4)
+                for _ in range(10):  # everything that can run, runs: the stuck step is the only thing left
+                    await asyncio.sleep(0)
+                assert [delay for delay, _ in timers] == [0.4]
+                assert exits == []  # the deadline has not come
+                timers[0][1]()  # it comes
                 assert exits == [1]
             finally:
                 task.cancel()

@@ -292,9 +292,13 @@ class TestFillingInTheStatsOfRowsWrittenBeforeTheyWereStored:
         def pending() -> int:
             return db.execute("select count(*) from diagrams where stat_content_bytes is null").fetchone()[0]
 
-        restart_and_wait(start_target, lambda: pending() <= STATS_BATCH, LOG_LEVEL="silent")
-        time.sleep(3)  # the run is over: it does not go on past its batches
-        assert pending() == STATS_BATCH
+        with start_target(LOG_LEVEL="silent") as t:
+            # the run says when it is over: only then is "it does not go on past its batches" something to check
+            deadline = time.monotonic() + 90
+            while time.monotonic() < deadline and "Maintenance run finished" not in t.log.read_text():
+                time.sleep(0.3)
+            assert "Maintenance run finished" in t.log.read_text()
+            assert pending() == STATS_BATCH
         restart_and_wait(start_target, lambda: pending() == 0, LOG_LEVEL="fatal")
         assert pending() == 0
 

@@ -9,6 +9,7 @@
 #   ONLY=S3,S5 e2e/run-server-flows.sh     (run some flows only)
 #   APP_IMAGE=<image> e2e/run-server-flows.sh   (run this image; default: the image built from this checkout)
 #   QAUTH_VERSION=1.0.1 picks another QAuth release (image qubdi/qauth).
+#   DEFAULT_AUTH_LIMITS=1 SCRIPT=e2e/ratelimit-flow.mjs e2e/run-server-flows.sh   (sign-in throttling at the default limit)
 # Needs the images postgres:19-alpine, postgres:19, qubdi/qauth, python:3.14-slim and mcr.microsoft.com/playwright:v1.49.1-noble@sha256:70e367e0cbf60340a5b5fd562f6247a34eb3196efab9f88a3dd56482d9fe09d2
 # (docker pull once). The app image qbtest-app is built from this checkout on every run and
 # removed again at the end (KEEP_IMAGE=1 keeps it; REUSE=<id> reuses the image and the stack).
@@ -59,6 +60,10 @@ fi
 QAUTH_IMAGE="qubdi/qauth:${QAUTH_VERSION:-1.0.1}"
 [ -z "${QAUTH_VERSION:-}" ] && QAUTH_IMAGE="qubdi/qauth:1.0.1@sha256:8e5218b0d8112ef640d4bb0922563b6c6ef7ac74a20d4cb8b546813cdbc492ba"
 
+# the flows sign in a lot, so the sign-in limit is lifted; DEFAULT_AUTH_LIMITS=1 leaves it at its default, for the flow
+# that drives the throttle (SCRIPT=e2e/ratelimit-flow.mjs)
+AUTH_LIMIT_ARG="-e AUTH_RATE_LIMIT=1000"
+[ -n "${DEFAULT_AUTH_LIMITS:-}" ] && AUTH_LIMIT_ARG=""
 if [ -z "${REUSE:-}" ]; then
 APP_PW="$(openssl rand -hex 12)"
 SRC_PW="$(openssl rand -hex 12)"
@@ -105,7 +110,7 @@ docker run -d --name "$APP" --network "$NET" \
     -e DATABASE_URL="postgres://qbase:$APP_PW@$APPDB:5432/qbase" \
     -e CONNECTION_KEY="$CONN_KEY" -e SECRETS_KEY="$SECRETS_KEY" -e INTROSPECT_ALLOW_HOSTS="$SRCDB" \
     -e QAUTH_URL="http://$QA:8080" -e QAUTH_CLIENT_ID="$CLIENT_ID" -e COOKIE_SECURE=false \
-    -e AUTH_RATE_LIMIT=1000 -e LOG_LEVEL=warn -e PORT=3001 \
+    $AUTH_LIMIT_ARG -e LOG_LEVEL=warn -e PORT=3001 \
     "$IMG" >/dev/null || exit 1
 # the image is the Python server: ask it with Python
 HEALTH='python -c "import urllib.request as u;u.urlopen(\"http://127.0.0.1:3001/health\",timeout=3)"'

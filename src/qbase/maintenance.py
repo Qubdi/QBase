@@ -14,6 +14,7 @@ from typing import Any
 
 from qbase.db.client import Db, with_advisory_lock
 from qbase.db.migrate import MAINTENANCE_LOCK
+from qbase.db.queries import AUDIT_PURGE_SQL
 from qbase.lib.safe_error import safe_error
 from qbase.share.viewers import purge_expired_viewers
 
@@ -73,7 +74,7 @@ async def purge_audit_log(db: Db, days: float, now: datetime | None = None, batc
     cutoff = _now(now) - timedelta(days=days)
     return await _in_batches(
         db,
-        "delete from audit_log where id in (select id from audit_log where at < :c limit :batch)",
+        AUDIT_PURGE_SQL,
         {"c": cutoff},
         batch,
     )
@@ -179,7 +180,11 @@ def start_maintenance(db: Db, config: Any, interval_ms: int = 3_600_000) -> Call
     async def guarded() -> None:
         try:
             # one replica at a time: the others skip this hour's run, since the pruning scans whole tables
-            await with_advisory_lock(db, MAINTENANCE_LOCK, lambda: run_maintenance(db, config), wait=False)
+            outcome = await with_advisory_lock(db, MAINTENANCE_LOCK, lambda: run_maintenance(db, config), wait=False)
+            print(
+                "Maintenance run finished" if outcome["ran"] else "Maintenance run skipped: another process holds the lock",
+                flush=True,
+            )
         except Exception as err:
             print("Maintenance failed:", safe_error(err), file=sys.stderr, flush=True)
 

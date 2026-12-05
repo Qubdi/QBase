@@ -202,13 +202,22 @@ class TestPinnedConnector:
                 vetted = await self.listen(vetted_hits, servers)
                 other = await self.listen(other_hits, servers)
                 connect = pinned({"address": "127.0.0.1"}, vetted)
-                with pytest.raises(Exception, match="redirect"):
+                with pytest.raises(ConnectionError, match="redirect"):
                     await connect({"host": "127.0.0.1", "port": other}, None, Signal())
-                with pytest.raises(Exception, match="redirect"):
+                with pytest.raises(ConnectionError, match="redirect"):
                     await connect({"host": "127.0.0.2", "port": vetted}, None, Signal())
-                await asyncio.sleep(0.05)
-                assert vetted_hits == []
-                assert other_hits == []
+                # positive markers instead of a sleep: one real dial of the vetted address, and one connection of our
+                # own to the other server. Accepts are in order, so a dial the refusals had made would be listed by now.
+                good = await connect({"host": "127.0.0.1", "port": vetted}, None, Signal())
+                _, sentinel = await asyncio.open_connection("127.0.0.1", other)
+                for _ in range(500):
+                    if vetted_hits and other_hits:
+                        break
+                    await asyncio.sleep(0.01)
+                assert vetted_hits == ["127.0.0.1"]  # the real dial only
+                assert other_hits == ["127.0.0.1"]  # the sentinel only
+                getattr(good, "close", lambda: None)()
+                sentinel.close()
             finally:
                 for s in servers:
                     s.close()
@@ -226,8 +235,8 @@ class TestPinnedConnector:
             connect = pinned({"address": "127.0.0.1"}, port)
             with pytest.raises(ConnectionRefusedError):
                 await connect({"host": "127.0.0.1", "port": port}, None, Signal())
-            with pytest.raises(Exception, match="timed out"):
-                await connect({"host": "127.0.0.1", "port": port}, None, Signal(True, Exception("timed out")))
+            with pytest.raises(TimeoutError, match="timed out"):
+                await connect({"host": "127.0.0.1", "port": port}, None, Signal(True, TimeoutError("timed out")))
 
         asyncio.run(go())
 
