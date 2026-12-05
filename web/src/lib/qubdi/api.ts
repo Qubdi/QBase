@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { QUBDI_BACKEND_URL } from './config';
 import { i18n } from '@/i18n/i18n';
+import type { Change } from '../../../shared/reconcile';
 import type { LintConfig } from '../../../shared/lint';
 import * as shape from './api-schemas';
 import { gzipText } from './gzip';
@@ -332,7 +333,9 @@ export interface DriftItem {
     kind: string;
     category: DriftCategory;
     severity: DriftSeverity;
+    /** the server's English line; the screens translate `change` when it is there */
     summary: string;
+    change?: Change;
 }
 
 export interface DriftReportSummary {

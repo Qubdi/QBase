@@ -82,6 +82,51 @@ export const database = {
         create: 'Create diagram',
         creating: 'Creating…',
     },
+    changes: {
+        none: 'none',
+        groupTables: 'Tables',
+        groupColumns: 'Columns',
+        groupIndexes: 'Indexes',
+        groupRelationships: 'Relationships',
+        addTable: 'Add table {{key}}',
+        addView: 'Add view {{key}}',
+        removeTable: 'Remove table {{key}}',
+        removeView: 'Remove view {{key}}',
+        tableComment: 'Change description of {{table}}',
+        columnAdded: 'Add column {{table}}.{{column}} ({{type}})',
+        columnRemoved: 'Remove column {{table}}.{{column}}',
+        columnChanged: 'Change column {{table}}.{{column}}: {{changes}}',
+        indexAdded: 'Add index {{name}} on {{table}} ({{columns}})',
+        indexAddedUnique:
+            'Add unique index {{name}} on {{table}} ({{columns}})',
+        indexRemoved: 'Remove index {{name}} on {{table}} ({{columns}})',
+        indexRemovedUnique:
+            'Remove unique index {{name}} on {{table}} ({{columns}})',
+        relationshipAdded:
+            'Add relationship {{name}}: {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+        relationshipRemoved:
+            'Remove relationship {{name}}: {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+        relationshipChanged:
+            'Change relationship {{name}}: now {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+        renameHint: '{{from}} may have been renamed to {{to}}',
+        renameTable:
+            'Rename table {{from}} → {{to}} (keeps position, colour and relationships)',
+        renameColumn: 'Rename column {{table}}.{{from}} → {{to}}',
+        fieldType: 'type {{from}} → {{to}}',
+        nullable: 'now nullable',
+        notNull: 'now NOT NULL',
+        primaryKey: 'now primary key',
+        notPrimaryKey: 'no longer primary key',
+        unique: 'now unique',
+        notUnique: 'no longer unique',
+        autoIncrement: 'now auto-increment',
+        notAutoIncrement: 'no longer auto-increment',
+        fieldDefault: 'default {{from}} → {{to}}',
+        fieldLength: 'length {{from}} → {{to}}',
+        fieldPrecision: 'precision {{from}} → {{to}}',
+        fieldScale: 'scale {{from}} → {{to}}',
+        fieldComment: 'description changed',
+    },
     resync: {
         title: 'Re-sync from database',
         description:

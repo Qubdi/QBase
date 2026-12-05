@@ -909,6 +909,53 @@ export const fr = {
             create: 'Créer le diagramme',
             creating: 'Création…',
         },
+        changes: {
+            none: 'aucun',
+            groupTables: 'Tables',
+            groupColumns: 'Colonnes',
+            groupIndexes: 'Index',
+            groupRelationships: 'Relations',
+            addTable: 'Ajouter la table {{key}}',
+            addView: 'Ajouter la vue {{key}}',
+            removeTable: 'Supprimer la table {{key}}',
+            removeView: 'Supprimer la vue {{key}}',
+            tableComment: 'Modifier la description de {{table}}',
+            columnAdded: 'Ajouter la colonne {{table}}.{{column}} ({{type}})',
+            columnRemoved: 'Supprimer la colonne {{table}}.{{column}}',
+            columnChanged:
+                'Modifier la colonne {{table}}.{{column}} : {{changes}}',
+            indexAdded: "Ajouter l'index {{name}} sur {{table}} ({{columns}})",
+            indexAddedUnique:
+                "Ajouter l'index unique {{name}} sur {{table}} ({{columns}})",
+            indexRemoved:
+                "Supprimer l'index {{name}} sur {{table}} ({{columns}})",
+            indexRemovedUnique:
+                "Supprimer l'index unique {{name}} sur {{table}} ({{columns}})",
+            relationshipAdded:
+                'Ajouter la relation {{name}} : {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+            relationshipRemoved:
+                'Supprimer la relation {{name}} : {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+            relationshipChanged:
+                'Modifier la relation {{name}} : désormais {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+            renameHint: '{{from}} a peut-être été renommé en {{to}}',
+            renameTable:
+                'Renommer la table {{from}} → {{to}} (garde la position, la couleur et les relations)',
+            renameColumn: 'Renommer la colonne {{table}}.{{from}} → {{to}}',
+            fieldType: 'type {{from}} → {{to}}',
+            nullable: 'désormais nullable',
+            notNull: 'désormais NOT NULL',
+            primaryKey: 'désormais clé primaire',
+            notPrimaryKey: "n'est plus clé primaire",
+            unique: 'désormais unique',
+            notUnique: "n'est plus unique",
+            autoIncrement: 'désormais auto-incrémenté',
+            notAutoIncrement: "n'est plus auto-incrémenté",
+            fieldDefault: 'valeur par défaut {{from}} → {{to}}',
+            fieldLength: 'longueur {{from}} → {{to}}',
+            fieldPrecision: 'précision {{from}} → {{to}}',
+            fieldScale: 'échelle {{from}} → {{to}}',
+            fieldComment: 'description modifiée',
+        },
         resync: {
             title: 'Resynchroniser depuis la base',
             description:

@@ -909,6 +909,52 @@ export const de = {
             create: 'Diagramm erstellen',
             creating: 'Wird erstellt…',
         },
+        changes: {
+            none: 'keiner',
+            groupTables: 'Tabellen',
+            groupColumns: 'Spalten',
+            groupIndexes: 'Indizes',
+            groupRelationships: 'Beziehungen',
+            addTable: 'Tabelle {{key}} hinzufügen',
+            addView: 'View {{key}} hinzufügen',
+            removeTable: 'Tabelle {{key}} entfernen',
+            removeView: 'View {{key}} entfernen',
+            tableComment: 'Beschreibung von {{table}} ändern',
+            columnAdded: 'Spalte {{table}}.{{column}} hinzufügen ({{type}})',
+            columnRemoved: 'Spalte {{table}}.{{column}} entfernen',
+            columnChanged: 'Spalte {{table}}.{{column}} ändern: {{changes}}',
+            indexAdded: 'Index {{name}} auf {{table}} hinzufügen ({{columns}})',
+            indexAddedUnique:
+                'Eindeutigen Index {{name}} auf {{table}} hinzufügen ({{columns}})',
+            indexRemoved:
+                'Index {{name}} auf {{table}} entfernen ({{columns}})',
+            indexRemovedUnique:
+                'Eindeutigen Index {{name}} auf {{table}} entfernen ({{columns}})',
+            relationshipAdded:
+                'Beziehung {{name}} hinzufügen: {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+            relationshipRemoved:
+                'Beziehung {{name}} entfernen: {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+            relationshipChanged:
+                'Beziehung {{name}} ändern: jetzt {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+            renameHint: '{{from}} wurde möglicherweise in {{to}} umbenannt',
+            renameTable:
+                'Tabelle {{from}} → {{to}} umbenennen (Position, Farbe und Beziehungen bleiben)',
+            renameColumn: 'Spalte {{table}}.{{from}} → {{to}} umbenennen',
+            fieldType: 'Typ {{from}} → {{to}}',
+            nullable: 'jetzt nullable',
+            notNull: 'jetzt NOT NULL',
+            primaryKey: 'jetzt Primärschlüssel',
+            notPrimaryKey: 'kein Primärschlüssel mehr',
+            unique: 'jetzt eindeutig',
+            notUnique: 'nicht mehr eindeutig',
+            autoIncrement: 'jetzt Auto-Inkrement',
+            notAutoIncrement: 'kein Auto-Inkrement mehr',
+            fieldDefault: 'Standardwert {{from}} → {{to}}',
+            fieldLength: 'Länge {{from}} → {{to}}',
+            fieldPrecision: 'Genauigkeit {{from}} → {{to}}',
+            fieldScale: 'Skalierung {{from}} → {{to}}',
+            fieldComment: 'Beschreibung geändert',
+        },
         resync: {
             title: 'Erneut aus Datenbank synchronisieren',
             description:

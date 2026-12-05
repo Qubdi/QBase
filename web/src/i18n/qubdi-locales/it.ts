@@ -891,6 +891,53 @@ export const it = {
             create: 'Crea diagramma',
             creating: 'Creazione…',
         },
+        changes: {
+            none: 'nessuno',
+            groupTables: 'Tabelle',
+            groupColumns: 'Colonne',
+            groupIndexes: 'Indici',
+            groupRelationships: 'Relazioni',
+            addTable: 'Aggiungi la tabella {{key}}',
+            addView: 'Aggiungi la vista {{key}}',
+            removeTable: 'Rimuovi la tabella {{key}}',
+            removeView: 'Rimuovi la vista {{key}}',
+            tableComment: 'Cambia la descrizione di {{table}}',
+            columnAdded: 'Aggiungi la colonna {{table}}.{{column}} ({{type}})',
+            columnRemoved: 'Rimuovi la colonna {{table}}.{{column}}',
+            columnChanged:
+                'Cambia la colonna {{table}}.{{column}}: {{changes}}',
+            indexAdded: "Aggiungi l'indice {{name}} su {{table}} ({{columns}})",
+            indexAddedUnique:
+                "Aggiungi l'indice univoco {{name}} su {{table}} ({{columns}})",
+            indexRemoved:
+                "Rimuovi l'indice {{name}} su {{table}} ({{columns}})",
+            indexRemovedUnique:
+                "Rimuovi l'indice univoco {{name}} su {{table}} ({{columns}})",
+            relationshipAdded:
+                'Aggiungi la relazione {{name}}: {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+            relationshipRemoved:
+                'Rimuovi la relazione {{name}}: {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+            relationshipChanged:
+                'Cambia la relazione {{name}}: ora {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+            renameHint: '{{from}} potrebbe essere stato rinominato in {{to}}',
+            renameTable:
+                'Rinomina la tabella {{from}} → {{to}} (mantiene posizione, colore e relazioni)',
+            renameColumn: 'Rinomina la colonna {{table}}.{{from}} → {{to}}',
+            fieldType: 'tipo {{from}} → {{to}}',
+            nullable: 'ora nullable',
+            notNull: 'ora NOT NULL',
+            primaryKey: 'ora chiave primaria',
+            notPrimaryKey: 'non più chiave primaria',
+            unique: 'ora univoco',
+            notUnique: 'non più univoco',
+            autoIncrement: 'ora auto-incremento',
+            notAutoIncrement: 'non più auto-incremento',
+            fieldDefault: 'predefinito {{from}} → {{to}}',
+            fieldLength: 'lunghezza {{from}} → {{to}}',
+            fieldPrecision: 'precisione {{from}} → {{to}}',
+            fieldScale: 'scala {{from}} → {{to}}',
+            fieldComment: 'descrizione cambiata',
+        },
         resync: {
             title: 'Risincronizza dal database',
             description:

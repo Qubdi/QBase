@@ -948,6 +948,51 @@ export const ru = {
             create: 'Создать диаграмму',
             creating: 'Создание…',
         },
+        changes: {
+            none: 'нет',
+            groupTables: 'Таблицы',
+            groupColumns: 'Столбцы',
+            groupIndexes: 'Индексы',
+            groupRelationships: 'Связи',
+            addTable: 'Добавить таблицу {{key}}',
+            addView: 'Добавить представление {{key}}',
+            removeTable: 'Удалить таблицу {{key}}',
+            removeView: 'Удалить представление {{key}}',
+            tableComment: 'Изменить описание {{table}}',
+            columnAdded: 'Добавить столбец {{table}}.{{column}} ({{type}})',
+            columnRemoved: 'Удалить столбец {{table}}.{{column}}',
+            columnChanged: 'Изменить столбец {{table}}.{{column}}: {{changes}}',
+            indexAdded: 'Добавить индекс {{name}} для {{table}} ({{columns}})',
+            indexAddedUnique:
+                'Добавить уникальный индекс {{name}} для {{table}} ({{columns}})',
+            indexRemoved: 'Удалить индекс {{name}} для {{table}} ({{columns}})',
+            indexRemovedUnique:
+                'Удалить уникальный индекс {{name}} для {{table}} ({{columns}})',
+            relationshipAdded:
+                'Добавить связь {{name}}: {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+            relationshipRemoved:
+                'Удалить связь {{name}}: {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+            relationshipChanged:
+                'Изменить связь {{name}}: теперь {{from}}({{fromColumns}}) → {{to}}({{toColumns}})',
+            renameHint: '{{from}}, возможно, переименован в {{to}}',
+            renameTable:
+                'Переименовать таблицу {{from}} → {{to}} (позиция, цвет и связи сохраняются)',
+            renameColumn: 'Переименовать столбец {{table}}.{{from}} → {{to}}',
+            fieldType: 'тип {{from}} → {{to}}',
+            nullable: 'теперь допускает NULL',
+            notNull: 'теперь NOT NULL',
+            primaryKey: 'теперь первичный ключ',
+            notPrimaryKey: 'больше не первичный ключ',
+            unique: 'теперь уникальный',
+            notUnique: 'больше не уникальный',
+            autoIncrement: 'теперь автоинкремент',
+            notAutoIncrement: 'больше не автоинкремент',
+            fieldDefault: 'по умолчанию {{from}} → {{to}}',
+            fieldLength: 'длина {{from}} → {{to}}',
+            fieldPrecision: 'точность {{from}} → {{to}}',
+            fieldScale: 'масштаб {{from}} → {{to}}',
+            fieldComment: 'описание изменено',
+        },
         resync: {
             title: 'Повторная синхронизация с базой',
             description:

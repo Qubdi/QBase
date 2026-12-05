@@ -14,11 +14,8 @@ import { useQubdi } from '@/hooks/use-qubdi';
 import { useRedoUndoStack } from '@/qbase/use-redo-undo-stack';
 import { api, errorMessage } from '@/lib/qubdi/api';
 import { flushPendingSave } from '@/lib/qubdi/save-status-store';
-import {
-    describeChange,
-    describeRename,
-    groupChanges,
-} from '@/lib/qubdi/change-text';
+import { groupChanges } from '@/lib/qubdi/change-text';
+import { changeLine, groupLabel, renameLine } from '@/lib/qubdi/change-lines';
 import {
     applyResync,
     planResync,
@@ -260,7 +257,7 @@ export const ResyncDialog: React.FC<ResyncDialogProps> = ({
                                                         className="mt-0.5"
                                                     />
                                                     <span>
-                                                        {describeRename(r)}
+                                                        {renameLine(t, r)}
                                                     </span>
                                                 </label>
                                             </li>
@@ -274,7 +271,7 @@ export const ResyncDialog: React.FC<ResyncDialogProps> = ({
                                     className="rounded-md border p-2"
                                 >
                                     <legend className="px-1 text-sm font-medium">
-                                        {g.group}
+                                        {groupLabel(t, g.group)}
                                     </legend>
                                     <ul className="flex flex-col gap-1 text-sm">
                                         {g.changes.map((c) => (
@@ -290,7 +287,7 @@ export const ResyncDialog: React.FC<ResyncDialogProps> = ({
                                                         className="mt-0.5"
                                                     />
                                                     <span>
-                                                        {describeChange(c)}
+                                                        {changeLine(t, c)}
                                                     </span>
                                                 </label>
                                             </li>

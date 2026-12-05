@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { changeLine, renameHintLine } from '@/lib/qubdi/change-lines';
 import {
     Dialog,
     DialogContent,
@@ -63,7 +64,9 @@ const ChangeList: React.FC<{ title: string; items: DriftItem[] }> = ({
                             >
                                 {severityLabel(i.severity)}
                             </span>
-                            <span>{i.summary}</span>
+                            <span>
+                                {i.change ? changeLine(t, i.change) : i.summary}
+                            </span>
                         </li>
                     ))}
                 </ul>
@@ -422,7 +425,12 @@ export const DriftDialog: React.FC<DriftDialogProps> = ({
                                             <li key={h}>
                                                 {t(
                                                     'qubdi.database.drift.hint',
-                                                    { hint: h }
+                                                    {
+                                                        hint: renameHintLine(
+                                                            t,
+                                                            h
+                                                        ),
+                                                    }
                                                 )}
                                             </li>
                                         ))}
