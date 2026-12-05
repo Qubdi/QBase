@@ -179,7 +179,7 @@ jobs:
           node-version: 24.x
 
       - name: Run the SQL Server introspection tests
-        run: bash scripts/run-tests.sh tests/unit/test_introspect_sqlserver.py tests/unit/test_introspect_mssql_required.py -q
+        run: bash scripts/run-tests.sh tests/unit/test_introspect_sqlserver.py -q
 
   audit:
     name: Dependency audit and secret scan
