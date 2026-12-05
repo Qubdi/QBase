@@ -136,7 +136,7 @@ export const ViewerTableNode: React.FC<NodeProps> = ({ data }) => {
                         <span className="ml-auto flex shrink-0 items-center gap-1">
                             {f.unique && !f.primaryKey ? (
                                 <span
-                                    className="shrink-0 rounded-xs border px-1 text-[9px] font-semibold leading-3 text-muted-foreground"
+                                    className="shrink-0 rounded-xs border px-1 text-[11px] font-semibold leading-3 text-muted-foreground"
                                     title={t(
                                         'qubdi.workspace.viewerNode.unique'
                                     )}

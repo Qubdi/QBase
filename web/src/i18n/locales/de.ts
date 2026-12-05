@@ -924,6 +924,7 @@ export const de = {
                 materializedView: 'materialisierte Sicht',
                 fieldCount_other: '{{count}} Felder',
                 fieldCount_one: '{{count}} Feld',
+                overlapCount: 'Überlappt mit {{count}} anderen Tabellen',
                 focus: 'Auf der Zeichenfläche anzeigen',
                 showMore: 'Mehr anzeigen',
                 showLess: 'Weniger anzeigen',

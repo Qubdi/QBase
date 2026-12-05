@@ -939,6 +939,7 @@ export const it = {
                 view: 'vista',
                 materializedView: 'vista materializzata',
                 fieldCount_one: '{{count}} campo',
+                overlapCount: 'Si sovrappone a {{count}} altre tabelle',
                 fieldCount_many: '{{count}} di campi',
                 fieldCount_other: '{{count}} campi',
                 focus: 'Metti a fuoco sul canvas',

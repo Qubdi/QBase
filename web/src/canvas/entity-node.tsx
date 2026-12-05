@@ -344,14 +344,22 @@ export const EntityCard = memo(function EntityCard({
                         ) : (
                             <Pencil className="h-3 w-3" />
                         )}
+                        <span className="sr-only">
+                            {t(`canvas.diff.${data.mark}`)}
+                        </span>
                     </span>
                 ) : null}
                 {data.overlapCount ? (
                     <span
                         data-testid={`overlap-pill-${id}`}
-                        className="shrink-0 rounded-full bg-red-100 px-1.5 text-[10px] font-semibold leading-4 text-red-800"
+                        className="shrink-0 rounded-full bg-red-100 px-1.5 text-[11px] font-semibold leading-4 text-red-800"
                     >
-                        {data.overlapCount}
+                        <span aria-hidden>{data.overlapCount}</span>
+                        <span className="sr-only">
+                            {t('canvas.entity.overlapCount', {
+                                count: data.overlapCount,
+                            })}
+                        </span>
                     </span>
                 ) : null}
                 <span
@@ -419,7 +427,7 @@ export const EntityCard = memo(function EntityCard({
             {canCollapse ? (
                 <button
                     type="button"
-                    className="nodrag flex h-8 w-full items-center justify-center gap-1 rounded-b-[11px] border-t text-[10px] text-muted-foreground transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="nodrag flex h-8 w-full items-center justify-center gap-1 rounded-b-[11px] border-t text-[11px] text-muted-foreground transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
                     onClick={toggleExpanded}
                     data-hidden-count={hiddenCount}
                 >

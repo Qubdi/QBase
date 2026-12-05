@@ -196,7 +196,7 @@ export const FieldRow = memo(function FieldRow({
                 )}
             >
                 {column.unique && !column.primaryKey ? (
-                    <span className="shrink-0 rounded-xs border px-1 text-[9px] font-semibold leading-3 text-muted-foreground">
+                    <span className="shrink-0 rounded-xs border px-1 text-[11px] font-semibold leading-3 text-muted-foreground">
                         {labels.unique}
                     </span>
                 ) : null}

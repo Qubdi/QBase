@@ -181,7 +181,7 @@ export const PublishControl: React.FC = () => {
                 {badge.label ? (
                     <span
                         data-testid="publish-status"
-                        className={`rounded-full px-1.5 text-[10px] font-semibold ${PILL_CLASS[badge.tone]}`}
+                        className={`rounded-full px-1.5 text-[11px] font-semibold ${PILL_CLASS[badge.tone]}`}
                     >
                         {badge.label}
                     </span>

@@ -59,7 +59,7 @@ const ChangeList: React.FC<{ title: string; items: DriftItem[] }> = ({
                     {items.map((i) => (
                         <li key={i.id} className="flex items-start gap-2">
                             <span
-                                className={`mt-0.5 shrink-0 rounded px-1 text-[10px] font-semibold uppercase ${SEVERITY_CLASS[i.severity]}`}
+                                className={`mt-0.5 shrink-0 rounded px-1 text-[11px] font-semibold uppercase ${SEVERITY_CLASS[i.severity]}`}
                             >
                                 {severityLabel(i.severity)}
                             </span>

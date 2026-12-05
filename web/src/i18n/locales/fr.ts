@@ -947,6 +947,7 @@ export const fr = {
                 fieldCount_other: '{{count}} champs',
                 fieldCount_many: '{{count}} champs',
                 fieldCount_one: '{{count}} champ',
+                overlapCount: 'Chevauche {{count}} autres tables',
                 focus: 'Centrer sur le canevas',
                 showMore: 'Afficher plus',
                 showLess: 'Afficher moins',

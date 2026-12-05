@@ -942,6 +942,7 @@ export const ru = {
                 materializedView: 'материализованное представление',
                 fieldCount_other: '{{count}} поля',
                 fieldCount_one: '{{count}} поле',
+                overlapCount: 'Пересекается с таблицами: {{count}}',
                 fieldCount_few: '{{count}} поля',
                 fieldCount_many: '{{count}} полей',
                 focus: 'Перейти к холсту',

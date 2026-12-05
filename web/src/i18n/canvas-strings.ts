@@ -48,6 +48,7 @@ export const canvas = {
         materializedView: 'materialized view',
         fieldCount_other: '{{count}} fields',
         fieldCount_one: '{{count}} field',
+        overlapCount: 'Overlaps with {{count}} other tables',
         focus: 'Focus on the canvas',
         showMore: 'Show More',
         showLess: 'Show Less',

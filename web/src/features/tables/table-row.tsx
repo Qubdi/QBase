@@ -123,7 +123,7 @@ export const TableRow: React.FC<{
                     </span>
                 ) : null}
                 {view ? (
-                    <span className="shrink-0 rounded bg-muted px-1.5 text-[10px]">
+                    <span className="shrink-0 rounded bg-muted px-1.5 text-[11px]">
                         {text('tables.viewTag')}
                     </span>
                 ) : null}
