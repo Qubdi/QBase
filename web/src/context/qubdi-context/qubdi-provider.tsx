@@ -81,13 +81,11 @@ export const QubdiProvider: React.FC<React.PropsWithChildren> = ({
                 .then(adopt)
                 .catch((e: unknown) => {
                     if (!live) return;
-                    // only the server's own "no session" (a 4xx) means signed out;
-                    // a timeout, a dropped connection or a 5xx says nothing about
-                    // the session, so ask again before showing the sign-in
-                    const refused =
-                        e instanceof ApiError &&
-                        e.status >= 400 &&
-                        e.status < 500;
+                    // only the server's own 401 means signed out; a timeout
+                    // (408), a rate limit (429), a dropped connection or a 5xx
+                    // says nothing about the session, so ask again before
+                    // showing the sign-in
+                    const refused = e instanceof ApiError && e.status === 401;
                     if (refused || attempt >= ME_RETRY_DELAYS_MS.length) {
                         setUser(null);
                         return;
