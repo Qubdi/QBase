@@ -3,11 +3,16 @@ session. QBase's roles stay QBase's."""
 
 from __future__ import annotations
 
+import asyncio
+import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Any
 
 from fastapi.responses import JSONResponse
 
+from qbase.audit.audit import audit
 from qbase.auth.qauth import QauthClient, QauthError
 from qbase.auth.sessions import destroy_session
 from qbase.config import Config
@@ -23,6 +28,40 @@ QAUTH_CHECK_SECONDS = 5 * 60
 FIRST_USER_LOCK = 7_301_001
 
 PURPOSE = "qauth-refresh"
+
+# After QAuth could not be asked (down, slow, 5xx), requests do not ask again for this long: each would otherwise wait out
+# the whole call timeout before QBase carries on without an answer.
+QAUTH_RETRY_SECONDS = 30
+
+# one refresh at a time per session: QAuth rotates the refresh token, and a second call with the token already used reads
+# as a replay (QAuth revokes the session at the fifth). Entries live only while somebody holds or awaits the lock.
+_refresh_locks: dict[str, list[Any]] = {}
+
+
+@asynccontextmanager
+async def _single_flight(sid: str) -> AsyncIterator[None]:
+    entry = _refresh_locks.get(sid)
+    if entry is None:
+        entry = _refresh_locks[sid] = [asyncio.Lock(), 0]
+    entry[1] += 1
+    try:
+        async with entry[0]:
+            yield
+    finally:
+        entry[1] -= 1
+        if entry[1] == 0 and _refresh_locks.get(sid) is entry:
+            del _refresh_locks[sid]
+
+
+def _qauth_backing_off(qauth: QauthClient) -> bool:
+    return time.monotonic() < getattr(qauth, "down_until", 0.0)
+
+
+def _note_qauth_failure(qauth: QauthClient) -> None:
+    try:
+        qauth.down_until = time.monotonic() + QAUTH_RETRY_SECONDS  # type: ignore[attr-defined]
+    except AttributeError:
+        pass
 
 
 def seal_refresh(secrets_key: str, token: str) -> str:
@@ -68,6 +107,9 @@ async def account_for_person(db: Db, person: dict[str, Any], admin_email: str = 
                     "update users set qauth_sub = :sub where id = CAST(:id AS uuid)",
                     {"sub": person["id"], "id": by_email["id"]},
                 )
+                await audit(
+                    tx, user_id=by_email["id"], action="user.update", meta={"targetUserId": by_email["id"], "linkedQauth": True}
+                )
                 return {"ok": True, "userId": by_email["id"], "isActive": by_email["is_active"]}
             if admin_email:
                 make_admin = bool(person["emailVerified"]) and person["email"].strip().lower() == admin_email
@@ -79,6 +121,13 @@ async def account_for_person(db: Db, person: dict[str, Any], admin_email: str = 
                 {"e": person["email"], "sub": person["id"], "admin": make_admin},
             )
             assert created is not None
+            # written with the account, so an administrator made by first sign-in always leaves a row
+            await audit(
+                tx,
+                user_id=created["id"],
+                action="user.create",
+                meta={"targetUserId": created["id"], "isAdmin": make_admin, "via": "qauth"},
+            )
             return {"ok": True, "userId": created["id"], "isActive": created["is_active"]}
     except Exception as err:
         if is_unique_violation(err):
@@ -107,53 +156,68 @@ async def qauth_session_alive(db: Db, config: Config, qauth: QauthClient, token:
     ends the session here too. Being unable to ask changes nothing: QBase stays usable while QAuth is down, and asks
     again on the next request."""
     sid = hash_token(token)
+    if await _check_due(db, sid) is None:
+        return True  # not a QAuth session (a local one), or checked lately
+    if _qauth_backing_off(qauth):
+        return True
+    async with _single_flight(sid):
+        # the one that held the lock before may have done the check (and rotated the token) already
+        row = await _check_due(db, sid)
+        if row is None:
+            return True
+        if _qauth_backing_off(qauth):
+            return True
+        try:
+            refresh_token = open_refresh(config.secrets_key, row["sealed"])
+        except Exception:
+            # a sealed token this key cannot open can never be checked: the sign-in is dead, not merely unchecked
+            await destroy_session(db, token)
+            return False
+        try:
+            tokens = await qauth.refresh(refresh_token)
+            await db.execute(
+                """update sessions set idp_checked_at = now(),
+                       idp_refresh_enc = COALESCE(CAST(:enc AS text), idp_refresh_enc)
+                   where id = :id""",
+                {
+                    "id": sid,
+                    "enc": seal_refresh(config.secrets_key, tokens["refreshToken"])
+                    if tokens.get("refreshToken")
+                    else None,
+                },
+            )
+            return True
+        except Exception as err:
+            if isinstance(err, QauthError) and err.refused:
+                await destroy_session(db, token)
+                return False
+            _note_qauth_failure(qauth)
+            return True
+
+
+async def _check_due(db: Db, sid: str) -> dict[str, Any] | None:
+    """The session's sealed refresh token if it is a QAuth session whose check is due, else None."""
     row = await db.fetchrow(
         "select idp_refresh_enc as sealed, idp_checked_at as checked from sessions where id = :id", {"id": sid}
     )
     if not row or not row["sealed"]:
-        return True  # not a QAuth session (a local one)
+        return None
     checked = row["checked"]
     due = checked is None or (datetime.now(UTC) - checked).total_seconds() >= QAUTH_CHECK_SECONDS
-    if not due:
-        return True
-    try:
-        refresh_token = open_refresh(config.secrets_key, row["sealed"])
-    except Exception:
-        # a sealed token this key cannot open can never be checked: the sign-in is dead, not merely unchecked
-        await destroy_session(db, token)
-        return False
-    try:
-        tokens = await qauth.refresh(refresh_token)
-        # one request writes: the others that saw it due find it already done
-        await db.execute(
-            """update sessions set idp_checked_at = now(),
-                   idp_refresh_enc = COALESCE(CAST(:enc AS text), idp_refresh_enc)
-               where id = :id and (idp_checked_at is null
-                   or idp_checked_at < now() - make_interval(secs => :secs))""",
-            {
-                "id": sid,
-                "enc": seal_refresh(config.secrets_key, tokens["refreshToken"]) if tokens.get("refreshToken") else None,
-                "secs": QAUTH_CHECK_SECONDS,
-            },
-        )
-        return True
-    except Exception as err:
-        if isinstance(err, QauthError) and err.refused:
-            await destroy_session(db, token)
-            return False
-        return True
+    return row if due else None
 
 
 async def qauth_access_for(db: Db, config: Config, qauth: QauthClient, token: str) -> dict[str, Any] | None:
     """A fresh QAuth access token for the person behind a session (to call QAuth for them), or None."""
     sid = hash_token(token)
-    row = await db.fetchrow("select idp_refresh_enc as sealed from sessions where id = :id", {"id": sid})
-    if not row or not row["sealed"]:
-        return None
-    tokens: dict[str, Any] = await qauth.refresh(open_refresh(config.secrets_key, row["sealed"]))
-    if tokens.get("refreshToken"):
-        await db.execute(
-            "update sessions set idp_refresh_enc = :enc, idp_checked_at = now() where id = :id",
-            {"enc": seal_refresh(config.secrets_key, tokens["refreshToken"]), "id": sid},
-        )
-    return tokens
+    async with _single_flight(sid):
+        row = await db.fetchrow("select idp_refresh_enc as sealed from sessions where id = :id", {"id": sid})
+        if not row or not row["sealed"]:
+            return None
+        tokens: dict[str, Any] = await qauth.refresh(open_refresh(config.secrets_key, row["sealed"]))
+        if tokens.get("refreshToken"):
+            await db.execute(
+                "update sessions set idp_refresh_enc = :enc, idp_checked_at = now() where id = :id",
+                {"enc": seal_refresh(config.secrets_key, tokens["refreshToken"]), "id": sid},
+            )
+        return tokens

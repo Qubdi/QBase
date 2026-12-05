@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import uuid
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any, Literal
@@ -29,6 +30,10 @@ from qbase.lib.respond import ApiJSONResponse, Respond, fail, no_content, reply
 from qbase.lib.safe_error import safe_error
 from qbase.lib.validate import invalid, uuid_param
 from qbase.shared.js import WHITESPACE
+
+
+MAX_CONCURRENT_INTROSPECTIONS = 8
+SLOT_WAIT_SECONDS = 10.0
 
 
 def create_introspector_factory(config: Config) -> IntrospectorFactory:
@@ -230,10 +235,27 @@ def introspect_router(config: Config) -> APIRouter:
         meta = {"dialect": params["dialect"], "host": params["host"][:200]}
         await audit(db, user_id=user_id, action="introspect.run", meta=meta)
 
+    # at most this many introspections run at once: each holds a database connection and, for SQL Server, a worker thread
+    # of the default pool, so a burst from many users must not starve the rest of the server. A caller waits briefly for
+    # a slot, then is told the server is busy.
+    slots = asyncio.Semaphore(MAX_CONCURRENT_INTROSPECTIONS)
+
     async def with_introspector[T](
         request: Request, params: Mapping[str, Any], fn: Callable[[Introspector], Awaitable[T]]
     ) -> T:
         """Connects (after the SSRF check), runs `fn`, always closes."""
+        try:
+            await asyncio.wait_for(slots.acquire(), SLOT_WAIT_SECONDS)
+        except TimeoutError:
+            raise fail(503, {"error": "busy"}, {"retry-after": "5"}) from None
+        try:
+            return await _with_introspector(request, params, fn)
+        finally:
+            slots.release()
+
+    async def _with_introspector[T](
+        request: Request, params: Mapping[str, Any], fn: Callable[[Introspector], Awaitable[T]]
+    ) -> T:
         log = request.state.log
         factory = request.app.introspector_factory or create_introspector_factory(config)
         lookup = getattr(request.app, "introspect_lookup", None)

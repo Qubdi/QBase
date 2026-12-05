@@ -502,27 +502,27 @@ def _index_rules(t: dict[str, Any], emit: Emit) -> None:
         )
 
     ordered = sorted(t["indexes"], key=lambda ix: locale_key(ix["name"]))
+    # looked up by (columns, unique) and by columns, so the checks cost one pass, not one scan per index
+    kept_by_key: dict[tuple[str, bool], list[dict[str, Any]]] = {}
+    first_unique: dict[str, dict[str, Any]] = {}
+    for o in ordered:
+        if o["unique"]:
+            first_unique.setdefault(",".join(lower(o["columns"])), o)
     # exact duplicates (and copies of the primary key)
-    for i, ix in enumerate(ordered):
+    for ix in ordered:
         cols = ",".join(lower(ix["columns"]))
         if len(ix["columns"]) == 0:
             continue
         copies_pk = (cols == ",".join(pk) and len(pk) > 0) if not ix["unique"] else False
         earlier = next(
-            (
-                o
-                for o in ordered[:i]
-                if o["name"] not in removed and ",".join(lower(o["columns"])) == cols and o["unique"] == ix["unique"]
-            ),
+            (o for o in kept_by_key.get((cols, ix["unique"]), ()) if o["name"] not in removed),
             None,
         )
         # a plain index next to a unique one on the same columns adds nothing, whichever of the two comes first
-        unique_twin = (
-            next((o for o in ordered if o is not ix and o["unique"] and ",".join(lower(o["columns"])) == cols), None)
-            if not ix["unique"]
-            else None
-        )
+        unique_twin = first_unique.get(cols) if not ix["unique"] else None
         dup = earlier if earlier is not None else unique_twin
+        if not (copies_pk or dup):
+            kept_by_key.setdefault((cols, ix["unique"]), []).append(ix)
         if copies_pk or dup:
             removed.add(ix["name"])
             if copies_pk:
@@ -545,22 +545,20 @@ def _index_rules(t: dict[str, Any], emit: Emit) -> None:
                     remove_fix(ix),
                 )
 
-    # overlapping: a non-unique index that is only the start of a longer one
+    # overlapping: a non-unique index that is only the start of a longer one. `removed` no longer changes here, so the
+    # first surviving index of each prefix is found once.
+    prefix_owner: dict[tuple[int, str], dict[str, Any]] = {}
+    for o in t["indexes"]:
+        if o["name"] in removed:
+            continue
+        lowered = lower(o["columns"])
+        for k in range(1, len(lowered)):
+            prefix_owner.setdefault((k, ",".join(lowered[:k])), o)
     for ix in ordered:
         if ix["unique"] or ix["name"] in removed or len(ix["columns"]) == 0:
             continue
         a = lower(ix["columns"])
-        longer = next(
-            (
-                o
-                for o in t["indexes"]
-                if o is not ix
-                and o["name"] not in removed
-                and len(o["columns"]) > len(a)
-                and ",".join(lower(o["columns"])[: len(a)]) == ",".join(a)
-            ),
-            None,
-        )
+        longer = prefix_owner.get((len(a), ",".join(a)))
         covered_by_pk = len(pk) > len(a) and ",".join(pk[: len(a)]) == ",".join(a)
         if longer or covered_by_pk:
             if longer:

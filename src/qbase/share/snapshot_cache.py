@@ -74,11 +74,14 @@ class SnapshotCache:
             row = await self._load_meta(self.db, diagram_id)
             return None if row is None else row["version"]
 
-        result: int | None = await self._shared(self.versions, diagram_id, load)
+        # shielded: one viewer's cancelled request must not cancel the read the others wait on
+        result: int | None = await asyncio.shield(self._shared(self.versions, diagram_id, load))
         return result
 
     async def get(self, diagram_id: str) -> Any:
-        return await self._shared(self.entries, diagram_id, lambda: self._load_snapshot(self.db, diagram_id))
+        return await asyncio.shield(
+            self._shared(self.entries, diagram_id, lambda: self._load_snapshot(self.db, diagram_id))
+        )
 
     def close(self) -> None:
         self._stop()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 from fastapi import APIRouter, Depends, Request
@@ -105,7 +106,7 @@ def lint_router(config: Config) -> APIRouter:
         raw = await read_json(request)
         await enforce_user_limit(request, limits["post"])
         body = check(StatelessBody, raw)
-        findings = lint(body.diagram, normalize_config(body.config))
+        findings = await asyncio.to_thread(lint, body.diagram, normalize_config(body.config))
         return reply(200, {"findings": findings, "summary": summarize_findings(findings)})
 
     @router.get("/diagrams/{id}/lint")
@@ -156,7 +157,7 @@ def lint_router(config: Config) -> APIRouter:
         if not valid_lint_diagram(content):
             raise fail(422, {"error": "invalid_diagram"})
         normalized = normalize_config(d["lintConfig"])
-        findings = lint(content, normalized)
+        findings = await asyncio.to_thread(lint, content, normalized)
         return reply(
             200, {"source": source, "findings": findings, "summary": summarize_findings(findings), "config": normalized}
         )

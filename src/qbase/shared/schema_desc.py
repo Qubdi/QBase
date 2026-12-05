@@ -161,9 +161,9 @@ def diagram_to_desc(diagram: Desc) -> Desc:
                 {
                     "name": f["name"],
                     "type": canonical_type(f["type"]["name"]) + ("[]" if f.get("isArray") else ""),
-                    "nullable": f["nullable"],
-                    "primaryKey": f["primaryKey"],
-                    "unique": f["unique"],
+                    "nullable": f.get("nullable", True),
+                    "primaryKey": bool(f.get("primaryKey", False)),
+                    "unique": bool(f.get("unique", False)),
                     "default": f["default"] if f.get("default") else None,
                     "length": str(length) if length and length != "null" else None,
                     "precision": f.get("precision"),
@@ -175,7 +175,7 @@ def diagram_to_desc(diagram: Desc) -> Desc:
             )
         # an index on an expression has no field to point at; the database side leaves such indexes out too
         indexes = [
-            {"name": i["name"], "unique": i["unique"], "columns": [field_name[x] for x in i["fieldIds"]], "id": i["id"]}
+            {"name": i["name"], "unique": bool(i.get("unique", False)), "columns": [field_name[x] for x in i["fieldIds"]], "id": i["id"]}
             for i in (t.get("indexes") or [])
             if len(i["fieldIds"]) > 0 and all(x in field_name for x in i["fieldIds"])
         ]
