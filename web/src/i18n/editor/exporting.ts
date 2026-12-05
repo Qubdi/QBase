@@ -8,6 +8,7 @@ export const exportingStrings = {
         copied: 'Script copied',
         download: 'Download .sql',
         nothing: 'There are no tables to export yet.',
+        warnings: 'Not everything could be written:',
     },
     json: {
         title: 'Export Diagram',

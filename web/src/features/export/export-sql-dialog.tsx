@@ -56,6 +56,9 @@ export const ExportSqlDialog: React.FC<ExportSqlDialogProps> = ({
         [design, filter, target, ready]
     );
     const problem = result?.diagnostics.find((d) => d.severity === 'error');
+    const warnings = (result?.diagnostics ?? []).filter(
+        (d) => d.severity === 'warning'
+    );
     const label = target ? dialectFor(target).label : '';
 
     const copy = async () => {
@@ -92,13 +95,32 @@ export const ExportSqlDialog: React.FC<ExportSqlDialogProps> = ({
                             : diagnosticText(problem.message)}
                     </p>
                 ) : (
-                    <Textarea
-                        readOnly
-                        value={result.text}
-                        aria-label={t('editor.exporting.sql.script')}
-                        className="h-96 resize-none font-mono text-xs"
-                        spellCheck={false}
-                    />
+                    <>
+                        {warnings.length > 0 ? (
+                            <div
+                                role="status"
+                                className="rounded-md border border-amber-600/40 p-3 text-sm text-amber-800 dark:text-amber-300"
+                            >
+                                <p className="font-medium">
+                                    {t('editor.exporting.sql.warnings')}
+                                </p>
+                                <ul className="ml-4 list-disc">
+                                    {warnings.map((w, i) => (
+                                        <li key={i}>
+                                            {diagnosticText(w.message)}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ) : null}
+                        <Textarea
+                            readOnly
+                            value={result.text}
+                            aria-label={t('editor.exporting.sql.script')}
+                            className="h-96 resize-none font-mono text-xs"
+                            spellCheck={false}
+                        />
+                    </>
                 )}
                 <DialogFooter className="gap-2">
                     <Button variant="outline" onClick={onClose}>
