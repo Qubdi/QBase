@@ -43,6 +43,8 @@ export const designsStrings = {
         search: 'Search by name',
         empty: 'No diagrams are stored here yet.',
         noMatch: 'No diagram has that name.',
+        loadFailed: 'The stored diagrams could not be read.',
+        retry: 'Try again',
         columns: {
             name: 'Name',
             created: 'Created at',

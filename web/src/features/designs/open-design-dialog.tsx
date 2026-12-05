@@ -74,7 +74,7 @@ export const OpenDesignDialog: React.FC<OpenDesignDialogProps> = ({
 }) => {
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
-    const { items, reload } = useDesignList(adapter, open);
+    const { items, failed, reload } = useDesignList(adapter, open);
     const [search, setSearch] = useState('');
     const [selected, setSelected] = useState<string | undefined>();
     const [renaming, setRenaming] = useState<
@@ -210,6 +210,20 @@ export const OpenDesignDialog: React.FC<OpenDesignDialogProps> = ({
                         {items === undefined ? (
                             <div className="flex h-48 items-center justify-center">
                                 <Spinner />
+                            </div>
+                        ) : failed && items.length === 0 ? (
+                            <div
+                                role="alert"
+                                className="flex flex-col items-center gap-3 p-6 text-center text-sm text-destructive"
+                            >
+                                <p>{t('editor.designs.open.loadFailed')}</p>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => void reload()}
+                                >
+                                    {t('editor.designs.open.retry')}
+                                </Button>
                             </div>
                         ) : shown.length === 0 ? (
                             <p className="p-6 text-center text-sm text-muted-foreground">
