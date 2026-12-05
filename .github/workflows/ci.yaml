@@ -50,6 +50,10 @@ jobs:
       - name: Run tests
         run: npm run test:ci
 
+      - name: Run the security-audit validator tests
+        working-directory: .
+        run: node --test .claude/skills/security-audit/validate-findings.test.cjs
+
   server:
     name: Server (lint, typecheck, test) on PostgreSQL ${{ matrix.postgres.major }}
     runs-on: ubuntu-latest

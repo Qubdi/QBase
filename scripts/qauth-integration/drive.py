@@ -43,8 +43,10 @@ check("QBase keeps QAuth's refresh token with the session, encrypted", psql("sel
 
 # a second person: invited at QAuth by the app's own administrator
 s, b, _ = call("POST", f"{Q}/login", {"email": "ann@example.com", "password": PW, "client_id": CID})
+check("ann signs in at QAuth to invite", s == 200 and b.get("access_token"), (s, b))
 tok = b["access_token"]; H = {"authorization": f"Bearer {tok}"}
-call("POST", f"{Q}/step-up", {"password": PW}, H)
+s, b, _ = call("POST", f"{Q}/step-up", {"password": PW}, H)
+check("ann steps up at QAuth", s in (200, 204), (s, b))
 s, b, _ = call("POST", f"{Q}/admin/projects/{CID}/invitations", {}, H)
 check("QAuth's app administrator invites a person", s == 201, (s, b))
 s, b2, _ = call("POST", f"{Q}/register", {"token": b["token"], "email": "bob@example.com", "password": PW})
@@ -56,7 +58,8 @@ s, b, _ = call("GET", f"{B}/admin/users", cookies=bob)
 check("QBase's roles are QBase's: bob is not an admin there", s in (401, 403, 404), (s, b))
 
 # two-step is QAuth's
-call("POST", f"{Q}/step-up", {"password": PW}, H)
+s, b, _ = call("POST", f"{Q}/step-up", {"password": PW}, H)
+check("ann steps up again before the authenticator set-up", s in (200, 204), (s, b))
 s, b, _ = call("POST", f"{Q}/mfa/enroll", None, H)
 secret = b.get("secret") or ""
 check("QAuth starts the authenticator set-up", bool(secret), (s, b))
@@ -80,7 +83,9 @@ if secret:
 # the QAuth sign-in behind a QBase session ends -> QBase notices
 s, b, h = call("POST", f"{B}/auth/login", {"email": "bob@example.com", "password": PW})
 bob = cookie_of(h)
-call("POST", f"{Q}/login", {"email": "bob@example.com", "password": PW, "client_id": CID})
+check("bob signs in through QBase again", s == 200 and bob, (s, b))
+s, b, _ = call("POST", f"{Q}/login", {"email": "bob@example.com", "password": PW, "client_id": CID})
+check("bob signs in at QAuth a first time", s == 200, (s, b))
 s, b, _ = call("POST", f"{Q}/login", {"email": "bob@example.com", "password": PW, "client_id": CID})
 btok = b["access_token"]
 s, _, _ = call("POST", f"{Q}/change-password", {"current_password": PW, "new_password": PW + "x"}, {"authorization": f"Bearer {btok}"})

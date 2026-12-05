@@ -31,7 +31,14 @@ const PW = ADMIN_PW;
 
 const results = [];
 let problems = [];
-let tolerate = 0; // >0: 4xx answers and their console lines are expected
+// 4xx answers (and their console lines) a running step expects: {url: RegExp, status?: number} each
+let expected4xx = [];
+const isExpected4xx = (url, status) =>
+    status >= 400 &&
+    status < 500 &&
+    expected4xx.some(
+        (r) => r.url.test(url) && (r.status === undefined || r.status === status)
+    );
 let page;
 let shotNo = 0;
 let browser;
@@ -49,7 +56,9 @@ const shot = async (name, p = page) => {
 };
 
 async function step(name, fn, opts = {}) {
-    if (opts.expect4xx) tolerate += 1;
+    // expect4xx: the 4xx answers this step is meant to get, each {url, status?}
+    const rules = opts.expect4xx ?? [];
+    expected4xx.push(...rules);
     try {
         await fn();
         results.push({ name, ok: true });
@@ -65,7 +74,7 @@ async function step(name, fn, opts = {}) {
         }
         await page?.keyboard.press('Escape').catch(() => undefined);
     } finally {
-        if (opts.expect4xx) tolerate -= 1;
+        for (const r of rules) expected4xx.splice(expected4xx.indexOf(r), 1);
     }
 }
 
@@ -73,12 +82,11 @@ const watch = (p, label) => {
     p.on('console', (m) => {
         if (m.type() !== 'error') return;
         const text = m.text();
-        if (/Failed to load resource.*\b4\d\d\b/.test(text) && tolerate > 0)
-            return;
+        const seen = /Failed to load resource.*\b(4\d\d)\b/.exec(text);
+        if (seen && isExpected4xx(m.location().url, Number(seen[1]))) return;
+        // only the signed-out probe of /auth/me may answer 401 unannounced: a 401 anywhere else is a surprise sign-out
         if (/status of 401/.test(text) && /auth\/me/.test(m.location().url))
             return;
-        if (/status of 401/.test(text) && m.location().url.includes('/api/'))
-            return; // signed-out probes
         problems.push(`[${label}] console: ${text.slice(0, 160)}`);
     });
     p.on('pageerror', (e) =>
@@ -92,7 +100,7 @@ const watch = (p, label) => {
         const s = r.status();
         if (s < 400) return;
         if (s === 401 && r.url().endsWith('/api/auth/me')) return;
-        if (tolerate > 0 && s >= 400 && s < 500) return;
+        if (isExpected4xx(r.url(), s)) return;
         problems.push(`[${label}] HTTP ${s}: ${r.url()}`);
     });
 };
@@ -101,7 +109,15 @@ async function section(id, title, fn) {
     if (ONLY.length && !ONLY.includes(id)) return;
     console.log(`\n== ${id} ${title}`);
     problems = [];
-    await fn();
+    // S1 is the signed-out section: its probes of /api/ may answer 401
+    const signedOut = id === 'S1' ? [{ url: /\/api\//, status: 401 }] : [];
+    expected4xx.push(...signedOut);
+    try {
+        await fn();
+    } finally {
+        for (const r of signedOut)
+            expected4xx.splice(expected4xx.indexOf(r), 1);
+    }
     await step(`${id} no console error, page error or failed request`, () => {
         check(problems.length === 0, problems.slice(0, 4).join(' | '));
     });
@@ -307,7 +323,7 @@ await section('S1', 'sign-in, first admin, sign out and in', async () => {
             await d.getByText('Wrong email or password.').waitFor();
             await shot('s1-wrong-password');
         },
-        { expect4xx: true }
+        { expect4xx: [{ url: /\/api\/auth\/login/, status: 401 }] }
     );
 
     await step('S1.06 the right password signs in again', async () => {
@@ -345,7 +361,7 @@ await section('S2', 'admin: users, project, roles', async () => {
             await page.getByText(VIEWER).first().waitFor();
             await shot('s2-users');
         },
-        { expect4xx: true }
+        { expect4xx: [{ url: /\/api\/admin\/users$/, status: 409 }] }
     );
 
     await step('S2.02 project members: assign editor and viewer', async () => {
@@ -563,7 +579,7 @@ await section('S4', 'share link', async () => {
             await V.p.getByText('Link not available').waitFor();
             await shot('s4-expired', V.p);
         },
-        { expect4xx: true }
+        { expect4xx: [{ url: /\/api\/s\//, status: 404 }] }
     );
     await step(
         'S4.05 Revoke asks twice; the link then gives "Link not available"',
@@ -576,7 +592,7 @@ await section('S4', 'share link', async () => {
             await V.p.getByText('Link not available').waitFor();
             await shot('s4-revoked', V.p);
         },
-        { expect4xx: true }
+        { expect4xx: [{ url: /\/api\/s\//, status: 404 }] }
     );
     await V?.ctx.close();
     await page.keyboard.press('Escape');
@@ -661,7 +677,7 @@ await section('S5', 'roles: editor edits, viewer is read-only', async () => {
             );
             await shot('s5-viewer-admin', p);
         },
-        { expect4xx: true }
+        { expect4xx: [{ url: /\/api\/admin\//, status: 404 }] }
     );
     await E_.ctx.close();
     await V_.ctx.close();
@@ -692,7 +708,7 @@ await section('S7', 'import a diagram from the live PostgreSQL', async () => {
             await shot('s7-blocked-host');
             await page.keyboard.press('Escape');
         },
-        { expect4xx: true }
+        { expect4xx: [{ url: /\/api\/introspect/ }] }
     );
     await step(
         'S7.02 connection form, table picker and preview build the diagram',

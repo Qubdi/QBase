@@ -51,10 +51,11 @@ export default function () {
     const diagram = open.json();
 
     // the editor asks for the edit lock while a diagram is open
-    http.post(`${BASE}/diagrams/${me.diagramId}/lock`, JSON.stringify({ editorId }), {
+    const lock = http.post(`${BASE}/diagrams/${me.diagramId}/lock`, JSON.stringify({ editorId }), {
         ...json,
         tags: { name: 'lock' },
     });
+    check(lock, { 'lock 200': (r) => r.status === 200 });
 
     // a few saves per visit, each on the copy the last one returned
     let base = diagram.updatedAt;
