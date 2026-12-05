@@ -21,7 +21,7 @@ import psycopg
 import pytest
 from psycopg.types.json import Jsonb
 
-from helpers import SAMPLE_CONTENT, TEST_QAUTH_PASSWORD, Session, TestUser
+from helpers import SAMPLE_CONTENT, TEST_QAUTH_PASSWORD, Session, TestUser, wait_for_lock_waiter
 
 PROOF = {"adminPassword": TEST_QAUTH_PASSWORD}
 MISSING = "00000000-0000-4000-8000-000000000000"
@@ -398,7 +398,7 @@ class TestCleanupRules:
             )
             deleting.start()
             # the delete is waiting for the insert; let it commit
-            time.sleep(0.2)
+            wait_for_lock_waiter(w.database_url)
             inserting.commit()
         finally:
             inserting.close()

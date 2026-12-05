@@ -29,6 +29,7 @@ class FakeQauth:
     def call(self, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
         method = "GET" if path == "seen" else "POST"
         res = httpx.request(method, f"{self.url}/__test/{path}", json=None if method == "GET" else (body or {}))
+        res.raise_for_status()
         return res.json()
 
     def reset(self) -> None:
@@ -144,3 +145,41 @@ def impl(module: str):
     import importlib
 
     return importlib.import_module(module)
+
+
+def assert_scales_linearly(work, small: int, large: int, *, slack: float = 3.0) -> None:
+    """Runs `work(size)` at two sizes and checks the time grew about like the size, not like its square. A ratio of
+    the best of three runs each holds on a slow or busy machine, where a fixed number of seconds does not."""
+    import time
+
+    def best(size: int) -> float:
+        runs = []
+        for _ in range(3):
+            started = time.perf_counter()
+            work(size)
+            runs.append(time.perf_counter() - started)
+        return max(min(runs), 1e-5)
+
+    ratio = best(large) / best(small)
+    limit = (large / small) * slack
+    assert ratio < limit, f"{large / small:.0f}x the input took {ratio:.1f}x the time (limit {limit:.0f}x)"
+
+
+def wait_for_lock_waiter(database_url: str, timeout: float = 10.0) -> None:
+    """Returns once some backend of the database is waiting on a lock: a request blocked behind a test's own lock is
+    then known to be blocked, which a sleep only hopes for."""
+    import time
+
+    import psycopg
+
+    deadline = time.monotonic() + timeout
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        while time.monotonic() < deadline:
+            (waiting,) = conn.execute(
+                "select count(*)::int from pg_stat_activity where datname = current_database() "
+                "and wait_event_type = 'Lock' and pid <> pg_backend_pid()"
+            ).fetchone()
+            if waiting:
+                return
+            time.sleep(0.02)
+    raise AssertionError("no request is waiting on a lock")

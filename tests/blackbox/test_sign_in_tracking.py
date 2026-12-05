@@ -15,7 +15,7 @@ of sessions, instead of getSessionUser on a Proxy whose update rejects).
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -29,7 +29,7 @@ PASSWORD = "Password-123!"
 
 
 def now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def minutes_ago(n: float) -> datetime:
@@ -37,7 +37,7 @@ def minutes_ago(n: float) -> datetime:
 
 
 def aware(d: datetime) -> datetime:
-    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+    return d if d.tzinfo else d.replace(tzinfo=UTC)
 
 
 def last_login(db, user_id: str):

@@ -38,8 +38,10 @@ class Ctx:
     diagram_id: str
 
     def call(self, who: TestUser, method: str, url: str, payload: dict | None = None) -> Any:
-        res = self.s.client.request(method, url, headers=who.headers, **({"json": payload} if payload else {}))
-        assert res.status_code < 300, f"{method} {url}: {res.text}"
+        res = self.s.client.request(
+            method, url, headers=who.headers, **({"json": payload} if payload is not None else {})
+        )
+        assert res.status_code in (200, 201, 202), f"{method} {url}: {res.text}"
         return res.json()
 
 

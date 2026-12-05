@@ -10,7 +10,7 @@ import contextlib
 import psycopg
 import pytest
 
-from helpers import Session, TestUser
+from helpers import Session
 
 
 @pytest.fixture(scope="module")

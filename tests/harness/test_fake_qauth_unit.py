@@ -16,15 +16,17 @@ from __future__ import annotations
 import asyncio
 import re
 
+import httpx
 import pytest
 
+from conftest import TEST_QAUTH_CLIENT_ID
 from helpers import impl
 
 
 def make_client(fake_qauth):
     fake_qauth.call("reset")
     return impl("qbase.auth.qauth").create_qauth_client(
-        qauth_url=fake_qauth.url, qauth_client_id="c_qbase"
+        qauth_url=fake_qauth.url, qauth_client_id=TEST_QAUTH_CLIENT_ID
     )
 
 
@@ -34,6 +36,49 @@ async def rejects(awaitable):
     with pytest.raises(qauth.QauthError) as info:
         await awaitable
     return info.value
+
+
+class TestFakeQauthChecks:
+    def test_refuses_a_sign_in_for_another_client_id(self, fake_qauth):
+        async def go():
+            client = impl("qbase.auth.qauth").create_qauth_client(qauth_url=fake_qauth.url, qauth_client_id="c_other")
+            try:
+                fake_qauth.call("reset")
+                fake_qauth.call("people", {"email": "a@x.test", "password": "Pw-from-QAuth-1!"})
+                with pytest.raises(impl("qbase.auth.qauth").QauthError):
+                    await client.login("a@x.test", "Pw-from-QAuth-1!")
+            finally:
+                await client.close()
+
+        asyncio.run(go())
+
+
+    def test_lets_an_access_token_expire_and_ties_a_step_up_to_one_sign_in(self, fake_qauth):
+        fake_qauth.call("reset")
+        fake_qauth.call("people", {"email": "a@x.test", "password": "Pw-from-QAuth-1!"})
+
+        def sign_in() -> dict:
+            body = {"email": "a@x.test", "password": "Pw-from-QAuth-1!", "client_id": TEST_QAUTH_CLIENT_ID}
+            return httpx.post(f"{fake_qauth.url}/auth/login", json=body).json()
+
+        def me(token: str) -> int:
+            return httpx.get(f"{fake_qauth.url}/auth/me", headers={"authorization": f"Bearer {token}"}).status_code
+
+        first = sign_in()["access_token"]
+        step = httpx.post(
+            f"{fake_qauth.url}/auth/step-up",
+            json={"password": "Pw-from-QAuth-1!"},
+            headers={"authorization": f"Bearer {first}"},
+        )
+        assert step.status_code == 204
+        invite = f"{fake_qauth.url}/auth/admin/projects/p/invitations"
+        second = sign_in()["access_token"]
+        # the step-up belongs to the first token only
+        assert httpx.post(invite, json={}, headers={"authorization": f"Bearer {second}"}).status_code == 403
+        assert httpx.post(invite, json={}, headers={"authorization": f"Bearer {first}"}).status_code == 201
+        assert me(first) == 200
+        fake_qauth.call("age", {"ms": 16 * 60_000})
+        assert me(first) == 401
 
 
 class TestToolsFakeQauth:

@@ -40,15 +40,14 @@ from __future__ import annotations
 
 import json
 import re
-import threading
 import time
 from urllib.parse import unquote, urlsplit, urlunsplit
 
+import crypto_box_node as box
 import httpx
 import psycopg
 import pytest
 
-import crypto_box_node as box
 from faults import FaultProxy
 from helpers import Session, TestUser
 
@@ -309,7 +308,9 @@ class TestIntrospectHttpLayer:
             assert saved_port("port-explicit", port=6543) == 6543
         finally:
             # Node saved nothing here, and "stores nothing" counts the table later
-            w.conn.execute("delete from saved_connections")
+            w.conn.execute(
+                "delete from saved_connections where name in ('port-pg', 'port-mssql', 'port-explicit')"
+            )
 
     def test_encrypts_the_connection_unless_the_caller_opts_out(self, w):
         bare = real(w)
@@ -402,8 +403,12 @@ class TestIntrospectHttpLayer:
             ) as t:
                 res = post(w, w.bob, "/introspect/catalog", {"connection": real(w, password=wrong)}, base=t.base_url)
                 assert res.status_code == 502
-                time.sleep(0.3)
-                log = t.log.read_text() if t.log else ""
+                log = ""
+                for _ in range(100):  # the log line is written after the answer is sent
+                    log = t.log.read_text() if t.log else ""
+                    if "introspection connection failed" in log:
+                        break
+                    time.sleep(0.05)
             assert "introspection connection failed" in log
             # the driver's text is kept here, since the caller is not told it
             assert "authentication failed" in log

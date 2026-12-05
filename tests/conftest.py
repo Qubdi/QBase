@@ -19,8 +19,8 @@ from __future__ import annotations
 import os
 import re
 import shutil
-import socket
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -127,6 +127,7 @@ def fake_qauth() -> Iterator[FakeQauth]:
         [_node(), str(REPO / "tests" / "fake_qauth" / "server.mjs"), "0"],
         stdout=subprocess.PIPE,
         text=True,
+        env={**os.environ, "FAKE_QAUTH_CLIENT_ID": TEST_QAUTH_CLIENT_ID},
     )
     try:
         assert proc.stdout is not None
@@ -204,7 +205,8 @@ def start_target(
     def _launch(env_over: dict[str, str]) -> Target:
         port = _free_port()
         env = {
-            **os.environ,
+            # a developer's QBASE_<NAME> variable would override the settings below (config.with_prefixed_names)
+            **{k: v for k, v in os.environ.items() if not k.startswith("QBASE_")},
             **DEFAULT_ENV,
             "DATABASE_URL": database_url,
             "QAUTH_URL": fake_qauth.url,

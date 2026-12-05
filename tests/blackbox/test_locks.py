@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 import pytest
@@ -50,7 +50,7 @@ class Ctx:
     def expire(self):
         self.conn.execute(
             "update diagram_locks set expires_at = %s where diagram_id = %s",
-            (datetime.now(timezone.utc) - timedelta(seconds=1), self.id),
+            (datetime.now(UTC) - timedelta(seconds=1), self.id),
         )
 
     def rows(self):

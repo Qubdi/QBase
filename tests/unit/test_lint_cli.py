@@ -154,13 +154,17 @@ class TestInputAndOutput:
 
     def test_lets_the_database_type_be_overridden(self):
         d = clone(CONTENT)
-        next(f for f in d["tables"][0]["fields"] if f["name"] == "email")["type"] = {"id": "varchar", "name": "varchar"}
-        code, out, _ = run(
-            ["d.json", "--database-type", "sql_server", "--format", "json"],
-            {"d.json": json.dumps({**d, "databaseType": "postgresql"})},
-        )
-        # email has a length in the fixture
-        assert not any(f["ruleId"] == "varchar-without-length" for f in json.loads(out)["findings"])
+        email = next(f for f in d["tables"][0]["fields"] if f["name"] == "email")
+        del email["characterMaximumLength"]
+        files = {"d.json": json.dumps({**d, "databaseType": "postgresql"})}
+
+        def bare_varchar(*extra: str) -> list:
+            _, out, _ = run(["d.json", "--format", "json", *extra], files)
+            return [f for f in json.loads(out)["findings"] if f["ruleId"] == "varchar-without-length"]
+
+        # PostgreSQL allows a bare varchar; the override makes it a finding
+        assert bare_varchar() == []
+        assert len(bare_varchar("--database-type", "sql_server")) == 1
 
 
 class TestAsARealProcess:

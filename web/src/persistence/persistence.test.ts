@@ -555,14 +555,18 @@ function contract(label: string, make: () => Promise<StorageAdapter>) {
             const a = await make();
             const calls = vi.fn();
             const stop = a.onChange(calls);
-            await new Promise((r) => setTimeout(r, 20));
+            // let every pending promise settle: no real-time wait
+            for (let i = 0; i < 10; i++)
+                await new Promise((r) => setTimeout(r, 0));
             expect(calls).not.toHaveBeenCalled();
             await a.save(parse(shop, { now }).design);
             await vi.waitFor(() => expect(calls).toHaveBeenCalled());
             stop();
             calls.mockClear();
             await a.save({ ...parse(shop, { now }).design, name: 'again' });
-            await new Promise((r) => setTimeout(r, 20));
+            // let every pending promise settle: no real-time wait
+            for (let i = 0; i < 10; i++)
+                await new Promise((r) => setTimeout(r, 0));
             expect(calls).not.toHaveBeenCalled();
         });
 

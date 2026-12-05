@@ -182,7 +182,7 @@ class TestGuardRails:
         spare_id = spare.id
         promoted = ctx.patch(ctx.admin, spare_id, {"isAdmin": True, "adminPassword": "Password-123!"})
         assert promoted.status_code == 200
-        ctx.patch(ctx.admin, spare_id, {"isActive": False})
+        assert ctx.patch(ctx.admin, spare_id, {"isActive": False}).status_code == 200
         res = ctx.patch(ctx.admin, spare_id, {"isAdmin": False})
         assert res.status_code == 200
 

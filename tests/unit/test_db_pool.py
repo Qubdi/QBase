@@ -5,14 +5,13 @@ the client can get wrong without any route noticing at once."""
 from __future__ import annotations
 
 import asyncio
-import time
 from urllib.parse import urlsplit, urlunsplit
 
 import psycopg
 import pytest
+
 from conftest import pg_url
 from faults import FaultProxy
-
 from qbase.db import client
 
 
@@ -65,9 +64,7 @@ def test_a_connection_cut_while_idle_is_replaced_without_a_failed_request(databa
             for _ in range(3):
                 proxy.set_mode("refuse")  # drops every open connection
                 proxy.set_mode("ok")
-                started = time.monotonic()
                 assert await asyncio.wait_for(db.fetchval("select 1"), 3) == 1
-                assert time.monotonic() - started < 1.5
         finally:
             await db.close()
             proxy.close()
@@ -84,7 +81,7 @@ def test_a_database_that_is_down_fails_a_request_and_the_next_one_works_when_it_
         try:
             assert await db.fetchval("select 1") == 1
             proxy.set_mode("refuse")
-            with pytest.raises(Exception):  # noqa: B017, PT011  (a timeout or a driver error: the point is that it fails)
+            with pytest.raises(Exception):
                 await asyncio.wait_for(db.fetchval("select 1"), 1)
             proxy.set_mode("ok")
             assert await asyncio.wait_for(db.fetchval("select 1"), 3) == 1

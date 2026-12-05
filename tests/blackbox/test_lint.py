@@ -162,11 +162,13 @@ class TestAStoredDiagram:
         for f in broken["tables"][0]["fields"]:
             f["primaryKey"] = False
         set_content(w, broken)
-        working = get(w, w.owner, f"/diagrams/{w.id}/lint?source=working").json()
-        published = get(w, w.owner, f"/diagrams/{w.id}/lint?source=published").json()
-        assert any(f["ruleId"] == "table-without-primary-key" for f in working["findings"])
-        assert not any(f["ruleId"] == "table-without-primary-key" for f in published["findings"])
-        set_content(w, CONTENT)
+        try:
+            working = get(w, w.owner, f"/diagrams/{w.id}/lint?source=working").json()
+            published = get(w, w.owner, f"/diagrams/{w.id}/lint?source=published").json()
+            assert any(f["ruleId"] == "table-without-primary-key" for f in working["findings"])
+            assert not any(f["ruleId"] == "table-without-primary-key" for f in published["findings"])
+        finally:
+            set_content(w, CONTENT)
 
     def test_rejects_an_unknown_source(self, w):
         assert get(w, w.owner, f"/diagrams/{w.id}/lint?source=draft").status_code == 400

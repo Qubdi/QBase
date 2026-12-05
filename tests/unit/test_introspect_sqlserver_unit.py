@@ -181,7 +181,10 @@ class TestPinnedConnector:
                 port = await self.listen(hits, servers)
                 connect = pinned({"address": "127.0.0.1"}, port)
                 sock = await connect({"host": "127.0.0.1", "port": port}, None, Signal())
-                await asyncio.sleep(0.05)
+                for _ in range(200):  # the server's accept runs a moment after our connect returns
+                    if hits:
+                        break
+                    await asyncio.sleep(0.01)
                 assert hits == ["127.0.0.1"]
                 getattr(sock, "close", lambda: None)()
             finally:

@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from http.cookies import SimpleCookie
 
@@ -113,7 +113,7 @@ class TestAuth:
             (
                 hashlib.sha256(b"older-session").hexdigest(),
                 user.id,
-                datetime.now(timezone.utc) + timedelta(milliseconds=3_600_000),
+                datetime.now(UTC) + timedelta(milliseconds=3_600_000),
             ),
         )
         other_cookie = "qbase_session=older-session"
@@ -188,7 +188,7 @@ class TestAuthThrottling:
         results = []
         for _ in range(4):
             results.append(change("wrong-wrong").status_code)
-        assert results[-1] == 429
+        assert results == [401, 401, 401, 429]
 
     def test_answers_a_lockout_at_qauth_with_429_and_its_retry_after(self, session: Session):
         try:
@@ -272,7 +272,7 @@ class TestSessionCookieFlags:
             assert old is not None
             # an expired value: the browser drops any plain-named cookie it holds
             assert old.value == ""
-            assert parsedate_to_datetime(old["expires"]).timestamp() < datetime.now(timezone.utc).timestamp()
+            assert parsedate_to_datetime(old["expires"]).timestamp() < datetime.now(UTC).timestamp()
             # the new cookie is a session
             got = me(session, {"cookie": f"__Host-qbase_session={fresh.value}"})
             assert got.status_code == 200

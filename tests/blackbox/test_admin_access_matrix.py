@@ -93,6 +93,25 @@ def test_answers_401_to_every_admin_route_without_a_session(w):
         assert res.status_code == 401, f"{method} {url}"
 
 
+def test_the_matrix_lists_every_admin_route_the_server_declares():
+    """A new /admin route in the server must be added to `routes` (and so be checked for non-admins)."""
+    import re
+
+    from conftest import REPO
+
+    source = (REPO / "src" / "qbase" / "admin" / "routes.py").read_text(encoding="utf-8")
+    declared = {
+        (m.group(1).upper(), "/admin" + re.sub(r"\{[^}]+\}", "{}", m.group(2)))
+        for m in re.finditer(r'@router\.(get|post|put|patch|delete)\("([^"]*)"', source)
+    }
+    ids = {"U": "U", "P": "P", "D": "D", "L": "L"}
+    listed = {
+        (method, re.sub(r"/(U|P|D|L)(?=/|$)", "/{}", url))
+        for method, url, _ in routes(ids["U"], ids["P"], ids["D"], ids["L"])
+    }
+    assert listed == declared, {"missing": sorted(declared - listed), "extra": sorted(listed - declared)}
+
+
 def test_answers_404_to_every_admin_route_for_non_admins_and_changes_nothing(w):
     before = snapshot(w)
     for who in (w.editor, w.viewer, w.loner):

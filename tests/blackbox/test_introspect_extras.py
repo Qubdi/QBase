@@ -15,9 +15,9 @@ import re
 from urllib.parse import urlsplit
 
 import pytest
+from introspect_pg import ENV, RecordingProxy, connection, create_database, drop_database, with_db
 
 from helpers import Session
-from introspect_pg import ENV, RecordingProxy, connection, create_database, drop_database, with_db
 
 pytestmark = pytest.mark.config(**ENV)
 

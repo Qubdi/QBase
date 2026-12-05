@@ -13,13 +13,13 @@ from __future__ import annotations
 
 import base64
 import re
+from urllib.parse import urlsplit
 
 import psycopg
 import pytest
+from introspect_pg import ENV, RecordingProxy, connection, create_database, drop_database, statements, with_db
 
 from helpers import Session
-from introspect_pg import ENV, RecordingProxy, connection, create_database, drop_database, statements, with_db
-from urllib.parse import urlsplit
 
 pytestmark = pytest.mark.config(**ENV)
 

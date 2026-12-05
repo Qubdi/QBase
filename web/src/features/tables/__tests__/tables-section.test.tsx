@@ -78,12 +78,13 @@ describe('EDT-103 EDT-109 the rows and the filter box', () => {
         expect(screen.getAllByText('Fields')).toHaveLength(1);
     });
 
-    it('opens the row of a table asked for from the canvas (EDT-111)', () => {
+    it('opens the row of a table asked for from the canvas (EDT-111)', async () => {
         const design = withTables(['orders', 'users']);
         const { store } = renderPanel(<TablesSection />, design, {});
         store.getState().showEntityInPanel(design.entities.order[1]);
-        // the store change reaches the open row
-        return screen.findByText('Fields');
+        // the store change reaches the open row, and only that row
+        expect(await screen.findByText('Fields')).toBeTruthy();
+        expect(screen.getAllByText('Fields')).toHaveLength(1);
     });
 
     it('shows a view tag and hides views while Database Views is off (EDT-108)', () => {

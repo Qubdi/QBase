@@ -19,7 +19,15 @@ export default defineConfig({
         ...base.test,
         environment: 'node',
         setupFiles: ['./src/test/perf/setup.ts'],
-        include: ['src/test/perf/**/*.perf.test.ts'],
+        include: [
+            'src/test/perf/**/*.perf.test.ts',
+            // these functional tests also hold a wall-clock limit that only runs when QBASE_PERF is set
+            'shared/__tests__/schema-desc.test.ts',
+            'shared/__tests__/reconcile-rename-pairing.test.ts',
+            'src/core/model/model.test.ts',
+            'src/formats/shared/layout.test.ts',
+            'src/formats/shared/design-builder.test.ts',
+        ],
         exclude: ['**/node_modules/**'],
         benchmark: {
             include: ['src/test/perf/**/*.bench.ts'],

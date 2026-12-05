@@ -124,16 +124,21 @@ class TestReadOnlyTransactionProtection:
             conn = await psycopg.AsyncConnection.connect(database_url, autocommit=True)
             try:
 
+                ran: list[str] = []
+
                 async def sneaky():
+                    ran.append("sneaky")
                     with pytest.raises(SCHEMA_ERR):
                         await conn.execute("CREATE TABLE sneaky (a int)")
 
                 await run(conn, sneaky)
 
                 async def again():
+                    ran.append("again")
                     await conn.execute("SELECT 1")  # the transaction is usable again after the failure
 
                 await run(conn, again)
+                assert ran == ["sneaky", "again"]
                 row = await (await conn.execute("select to_regclass('public.sneaky')")).fetchone()
                 assert row[0] is None
             finally:

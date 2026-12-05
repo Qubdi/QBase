@@ -180,7 +180,8 @@ describe('the first screen waits for the language (SHL-019)', () => {
     it('renders only after the language has loaded', async () => {
         let ready: () => void = () => undefined;
         await start(new Promise<void>((resolve) => (ready = resolve)));
-        await new Promise((r) => setTimeout(r, 30));
+        // let every pending promise settle: no real-time wait
+        for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
         expect(document.body.textContent).not.toContain('app started');
         ready();
         await waitFor(() =>

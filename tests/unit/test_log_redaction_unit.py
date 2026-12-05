@@ -31,6 +31,8 @@ class TestRequestLog:
         assert redact("/s/abc123") == "/s/[redacted]"
         assert redact("/s/abc123/events") == "/s/[redacted]/events"
         assert redact("/s/abc123?x=1") == "/s/[redacted]?x=[redacted]"
+        assert redact("/api/s/abc123") == "/api/s/[redacted]"
+        assert redact("/api/s/abc123/events?x=1") == "/api/s/[redacted]/events?x=[redacted]"
 
     def test_keeps_only_the_names_of_query_values(self):
         assert redact("/api/admin/users?q=a%40b.c&limit=5") == "/api/admin/users?q=[redacted]&limit=[redacted]"

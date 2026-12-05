@@ -11,6 +11,13 @@ import { seed, BASE, json } from './lib.js';
 // and comfortably 6-10. The default sits inside that; raise RATE together with LOAD_QAUTH_CPUS to look for the limit.
 const RATE = Number(__ENV.RATE || 6);
 
+// '2m' -> 120, '90s' -> 90, '1h' -> 3600: the health probe has to last as long as the logins do
+const seconds = (text) => {
+    const m = /^(\d+)(s|m|h)$/.exec(text);
+    return Number(m[1]) * { s: 1, m: 60, h: 3600 }[m[2]];
+};
+const LOGIN_SECONDS = 30 + seconds(__ENV.DURATION || '2m') + 10; // the three stages below
+
 export const options = {
     scenarios: {
         logins: {
@@ -31,7 +38,7 @@ export const options = {
             exec: 'health',
             rate: 10,
             timeUnit: '1s',
-            duration: '100s',
+            duration: `${LOGIN_SECONDS}s`,
             preAllocatedVUs: 5,
             maxVUs: 20,
         },

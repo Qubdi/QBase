@@ -127,9 +127,10 @@ class TestCryptoBoxContextBindingSec046:
         sealed = b.encrypt("token", "row-1")
         assert sealed.startswith("v3:")
         assert b.decrypt(sealed, "row-1") == "token"
-        with pytest.raises(Exception):
+        error = impl("qbase.introspect.crypto_box").CryptoError
+        with pytest.raises(error):
             b.decrypt(sealed, "row-2")
-        with pytest.raises(Exception):
+        with pytest.raises(error):
             b.decrypt(sealed)
 
     def test_still_writes_and_reads_v2_without_a_context(self):

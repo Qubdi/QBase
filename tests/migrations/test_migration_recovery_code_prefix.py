@@ -4,7 +4,6 @@ the old ways, in its own throwaway database (migration_runner.py applies the dri
 from __future__ import annotations
 
 import pytest
-
 from migration_runner import throwaway_db
 
 MIGRATION = "0026_recovery_code_hash_prefix"

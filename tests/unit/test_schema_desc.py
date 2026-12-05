@@ -5,9 +5,7 @@ Contract chosen: `canonical_type(raw: str) -> str`.
 
 from __future__ import annotations
 
-import time
-
-from helpers import impl
+from helpers import assert_scales_linearly, impl
 
 ALIASES = {"int4": "integer", "int": "integer", "character varying": "varchar"}
 
@@ -50,8 +48,6 @@ class TestCanonicalTypeArraySuffix:
             assert canonical_type(s) == f"{ALIASES.get(base, base)}{arrays}"
 
     def test_does_not_hang_on_a_very_long_run_of_brackets(self):
-        long = "[]" * 50_000 + "x"
-        start = time.perf_counter()
-        canonical_type(long)
+        canonical_type("[]" * 50_000 + "x")
         canonical_type("[]" * 50_000)
-        assert (time.perf_counter() - start) * 1000 < 100
+        assert_scales_linearly(lambda n: canonical_type("[]" * n + "x"), 5_000, 40_000)

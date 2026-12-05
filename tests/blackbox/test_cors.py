@@ -29,6 +29,13 @@ class TestCors:
         assert res.headers.get("access-control-allow-headers") == "content-type,content-encoding"
         assert res.text == ""
 
+    def test_answers_a_preflight_from_another_site_with_the_configured_origin_only(self, session: Session):
+        res = session.client.options(
+            "/diagrams", headers={"origin": "https://evil.example.com", "access-control-request-method": "PUT"}
+        )
+        assert res.headers.get("access-control-allow-origin") == ORIGIN
+        assert "evil.example.com" not in " ".join(res.headers.values())
+
     def test_allows_exactly_the_configured_origin_never_a_wildcard_and_varies_on_origin(self, session: Session):
         for origin in [ORIGIN, "https://evil.example.com"]:
             res = session.client.get("/health", headers={"origin": origin})
@@ -59,6 +66,8 @@ class TestCorsNoOrigin:
         assert res.headers.get("access-control-allow-credentials") is None
         preflight = session.client.options("/diagrams", headers={"origin": ORIGIN})
         assert preflight.status_code != 204
+        for name in ("allow-origin", "allow-methods", "allow-headers", "allow-credentials"):
+            assert preflight.headers.get(f"access-control-{name}") is None, name
 
 
 def login(s: Session, headers: dict[str, str], method: str = "POST"):

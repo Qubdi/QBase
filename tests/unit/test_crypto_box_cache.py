@@ -21,8 +21,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "blackbox"))
 
-import crypto_box_node as node_box  # noqa: E402
-from helpers import impl  # noqa: E402
+import crypto_box_node as node_box
+
+from helpers import impl
 
 
 def crypto():
@@ -53,13 +54,29 @@ class TestCryptoBoxFor:
             assert box.decrypt(box.encrypt("x")) == "x"
         assert calls[0] == 0
 
+    def test_runs_scrypt_exactly_once_for_any_number_of_old_values(self, monkeypatch):
+        mod = crypto()
+        secret = "a-secret-of-32-chars-or-more-yes!"
+        olds = [node_box.legacy(secret, "p", plain) for plain in ("one", "two", "three")]
+        calls = [0]
+        real = hashlib.scrypt
+
+        def counted(*a, **k):
+            calls[0] += 1
+            return real(*a, **k)
+
+        monkeypatch.setattr(hashlib, "scrypt", counted)
+        box = mod.CryptoBox(secret, "p")
+        assert [box.decrypt(o) for o in olds] == ["one", "two", "three"]
+        assert calls[0] == 1
+
     def test_keeps_secrets_apart(self):
         mod = crypto()
         a = mod.crypto_box_for("first-secret-16-chars")
         b = mod.crypto_box_for("second-secret-16-chars")
         assert a is not b
         sealed = a.encrypt("hunter2")
-        with pytest.raises(Exception):
+        with pytest.raises(crypto().CryptoError):
             b.decrypt(sealed)
         assert a.decrypt(sealed) == "hunter2"
 

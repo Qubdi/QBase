@@ -105,7 +105,8 @@ const settle = () =>
 
 const wait = () =>
     act(async () => {
-        await new Promise((r) => setTimeout(r, 40));
+        // let every pending promise settle: no real-time wait
+        for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
     });
 
 const openAndEdit = async (
@@ -234,13 +235,17 @@ describe('QBS-039 a 409 shows the conflict with Overwrite; a save that landed un
         const view = await openAndEdit(sync);
         await act(() => flushPendingSave());
         await act(async () => {
-            await new Promise((r) => setTimeout(r, 40));
+            // let every pending promise settle: no real-time wait
+            for (let i = 0; i < 10; i++)
+                await new Promise((r) => setTimeout(r, 0));
         });
         expect(held.seen!.status).toBe('error');
         expect(held.seen!.overwrite).toBeTypeOf('function');
         await act(async () => {
             held.seen!.overwrite!();
-            await new Promise((r) => setTimeout(r, 40));
+            // let every pending promise settle: no real-time wait
+            for (let i = 0; i < 10; i++)
+                await new Promise((r) => setTimeout(r, 0));
         });
         expect(getBaseUpdatedAt('local-1')).toBe('v9');
         expect(sync).toHaveBeenCalledTimes(2);
@@ -257,12 +262,16 @@ describe('QBS-039 a 409 shows the conflict with Overwrite; a save that landed un
         const view = await openAndEdit(sync);
         await act(() => flushPendingSave());
         await act(async () => {
-            await new Promise((r) => setTimeout(r, 40));
+            // let every pending promise settle: no real-time wait
+            for (let i = 0; i < 10; i++)
+                await new Promise((r) => setTimeout(r, 0));
         });
         getDiagram.mockRejectedValueOnce(new Error('offline'));
         await act(async () => {
             held.seen!.overwrite!();
-            await new Promise((r) => setTimeout(r, 40));
+            // let every pending promise settle: no real-time wait
+            for (let i = 0; i < 10; i++)
+                await new Promise((r) => setTimeout(r, 0));
         });
         // it is told again that the save failed, and can be tried again
         expect(held.seen!.status).toBe('error');
@@ -283,7 +292,9 @@ describe('QBS-039 a 409 shows the conflict with Overwrite; a save that landed un
         remote = { updatedAt: 'v5', content: sent };
         await act(() => flushPendingSave());
         await act(async () => {
-            await new Promise((r) => setTimeout(r, 40));
+            // let every pending promise settle: no real-time wait
+            for (let i = 0; i < 10; i++)
+                await new Promise((r) => setTimeout(r, 0));
         });
         expect(getBaseUpdatedAt('local-1')).toBe('v5');
         expect(sync).toHaveBeenCalledTimes(2);

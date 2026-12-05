@@ -12,14 +12,13 @@ from __future__ import annotations
 
 import re
 import threading
-import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 import pytest
 
-from helpers import SAMPLE_CONTENT, Session, TestUser
+from helpers import SAMPLE_CONTENT, Session, TestUser, wait_for_lock_waiter
 
 MAX_LISTED_LINKS = 200
 MAX_ACTIVE_LINKS = 100
@@ -30,7 +29,7 @@ def lock_key(diagram_id: str) -> str:
 
 
 def iso(dt: datetime) -> str:
-    return dt.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return dt.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 class W:
@@ -112,8 +111,8 @@ class TestManagement:
 
     def test_keeps_working_links_on_the_list_when_many_revoked_ones_are_newer(self, w):
         churned = w.s.create_diagram(w.owner, "Churned")
-        old = datetime.now(timezone.utc) - timedelta(hours=24)
-        now = datetime.now(timezone.utc)
+        old = datetime.now(UTC) - timedelta(hours=24)
+        now = datetime.now(UTC)
         w.insert_links(
             churned,
             [("churned-old-1", old, None), ("churned-old-2", old, None)]
@@ -139,7 +138,7 @@ class TestManagement:
 
             t = threading.Thread(target=create)
             t.start()
-            time.sleep(0.3)
+            wait_for_lock_waiter(w.url)
             assert "res" not in result
             # it carries on once the other is done, and counts what that left
             other.execute("select pg_advisory_unlock(hashtextextended(%s, 0))", (lock_key(racing),))
@@ -176,7 +175,7 @@ class TestManagement:
 
     def test_changes_access_expiry_and_live_and_clears_expiry_with_null(self, w):
         link_id = w.create_link(w.owner).json()["id"]
-        soon = iso(datetime.now(timezone.utc) + timedelta(hours=1))
+        soon = iso(datetime.now(UTC) + timedelta(hours=1))
 
         def patch(payload):
             return w.s.client.patch(f"/diagrams/{w.id}/share-links/{link_id}", headers=w.editor.headers, json=payload)
@@ -288,7 +287,7 @@ class TestPublicRoute:
         assert w.open(made["token"]).status_code == 404
 
     def test_404s_once_the_link_has_expired(self, w):
-        made = w.create_link(w.owner, {"expiresAt": iso(datetime.now(timezone.utc) + timedelta(hours=1))}).json()
+        made = w.create_link(w.owner, {"expiresAt": iso(datetime.now(UTC) + timedelta(hours=1))}).json()
         assert w.open(made["token"]).status_code == 200
         w.sql("update share_links set expires_at = now() - interval '1 second' where id = %s", (made["id"],))
         assert w.open(made["token"]).status_code == 404
@@ -346,7 +345,7 @@ class TestPublicRoute:
 
             t = threading.Thread(target=regenerate)
             t.start()
-            time.sleep(0.3)
+            wait_for_lock_waiter(w.url)
             tx.commit()
             t.join(30)
         res = result["res"]
@@ -389,8 +388,9 @@ class TestShareRateLimit:
 
     @pytest.mark.config(SHARE_RATE_LIMIT="1")
     def test_does_not_rate_limit_the_authenticated_api(self, session: Session):
+        user = session.register_user("limit-check@example.com")
         for _ in range(4):
-            assert session.client.get("/health").status_code == 200
+            assert session.client.get("/auth/me", headers=user.headers).status_code == 200
 
 
 def hit(session: Session, forwarded_for: str) -> int:

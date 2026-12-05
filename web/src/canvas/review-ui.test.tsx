@@ -56,7 +56,8 @@ describe('review ui 3: Escape that a popover took does not close the table card'
         expect(screen.queryByTestId('editor')).toBeInTheDocument();
         fireEvent.keyDown(document.body, { key: 'Escape' });
         expect(screen.queryByTestId('editor')).toBeNull();
-        expect(store).toBeDefined();
+        // nothing was deleted by either Escape
+        expect(store.getState().design.entities.order).toContain(s.users);
     });
 });
 

@@ -15,7 +15,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 import pytest
@@ -104,7 +104,7 @@ class TestLiveViewersCountedInPostgres:
             async with two_dbs(database_url) as (a, _b):
                 v, link = viewers(), link_id()
                 c = caps(max_per_link=1, ttl_ms=1000)
-                t0 = datetime.now(timezone.utc)
+                t0 = datetime.now(UTC)
 
                 def at(ms: int):
                     return t0 + timedelta(milliseconds=ms)
@@ -141,7 +141,7 @@ class TestLiveViewersCountedInPostgres:
         async def go():
             async with two_dbs(database_url) as (a, _b):
                 v = viewers()
-                old = datetime.now(timezone.utc) - timedelta(hours=1)
+                old = datetime.now(UTC) - timedelta(hours=1)
                 await v.acquire_viewer(a, link, "10.6.0.1", caps(ttl_ms=1000), old)
                 live = await v.acquire_viewer(a, link, "10.6.0.2", caps())
                 assert await v.purge_expired_viewers(a) >= 1

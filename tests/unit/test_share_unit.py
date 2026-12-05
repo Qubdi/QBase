@@ -12,11 +12,11 @@ Contract chosen:
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from helpers import impl
 
-NOW = datetime(2026, 1, 1, tzinfo=timezone.utc)
+NOW = datetime(2026, 1, 1, tzinfo=UTC)
 USER = {"id": "u", "email": "u@x.co", "is_admin": False, "must_change_password": False, "mfa_enabled": False}
 
 
@@ -38,7 +38,7 @@ def link(**over):
         "expires_at": None,
         "live": False,
         "created_by": None,
-        "created_at": datetime(2025, 1, 1, tzinfo=timezone.utc),
+        "created_at": datetime(2025, 1, 1, tzinfo=UTC),
         "revoked_at": None,
         **over,
     }
@@ -46,7 +46,7 @@ def link(**over):
 
 
 def day(text: str) -> datetime:
-    return datetime.fromisoformat(text).replace(tzinfo=timezone.utc)
+    return datetime.fromisoformat(text).replace(tzinfo=UTC)
 
 
 class TestTokens:

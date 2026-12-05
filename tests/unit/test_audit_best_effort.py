@@ -62,4 +62,6 @@ def test_is_swallowed_and_logged_on_the_plain_db(session: Session, database_url,
 
     with psycopg.connect(database_url, autocommit=True) as conn, broken(conn), caplog.at_level(logging.ERROR):
         asyncio.run(go())
-    assert caplog.records
+    assert any(
+        r.levelno == logging.ERROR and r.getMessage().startswith("Audit row lost (user.sign_in)") for r in caplog.records
+    ), [r.getMessage() for r in caplog.records]

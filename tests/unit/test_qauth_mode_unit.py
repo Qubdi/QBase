@@ -295,10 +295,11 @@ class TestAuthProviderQauth:
             ("old@example.com", "x", False),
         )
         ctx.qauth.add("old@example.com", "Pw-from-QAuth-1!", verified=False)
+        ended_before = len(ctx.qauth.logged_out)
         refused, _ = ctx.sign_in("old@example.com")
         assert refused.status_code == 403
         assert refused.json() == {"error": "account_exists"}
-        assert len(ctx.qauth.logged_out) > 0  # the QAuth sign-in made for it is ended
+        assert len(ctx.qauth.logged_out) == ended_before + 1  # the QAuth sign-in made for it is ended
         ctx.qauth.people["old@example.com"]["verified"] = True
         ok, _ = ctx.sign_in("old@example.com")
         assert ok.status_code == 200
@@ -347,9 +348,10 @@ class TestAuthProviderQauth:
     def test_signs_out_at_qauth_too(self, ctx):
         ctx.qauth.add("out@example.com")
         _, cookie = ctx.sign_in("out@example.com")
+        ended_before = len(ctx.qauth.logged_out)
         res = ctx.request("POST", "/auth/logout", headers={"cookie": cookie})
         assert res.status_code == 200
-        assert len(ctx.qauth.logged_out) > 0
+        assert len(ctx.qauth.logged_out) == ended_before + 1
         assert ctx.me(cookie).status_code == 401
         assert len(ctx.qauth.refresh_tokens) == len([e for e in ctx.qauth.refresh_tokens.values() if e != "out@example.com"])
 

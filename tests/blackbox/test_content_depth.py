@@ -14,7 +14,6 @@ One app for the file (beforeAll -> module_session).
 from __future__ import annotations
 
 import pytest
-from datetime import datetime, timezone
 
 from helpers import Session
 
@@ -92,9 +91,12 @@ class TestADiagramNestedFarTooDeep:
     def test_is_refused_with_400_on_update(self, module_session, world):
         s = module_session
         diagram_id = s.create_diagram(world["user"], "Fine")
+        # the real copy this save is based on, so the only fault is the depth
+        current = s.client.get(f"/diagrams/{diagram_id}", headers=world["user"].headers).json()["updatedAt"]
         res = s.client.put(
             f"/diagrams/{diagram_id}",
             headers={**world["user"].headers, **JSON_HEADERS},
-            content=deep_body(f'"baseUpdatedAt":"{datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3]}Z",'),
+            content=deep_body(f'"baseUpdatedAt":"{current}",'),
         )
         assert res.status_code == 400
+        assert "deeper than" in res.text, res.text

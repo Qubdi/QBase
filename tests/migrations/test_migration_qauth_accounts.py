@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import psycopg
 import pytest
-
 from migration_runner import throwaway_db
 
 MIGRATION = "0032_qauth_accounts"

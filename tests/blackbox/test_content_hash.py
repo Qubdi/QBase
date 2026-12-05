@@ -107,7 +107,7 @@ class TestTheStoredContentHash:
     def test_is_not_worked_out_again_by_reading_the_diagram_published_or_not(self, module_session, world):
         s = module_session
         read_leaves_hash_alone(s, world)
-        publish(s, world)
+        assert publish(s, world).status_code == 201
         read_leaves_hash_alone(s, world)
         read_leaves_hash_alone(s, world)
 
@@ -135,7 +135,7 @@ class TestTheStoredContentHash:
     ):
         s = module_session
         # the hash is only needed to compare with a published version
-        publish(s, world)
+        assert publish(s, world).status_code == 201
         # content is not part of the request, so the save cannot hash it; the
         # reply (which compares with the published version) does, and stores it
         assert put(s, world, {"title": "Only the title"}).status_code == 200

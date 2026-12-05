@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 import pytest
@@ -97,7 +97,7 @@ class TestLastSignInAndWhoIsSignedIn:
 
     def test_reports_the_sessions_last_use_as_their_last_activity(self, w):
         bob = person(w, "bob@example.com")
-        when = (datetime.now(timezone.utc) - timedelta(hours=3)).replace(microsecond=0)
+        when = (datetime.now(UTC) - timedelta(hours=3)).replace(microsecond=0)
         w.conn.execute("update sessions set last_seen_at = %s where user_id = %s", (when, bob.id))
         got = datetime.fromisoformat(listed(w, bob.id)["lastActiveAt"])
         assert got == when
@@ -106,7 +106,7 @@ class TestLastSignInAndWhoIsSignedIn:
         cara = person(w, "cara@example.com")
         w.conn.execute(
             "update sessions set expires_at = %s where user_id = %s",
-            (datetime.now(timezone.utc) - timedelta(seconds=60), cara.id),
+            (datetime.now(UTC) - timedelta(seconds=60), cara.id),
         )
         row = listed(w, cara.id)
         assert row["lastLoginAt"] is not None
@@ -144,7 +144,7 @@ class TestGetUserSessions:
         finn = person(w, "finn@example.com")
         w.conn.execute(
             "update sessions set expires_at = %s where user_id = %s",
-            (datetime.now(timezone.utc) - timedelta(seconds=1), finn.id),
+            (datetime.now(UTC) - timedelta(seconds=1), finn.id),
         )
         assert call(w, w.admin, "GET", f"/admin/users/{finn.id}/sessions").json() == []
 
@@ -198,7 +198,7 @@ class TestDeleteUserSessions:
         kim = person(w, "kim@example.com")
         w.conn.execute(
             "update sessions set expires_at = %s where user_id = %s",
-            (datetime.now(timezone.utc) - timedelta(seconds=1), kim.id),
+            (datetime.now(UTC) - timedelta(seconds=1), kim.id),
         )
         before = len(rows_for(w, "user.sign_out"))
         res = call(w, w.admin, "DELETE", f"/admin/users/{kim.id}/sessions")

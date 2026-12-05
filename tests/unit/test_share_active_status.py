@@ -8,14 +8,14 @@ instant of expiry already counts as expired.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
 
 from helpers import impl
 
-NOW = datetime(2026, 10, 16, 12, 0, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 10, 16, 12, 0, 0, tzinfo=UTC)
 
 
 def at(minutes: int) -> datetime:

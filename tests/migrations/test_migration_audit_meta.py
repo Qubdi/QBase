@@ -9,7 +9,6 @@ import json
 
 import psycopg
 import pytest
-
 from migration_helpers import apply_before, apply_through, drop_database, fresh_database, url_for
 
 MIGRATION = "0016_audit_meta_and_sign_in_tracking"
@@ -84,6 +83,20 @@ class TestAuditLogMeta:
     def test_takes_nothing_or_a_small_object(self, world):
         self.insert(world, None)
         self.insert(world, '{"projectId":"p1","name":"Billing"}')
+
+    def test_takes_a_stored_text_of_1023_and_1024_bytes_and_refuses_1025(self, world):
+        # jsonb stores {"name": "..."} as 12 bytes of frame plus the value
+        for size, ok in ((1023, True), (1024, True), (1025, False)):
+            meta = json.dumps({"name": "x" * (size - 12)})
+            if ok:
+                self.insert(world, meta)
+                stored = world["conn"].execute(
+                    "select max(octet_length(meta::text)) from audit_log where meta is not null"
+                ).fetchone()[0]
+                assert stored >= size
+            else:
+                with pytest.raises(psycopg.errors.CheckViolation):
+                    self.insert(world, meta)
 
     @pytest.mark.parametrize(
         ("what", "meta"),

@@ -14,7 +14,7 @@ import pytest
 
 from helpers import Session, TestUser
 
-BOM = "﻿"
+BOM = "\ufeff"
 HEADER = "time_utc,who,action,diagram,project,target_user,details\r\n"
 
 

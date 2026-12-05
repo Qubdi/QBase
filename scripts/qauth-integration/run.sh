@@ -15,7 +15,12 @@ export LIVE_QAUTH_PORT="${LIVE_QAUTH_PORT:-$(free_port)}" LIVE_QBASE_PORT="${LIV
 cleanup() { docker rm -f $QA $QDB $QB $BDB >/dev/null 2>&1 || true; docker network rm $NET >/dev/null 2>&1 || true; }
 trap cleanup EXIT; cleanup
 HERE="$(cd "$(dirname "$0")" && pwd)"; QBASE_ROOT="$(cd "$HERE/../.." && pwd)"
-QAUTH_IMAGE="${QAUTH_IMAGE:-qubdi/qauth}:${QAUTH_VERSION:-1.0.1}"
+# the default release is pinned by digest; naming another release or image skips the pin
+if [ -z "${QAUTH_VERSION:-}" ] && [ -z "${QAUTH_IMAGE:-}" ]; then
+    QAUTH_IMAGE="qubdi/qauth:1.0.1@sha256:8e5218b0d8112ef640d4bb0922563b6c6ef7ac74a20d4cb8b546813cdbc492ba"
+else
+    QAUTH_IMAGE="${QAUTH_IMAGE:-qubdi/qauth}:${QAUTH_VERSION:-1.0.1}"
+fi
 docker pull -q "$QAUTH_IMAGE" >/dev/null
 docker network create $NET >/dev/null
 docker run -d --name $QDB --network $NET -e POSTGRES_USER=qauth -e POSTGRES_PASSWORD=live -e POSTGRES_DB=qauth postgres:19@sha256:766ddae4967301b9802b341bb596905f11dd5c558149690a7a4d80c2f61bbcf9 >/dev/null

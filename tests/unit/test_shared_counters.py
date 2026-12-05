@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import time
 
 import psycopg
 import pytest
@@ -85,11 +84,12 @@ class TestCounterStore:
         async def go():
             async with two_dbs(database_url) as (a, _b):
                 store = mod("lib.counters").create_db_counters(a)
-                await store.hit("t:expire", 150)
-                await store.hit("t:expire", 150)
-                await asyncio.sleep(0.25)
+                await store.hit("t:expire", 60_000)
+                await store.hit("t:expire", 60_000)
+                # close the window now instead of waiting for it
+                pg.execute("update rate_counters set expires_at = now() - interval '1 second' where \"key\" = 't:expire'")
                 assert await store.peek("t:expire") is None
-                assert (await store.hit("t:expire", 150)).count == 1
+                assert (await store.hit("t:expire", 60_000)).count == 1
 
         run(go())
 
@@ -132,9 +132,9 @@ class TestCounterStore:
         async def go():
             async with two_dbs(database_url) as (a, _b):
                 store = mod("lib.counters").create_db_counters(a)
-                await store.hit("t:purge-old", 50)
+                await store.hit("t:purge-old", 60_000)
                 await store.hit("t:purge-live", 60_000)
-                await asyncio.sleep(0.15)
+                pg.execute("update rate_counters set expires_at = now() - interval '1 second' where \"key\" = 't:purge-old'")
                 assert await mod("maintenance").purge_expired_counters(a) >= 1
 
         run(go())
@@ -239,8 +239,12 @@ class TestDriftCheckLock:
                         assert len(rows) == 1
                         for (pid,) in rows:
                             conn.execute("select pg_terminate_backend(%s)", (pid,))
-                    await asyncio.sleep(0.2)
-                    taken = await hold(a, diagram)
+                    taken = None
+                    for _ in range(100):  # the server drops the dead holder's lock a moment after
+                        taken = await hold(a, diagram)
+                        if taken is not None:
+                            break
+                        await asyncio.sleep(0.05)
                     assert taken is not None
                     await taken()
                     # releasing on the dead connection must not raise

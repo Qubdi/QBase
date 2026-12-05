@@ -44,7 +44,7 @@ describe('browser finding 3: a preview-only table comes into view', () => {
         await waitFor(() =>
             expect(
                 container.querySelector(`[data-id="${parts.entity.id}"]`)
-            ).toBeTruthy()
+            ).toBeInTheDocument()
         );
         await waitFor(() => expect(camera.fit).toHaveBeenCalled());
         // measured, so the minimap can draw it

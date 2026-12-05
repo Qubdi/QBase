@@ -22,8 +22,7 @@ import http.server
 import json
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from urllib.parse import urlsplit, urlunsplit
 
 import httpx
@@ -88,10 +87,14 @@ class CountingProxy(FaultProxy):
     def __init__(self, host: str, port: int) -> None:
         self.count = 0
         self.delay = 0.0
+        # when set, every connection waits here until the event is set: a check stays running for as long as the test wants
+        self.hold: threading.Event | None = None
         super().__init__(host, port)
 
     def _pipe(self, client):  # type: ignore[override]
         self.count += 1
+        if self.hold is not None:
+            self.hold.wait(60)
         if self.delay:
             time.sleep(self.delay)
         super()._pipe(client)
@@ -171,6 +174,7 @@ def fresh(w):
     """Node's beforeEach: a fresh customer database, no drift history or settings, the proxy open and counting from 0."""
     w.proxy.set_mode("ok")
     w.proxy.delay = 0.0
+    w.proxy.hold = None
     with psycopg.connect(w.admin_url, autocommit=True) as a:
         a.execute(f"drop database if exists {CUSTOMER} with (force)")
         a.execute(f"create database {CUSTOMER} template {TEMPLATE}")
@@ -450,11 +454,12 @@ class TestWhatACheckFinds:
             put(w, w.owner, settings(w, sourceKeys={"tables": {customers["id"]: "public.customers"}, "columns": {}}))
             assert check(w).json()["status"] == "clean"
         finally:
-            s.client.put(
+            restored = s.client.put(
                 f"/diagrams/{d}",
                 headers=owner.headers,
-                json=s.with_base(owner, d, {**DIAGRAM, "projectId": s.project_for()}),
+                json=s.with_base(owner, d, {"content": DIAGRAM["content"]}),
             )
+            assert restored.status_code == 200, restored.text
 
 
 # -- failures ----------------------------------------------------------------------------------------------------
@@ -788,14 +793,18 @@ class TestOpeningADiagramReusesARecentReport:
 class TestConcurrency:
     def test_does_not_run_two_checks_of_one_diagram_at_once(self, w):
         put(w, w.owner, settings(w))
-        w.proxy.delay = 0.15
+        hold = w.proxy.hold = threading.Event()
 
         def run(_):
             with httpx.Client(base_url=w.s.base_url, timeout=60) as c:
                 return check(w, client=c)
 
         with ThreadPoolExecutor(2) as pool:
-            a, b = list(pool.map(run, range(2)))
+            futures = [pool.submit(run, i) for i in range(2)]
+            # the one that got in is held at the database, so the first answer is the refusal of the other
+            wait(futures, timeout=30, return_when=FIRST_COMPLETED)
+            hold.set()
+            a, b = [f.result() for f in futures]
         assert sorted([a.status_code, b.status_code]) == [200, 409]
         busy = a if a.status_code == 409 else b
         assert busy.json()["error"] == "already_running"
@@ -804,14 +813,18 @@ class TestConcurrency:
         ids = [w.diagram_id] + [new_diagram(w) for _ in range(MAX_CONCURRENT_DRIFT_CHECKS)]
         for i in ids:
             put(w, w.owner, settings(w), diagram_id=i)
-        w.proxy.delay = 0.15
+        hold = w.proxy.hold = threading.Event()
 
         def run(i):
             with httpx.Client(base_url=w.s.base_url, timeout=60) as c:
                 return check(w, diagram_id=i, client=c)
 
         with ThreadPoolExecutor(len(ids)) as pool:
-            res = list(pool.map(run, ids))
+            futures = [pool.submit(run, i) for i in ids]
+            # the allowed checks are held at the database, so the first answer is the refusal of the one over the cap
+            wait(futures, timeout=30, return_when=FIRST_COMPLETED)
+            hold.set()
+            res = [f.result() for f in futures]
         busy = [r for r in res if r.status_code == 429]
         assert len(busy) == 1
         assert busy[0].json()["error"] == "drift_busy"

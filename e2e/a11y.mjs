@@ -48,15 +48,26 @@ if (!process.env.SKIP_BUILD) {
 const server = spawn(
     'npx',
     ['vite', 'preview', '--port', String(PORT), '--strictPort'],
-    { stdio: 'ignore', cwd: 'web' }
+    // the preview server's errors (a busy port, for one) must show in the log
+    { stdio: ['ignore', 'ignore', 'inherit'], cwd: 'web' }
 );
+let serverExited = false;
+server.on('exit', () => (serverExited = true));
 process.on('exit', () => server.kill());
-for (let i = 0; i < 40; i += 1) {
-    const up = await fetch(BASE)
+// --strictPort makes our server exit when the port is taken; give it the time to do so before asking, so that an
+// old server on that port is never mistaken for ours
+await new Promise((r) => setTimeout(r, 1500));
+let serverUp = false;
+for (let i = 0; i < 40 && !serverExited; i += 1) {
+    serverUp = await fetch(BASE)
         .then((r) => r.ok)
         .catch(() => false);
-    if (up) break;
+    if (serverUp) break;
     await new Promise((r) => setTimeout(r, 500));
+}
+if (serverExited || !serverUp) {
+    console.error(`the preview server did not start on ${BASE}`);
+    process.exit(1);
 }
 browser = await chromium.launch();
 

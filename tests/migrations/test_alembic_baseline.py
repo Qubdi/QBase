@@ -11,7 +11,6 @@ import threading
 
 import psycopg
 import pytest
-
 from migration_runner import journal_tags, throwaway_db
 
 HEAD = "0032"
@@ -112,7 +111,7 @@ def test_two_servers_starting_together_take_turns():
         def run() -> None:
             try:
                 migrate(mig)
-            except BaseException as err:  # noqa: BLE001
+            except BaseException as err:
                 errors.append(err)
 
         threads = [threading.Thread(target=run) for _ in range(2)]
@@ -135,7 +134,7 @@ def test_a_failing_migration_leaves_the_database_as_it_was(monkeypatch):
             return out + ["select * from a_table_that_is_not_there"] if tag.startswith("0010") else out
 
         monkeypatch.setattr(m, "statements", broken)
-        with pytest.raises((psycopg.errors.UndefinedTable, Exception)):
+        with pytest.raises(psycopg.errors.UndefinedTable):
             migrate(mig)
         monkeypatch.undo()
         # the whole run was one transaction: not even 0000 is left

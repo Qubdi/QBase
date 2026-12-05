@@ -24,10 +24,11 @@ QADB="qbtest-qadb-$ID"
 QA="qbtest-qauth-$ID"
 SRCDB="qbtest-srcdb-$ID"
 APP="qbtest-app-$ID"
-PGIMG="postgres:19-alpine"
+PGIMG="postgres:19-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f"
 BUILT=0
 SECRETS="/tmp/qbtest-$ID.env"
-PW_CACHE="${PW_CACHE:-/tmp/qbase-e2e-pw}"
+# the folder is named after the lockfile, so a changed lockfile never reuses an old install
+PW_CACHE="${PW_CACHE:-/tmp/qbase-e2e-pw}-$(sha256sum e2e/package-lock.json | cut -c1-12)"
 mkdir -p "$PW_CACHE"
 
 cleanup() {
@@ -54,7 +55,9 @@ else
         docker build -q -f server/Dockerfile -t qbtest-app . >/dev/null || exit 1
     fi
 fi
+# the default release is pinned by digest; naming another release with QAUTH_VERSION skips the pin
 QAUTH_IMAGE="qubdi/qauth:${QAUTH_VERSION:-1.0.1}"
+[ -z "${QAUTH_VERSION:-}" ] && QAUTH_IMAGE="qubdi/qauth:1.0.1@sha256:8e5218b0d8112ef640d4bb0922563b6c6ef7ac74a20d4cb8b546813cdbc492ba"
 
 if [ -z "${REUSE:-}" ]; then
 APP_PW="$(openssl rand -hex 12)"
@@ -88,7 +91,7 @@ docker run -d --name "$QA" --network "$NET" \
     -e QAUTH_REFRESH_IN_BODY=true \
     -e QAUTH_TRUSTED_PROXIES=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16 "$QAUTH_IMAGE" >/dev/null || exit 1
 i=0
-until docker run --rm --network "$NET" python:3.14-slim python -c "import urllib.request as u;u.urlopen('http://$QA:8080/auth/health',timeout=3)" >/dev/null 2>&1; do
+until docker run --rm --network "$NET" python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 python -c "import urllib.request as u;u.urlopen('http://$QA:8080/auth/health',timeout=3)" >/dev/null 2>&1; do
     i=$((i + 1))
     [ "$i" -gt 60 ] && { echo "QAuth did not start"; docker logs "$QA" | tail -20; exit 1; }
     sleep 1

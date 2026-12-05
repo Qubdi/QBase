@@ -13,6 +13,6 @@ bash scripts/audit.sh                          known vulnerabilities in the lock
 ```
 
 `run-tests.sh` runs pytest on Python 3.14 in Docker (`Dockerfile.test`), starts a throwaway PostgreSQL, and mounts the
-host's Node, which runs the fake QAuth. `tests/conftest.py` starts the fake QAuth and the target and
+host's Node (Node 24 is required to run the Python tests: the fake QAuth and the crypto reference are Node scripts), which runs the fake QAuth. `tests/conftest.py` starts the fake QAuth and the target and
 restarts the target per `@pytest.mark.config(...)` group. `tests/helpers.py` ports `node-reference:server/test/helpers.ts`;
-`tests/faults.py` is a proxy that makes the database refuse or hang. `tests/_spec/` holds the manifest and fixtures.
+`tests/harness/` checks the test doubles themselves (the fake QAuth), apart from the product tests. `tests/faults.py` is a proxy that makes the database refuse or hang. `tests/_spec/` holds the manifest and fixtures.

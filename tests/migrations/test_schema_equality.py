@@ -10,6 +10,7 @@ import re
 from typing import Any
 
 import pytest
+from migration_runner import throwaway_db
 from sqlalchemy import CheckConstraint, ForeignKeyConstraint, PrimaryKeyConstraint, UniqueConstraint
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import ENUM
@@ -17,7 +18,6 @@ from sqlalchemy.sql import operators
 from sqlalchemy.sql.elements import UnaryExpression
 
 from helpers import impl
-from migration_runner import throwaway_db
 
 LAST_MIGRATION = "0032_qauth_accounts"
 DIALECT = postgresql.dialect()

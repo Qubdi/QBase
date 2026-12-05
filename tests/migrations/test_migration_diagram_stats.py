@@ -8,7 +8,6 @@ import json
 
 import psycopg
 import pytest
-
 from migration_helpers import apply_before, apply_through, drop_database, fresh_database, url_for
 
 MIGRATION = "0022_diagram_stats"
@@ -86,3 +85,7 @@ def test_keeps_the_numbers_current_when_the_content_is_saved(world):
     got = stats(conn, world["empty"])
     assert got["tableCount"] == 2
     assert got["databaseType"] == "mysql"
+    # the columns the new content does not name are blank, not left from before
+    assert got["databaseEdition"] is None
+    assert got["relationshipCount"] == 0
+    assert got["createdAt"] is None

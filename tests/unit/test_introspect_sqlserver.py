@@ -337,5 +337,5 @@ def test_db_006_a_schema_filter_keeps_only_the_alias_types_of_that_schema(world)
 
 
 def test_fails_with_wrong_credentials(world):
-    with pytest.raises(Exception):  # noqa: B017  (any refusal; the module is already imported)
+    with pytest.raises(Exception):
         run(world, world.m.connect_sql_server(params(password="wrong-password"), TARGET))
