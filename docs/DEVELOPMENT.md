@@ -36,6 +36,3 @@ before a release.
 | `e2e/run-server-flows.sh` | Flows of server mode against a throwaway database (needs Docker; builds the image of this checkout) |
 | `e2e/run-a11y.sh` | Accessibility audit (axe-core and keyboard checks) |
 | `e2e/run-perf.sh` | Timings on large diagrams (`SIZES=50,200`) |
-
-The scripts in `e2e/visual/` compare screens of two running builds side by side; they are
-a development aid and run by hand.
