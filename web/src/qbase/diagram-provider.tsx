@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/platform/ui/button';
 import { Spinner } from '@/platform/ui/spinner';
 import { useToast } from '@/platform/toast/use-toast';
 import {
@@ -17,6 +18,8 @@ import { OtherTabWatch } from './other-tab-watch';
 type Loaded =
     | { status: 'loading' }
     | { status: 'missing' }
+    /** reading storage failed; the diagram may well exist, so this is not "missing" */
+    | { status: 'error' }
     | {
           status: 'ready';
           /** which load this is: a reload from storage remounts the editor */
@@ -119,7 +122,7 @@ export const DiagramProvider: React.FC<
                 warnings: found.warnings,
                 filter,
             });
-        })().catch(() => !cancelled && settle({ status: 'missing' }));
+        })().catch(() => !cancelled && settle({ status: 'error' }));
         return () => {
             cancelled = true;
         };
@@ -129,6 +132,20 @@ export const DiagramProvider: React.FC<
         return (
             <div className="flex h-dvh w-dvw items-center justify-center">
                 <Spinner size="large" className="text-primary" />
+            </div>
+        );
+    if (loaded.status === 'error')
+        return (
+            <div
+                role="alert"
+                className="flex h-dvh w-dvw flex-col items-center justify-center gap-3 p-6 text-center text-sm"
+            >
+                <p className="max-w-md">
+                    {t('qubdi.workspace.autosave.loadFailed')}
+                </p>
+                <Button onClick={() => setReloads((n) => n + 1)}>
+                    {t('qubdi.workspace.autosave.loadRetry')}
+                </Button>
             </div>
         );
     if (loaded.status === 'missing' || !openId) return <>{fallback}</>;

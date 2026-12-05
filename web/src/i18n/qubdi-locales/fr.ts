@@ -1360,6 +1360,12 @@ export const fr = {
                 'Ce diagramme a été modifié dans un autre onglet. Rechargez la page pour voir les changements ; enregistrer ici les remplacera.',
             volatile:
                 'Ce navigateur bloque le stockage : les modifications ne sont pas enregistrées. Exportez votre diagramme avant de partir.',
+            storageFailed:
+                "La base de données du navigateur n'a pas pu être préparée, vos diagrammes enregistrés ne peuvent donc pas encore être affichés. Rien n'a été supprimé.",
+            storageRetry: 'Réessayer',
+            loadFailed:
+                'Impossible de charger ce diagramme. Il est toujours enregistré ; le problème peut être temporaire.',
+            loadRetry: 'Réessayer',
             notSavedRetry: 'Non enregistré. Cliquez pour réessayer',
             unsaved: 'Modifications non enregistrées',
             unsavedRetry:

@@ -192,6 +192,22 @@ export class DexieStorageAdapter implements StorageAdapter {
     }
 }
 
+/**
+ * The database opened but moving or merging its contents failed. Stored
+ * diagrams exist and are only unreachable for now, so the app must not swap in
+ * an empty in-memory store (CLI-165): it shows the error and offers a retry.
+ */
+export class StorageSetupError extends Error {
+    constructor(readonly original: unknown) {
+        super(
+            original instanceof Error
+                ? original.message
+                : 'The browser database could not be set up'
+        );
+        this.name = 'StorageSetupError';
+    }
+}
+
 export interface OpenResult {
     adapter: DexieStorageAdapter;
     /** what the one-time move of the old layout did */
@@ -213,17 +229,23 @@ export async function openDexieStorage(
     const { name, warn, now, ...dexieOptions } = options;
     const db = new QBaseDatabase(name, dexieOptions);
     await db.open();
-    const merged = await mergePreviousDatabase(db, dexieOptions, warn);
-    // rows the merge just copied are in the old layout even when the marker
-    // says the migration ran earlier: run it again (it skips what is there)
-    if (merged === 'merged') await db.meta.delete(MIGRATION_MARKER);
-    const migration = await migrateLegacyLayout(db, now);
-    if ((await db.config.get(CONFIG_ID)) === undefined) {
-        const first = await db.design_index.orderBy('id').first();
-        await db.config.put({
-            id: CONFIG_ID,
-            defaultDiagramId: first?.id ?? '',
-        });
+    let migration: MigrationReport;
+    try {
+        const merged = await mergePreviousDatabase(db, dexieOptions, warn);
+        // rows the merge just copied are in the old layout even when the marker
+        // says the migration ran earlier: run it again (it skips what is there)
+        if (merged === 'merged') await db.meta.delete(MIGRATION_MARKER);
+        migration = await migrateLegacyLayout(db, now);
+        if ((await db.config.get(CONFIG_ID)) === undefined) {
+            const first = await db.design_index.orderBy('id').first();
+            await db.config.put({
+                id: CONFIG_ID,
+                defaultDiagramId: first?.id ?? '',
+            });
+        }
+    } catch (error) {
+        db.close();
+        throw new StorageSetupError(error);
     }
     return { adapter: new DexieStorageAdapter(db), migration };
 }

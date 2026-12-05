@@ -1,5 +1,5 @@
 import type { DexieOptions } from 'dexie';
-import { openDexieStorage } from './dexie-adapter';
+import { openDexieStorage, StorageSetupError } from './dexie-adapter';
 import type { OpenResult } from './dexie-adapter';
 import { MemoryStorageAdapter } from './memory-adapter';
 import type { StorageAdapter } from './storage-adapter';
@@ -26,6 +26,7 @@ export async function openStorage(
         const opened = await openDexieStorage(options);
         return { adapter: opened.adapter, volatile: false, opened };
     } catch (error) {
+        if (error instanceof StorageSetupError) throw error;
         return { adapter: new MemoryStorageAdapter(), volatile: true, error };
     }
 }

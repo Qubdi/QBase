@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/platform/ui/button';
 import { openStorage } from '@/persistence/open-storage';
 import type { StorageAdapter } from '@/persistence/storage-adapter';
 import { localDiagramsOver } from './local-diagrams';
@@ -20,18 +21,26 @@ export const StorageProvider: React.FC<
     // the browser blocked IndexedDB: copies live in memory and are lost (CLI-155)
     const [volatile, setVolatile] = useState(false);
 
+    // the database opened but could not be set up: stored diagrams exist, so show it and offer a retry
+    const [failed, setFailed] = useState(false);
+    const [attempt, setAttempt] = useState(0);
+
     useEffect(() => {
         if (given) return;
         let cancelled = false;
-        void openStorage().then((opened) => {
-            if (cancelled) return;
-            setVolatile(opened.volatile);
-            setAdapter(opened.adapter);
-        });
+        void openStorage().then(
+            (opened) => {
+                if (cancelled) return;
+                setFailed(false);
+                setVolatile(opened.volatile);
+                setAdapter(opened.adapter);
+            },
+            () => !cancelled && setFailed(true)
+        );
         return () => {
             cancelled = true;
         };
-    }, [given]);
+    }, [given, attempt]);
 
     const value = useMemo<StorageValue | null>(
         () =>
@@ -39,6 +48,20 @@ export const StorageProvider: React.FC<
         [adapter]
     );
 
+    if (!value && failed)
+        return (
+            <div
+                role="alert"
+                className="flex h-dvh w-dvw flex-col items-center justify-center gap-3 p-6 text-center text-sm"
+            >
+                <p className="max-w-md">
+                    {t('qubdi.workspace.autosave.storageFailed')}
+                </p>
+                <Button onClick={() => setAttempt((n) => n + 1)}>
+                    {t('qubdi.workspace.autosave.storageRetry')}
+                </Button>
+            </div>
+        );
     if (!value) return null;
     return (
         <StorageContext.Provider value={value}>

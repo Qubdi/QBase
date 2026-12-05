@@ -1364,6 +1364,12 @@ export const de = {
                 'Dieses Diagramm wurde in einem anderen Tab geändert. Laden Sie die Seite neu, um die Änderungen zu sehen; Speichern hier ersetzt sie.',
             volatile:
                 'Dieser Browser blockiert den Speicher, daher werden Änderungen nicht gespeichert. Exportieren Sie Ihr Diagramm, bevor Sie gehen.',
+            storageFailed:
+                'Die Browser-Datenbank konnte nicht eingerichtet werden, daher können deine gespeicherten Diagramme noch nicht angezeigt werden. Es wurde nichts gelöscht.',
+            storageRetry: 'Erneut versuchen',
+            loadFailed:
+                'Dieses Diagramm konnte nicht geladen werden. Es ist weiterhin gespeichert; das Problem kann vorübergehend sein.',
+            loadRetry: 'Erneut versuchen',
             notSavedRetry: 'Nicht gespeichert. Zum erneuten Versuch klicken',
             unsaved: 'Ungespeicherte Änderungen',
             unsavedRetry: 'Ungespeicherte Änderungen. Zum Speichern klicken',

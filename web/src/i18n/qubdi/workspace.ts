@@ -177,6 +177,12 @@ export const workspace = {
             'This diagram was changed in another tab. Reload the page to see the changes; saving here will replace them.',
         volatile:
             'This browser is blocking storage, so changes are not saved. Export your diagram before you leave.',
+        storageFailed:
+            'The browser database could not be set up, so your saved diagrams cannot be shown yet. Nothing was deleted.',
+        storageRetry: 'Try again',
+        loadFailed:
+            'Could not load this diagram. It is still stored; this may be temporary.',
+        loadRetry: 'Try again',
         notSavedRetry: 'Not saved. Click to try again',
         unsaved: 'Unsaved changes',
         unsavedRetry: 'Unsaved changes. Click to save now',
