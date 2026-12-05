@@ -99,9 +99,19 @@ export function planDuplicateEntity(
         options.now ?? Date.now(),
         options.random
     );
+    const taken = new Map<string, Set<string>>();
+    for (const eid of design.entities.order) {
+        const e = design.entities.byId[eid];
+        const bucket = taken.get(e.schema ?? '') ?? new Set<string>();
+        bucket.add(e.name.toLowerCase());
+        taken.set(e.schema ?? '', bucket);
+    }
+    let name = `${entity.name}_copy`;
+    for (let n = 2; nameTaken(taken, entity.schema, name); n++)
+        name = `${entity.name}_copy${n}`;
     copy.entity = {
         ...copy.entity,
-        name: `${entity.name}_copy`,
+        name,
         x: entity.x + 30,
         y: entity.y + 50,
     };
@@ -157,11 +167,12 @@ export function planPaste(
     }
 
     const left = minBy(clip.entities, (p) => p.entity.x);
-    const right = Math.max(
-        ...clip.entities.map(
-            (p) => p.entity.x + (p.entity.width ?? TABLE_WIDTH.default)
-        )
-    );
+    let right = -Infinity;
+    for (const p of clip.entities)
+        right = Math.max(
+            right,
+            p.entity.x + (p.entity.width ?? TABLE_WIDTH.default)
+        );
     const shift = (right - left + 40) * (pasteIndex + 1);
 
     const commands: Command[] = clip.entities.map((source) => {

@@ -1140,10 +1140,10 @@ function updateItemCommand(
     if ('id' in patch) fail('invalid', 'An id cannot be changed');
     if (
         name === 'regions' &&
-        typeof patch.name === 'string' &&
-        patch.name.trim() === ''
+        typeof patch.label === 'string' &&
+        patch.label.trim() === ''
     )
-        delete patch.name;
+        delete patch.label;
     for (const key of ['x', 'y', 'width', 'height']) {
         const v = patch[key];
         if (v !== undefined && !(typeof v === 'number' && Number.isFinite(v)))
