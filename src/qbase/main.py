@@ -35,6 +35,7 @@ from qbase.lib.body_limit import limited
 from qbase.lib.client_ip import client_ip, header, request_protocol
 from qbase.lib.counters import Counters, create_counters
 from qbase.lib.log import Logger
+from qbase.lib.pg_errors import is_unstorable_text
 from qbase.lib.rate_key import RequestHook, shared_user_limit
 from qbase.lib.request_context import client_ip as client_ip_var
 from qbase.lib.request_context import request_id as request_id_var
@@ -68,22 +69,11 @@ CONNECTION_TIMEOUT_MS = 120_000
 
 _SHARE_TOKEN = re.compile(r"^((?:/api)?/s/)[^/?#]+")
 
-# a database error that says the text cannot be stored (a NUL character): the caller's own input
-_UNSTORABLE_SQLSTATES = frozenset({"22021", "22P05"})
-
 
 def redact_share_token(url: str) -> str:
     """A share link's token is the credential for it, and it sits in the URL (`/s/<token>`, `/s/<token>/events`):
     the request log must not keep it."""
     return _SHARE_TOKEN.sub(r"\1[redacted]", url)
-
-
-def is_unstorable_text(err: BaseException) -> bool:
-    for e in (err, err.__cause__ or getattr(err, "cause", None)):
-        code = getattr(e, "sqlstate", None) or getattr(e, "code", None)
-        if isinstance(code, str) and code in _UNSTORABLE_SQLSTATES:
-            return True
-    return False
 
 
 def host_of(origin: str) -> str | None:
