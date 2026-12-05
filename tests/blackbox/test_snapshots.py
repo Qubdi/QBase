@@ -22,28 +22,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
-import psycopg
 import pytest
 
 from helpers import SAMPLE_CONTENT, Session, TestUser
-
-TRUNCATE = (  # node-reference:server/test/helpers.ts
-    "truncate table audit_log, sessions, project_members, projects, diagrams, saved_connections, "
-    "drift_settings, drift_reports, users restart identity cascade"
-)
-
-
-def reset(s: Session, database_url: str) -> None:
-    """What a second `createTestApp()` does to the data and the helper state."""
-    s.fake.reset()
-    with psycopg.connect(database_url, autocommit=True) as conn:
-        conn.execute(TRUNCATE)
-        conn.execute("delete from rate_counters")
-        conn.execute("delete from live_viewers")
-    s.admin_cookie = None
-    s.admin_email = None
-    s.project_id = None
-
 
 def publish(s: Session, u: TestUser | None, note: str | None = None, diagram_id: str = ""):
     return s.client.post(
@@ -75,10 +56,11 @@ class Ctx:
     id: str
 
 
-@pytest.fixture(scope="module")
-def snap(module_session: Session) -> Ctx:
+@pytest.fixture
+def snap(session: Session) -> Ctx:
+    """People and one diagram for each test, on an emptied database: no test relies on what another published."""
     c = Ctx()
-    s = c.s = module_session
+    s = c.s = session
     c.owner = s.register_user("owner@example.com")
     c.editor = s.register_user("editor@example.com")
     c.viewer = s.register_user("viewer@example.com")
@@ -87,6 +69,19 @@ def snap(module_session: Session) -> Ctx:
     for u, role in ((c.editor, "editor"), (c.viewer, "viewer")):
         s.grant(u, role)
     return c
+
+
+def publish_v1(snap: Ctx) -> None:
+    res = publish(snap.s, snap.editor, "first cut", snap.id)
+    assert res.status_code == 201 and res.json()["version"] == 1
+
+
+def publish_v2(snap: Ctx) -> None:
+    """Version 1, then the owner renames the diagram, edits its content and publishes version 2."""
+    publish_v1(snap)
+    edit(snap.s, snap.owner, {"title": "Renamed", "content": {**SAMPLE_CONTENT, "name": "Edited"}}, snap.id)
+    res = publish(snap.s, snap.owner, "second", snap.id)
+    assert res.status_code == 201 and res.json()["version"] == 2
 
 
 class TestPublishedSnapshots:
@@ -121,6 +116,7 @@ class TestPublishedSnapshots:
         assert owned.json()["unpublishedChanges"] is False
 
     def test_keeps_viewers_on_the_snapshot_while_editors_keep_changing_the_working_copy(self, snap):
+        publish_v1(snap)
         edit(snap.s, snap.owner, {"title": "Renamed", "content": {**SAMPLE_CONTENT, "name": "Edited"}}, snap.id)
         writer = get(snap.s, snap.owner, snap.id)
         assert writer.json()["title"] == "Renamed"
@@ -135,6 +131,9 @@ class TestPublishedSnapshots:
         assert listing.json()[0]["title"] == "My diagram"
 
     def test_shows_the_new_content_to_viewers_only_after_the_next_publish(self, snap):
+        publish_v1(snap)
+        edit(snap.s, snap.owner, {"title": "Renamed", "content": {**SAMPLE_CONTENT, "name": "Edited"}}, snap.id)
+        assert get(snap.s, snap.viewer, snap.id).json()["title"] == "My diagram"  # not before
         res = publish(snap.s, snap.owner, "second", snap.id)
         assert res.json()["version"] == 2
         seen = get(snap.s, snap.viewer, snap.id)
@@ -143,7 +142,7 @@ class TestPublishedSnapshots:
         assert get(snap.s, snap.owner, snap.id).json()["unpublishedChanges"] is False
 
     def test_is_not_fooled_by_key_order_or_a_bare_updatedat_bump(self, snap):
-        # v2 content was { ...sampleContent, name: 'Edited' } with title 'Renamed'
+        publish_v2(snap)  # v2 content was { ...sampleContent, name: 'Edited' } with title 'Renamed'
         reordered = {
             "tables": SAMPLE_CONTENT["tables"],
             "updatedAt": "2030-01-01T00:00:00.000Z",
@@ -161,6 +160,7 @@ class TestPublishedSnapshots:
 
     def test_lists_and_fetches_versions_for_any_member_newest_first(self, snap):
         s = snap.s
+        publish_v2(snap)
         listing = s.client.get(f"/diagrams/{snap.id}/versions", headers=snap.viewer.headers)
         assert listing.status_code == 200
         assert [v["version"] for v in listing.json()] == [2, 1]
@@ -188,6 +188,7 @@ class TestPublishedSnapshots:
 
     def test_offers_no_way_to_delete_a_version(self, snap):
         s = snap.s
+        publish_v2(snap)
         res = s.client.delete(f"/diagrams/{snap.id}/versions/1", headers=snap.owner.headers)
         assert res.status_code == 404
         listing = s.client.get(f"/diagrams/{snap.id}/versions", headers=snap.owner.headers)
@@ -203,6 +204,7 @@ class TestPublishedSnapshots:
         assert versions == [1, 2, 3, 4, 5, 6, 7, 8]
 
     def test_audits_publishes(self, snap, db):
+        publish_v2(snap)
         rows = db.execute(
             "select id from audit_log where diagram_id = %s and action = 'diagram.publish'", (snap.id,)
         ).fetchall()
@@ -217,12 +219,10 @@ class TestPublishedSnapshots:
         assert res.status_code == 404
 
 
-@pytest.fixture(scope="class")
-def ap(module_session: Session, database_url: str, snap) -> Ctx:
-    # `snap` first, so the previous block has finished with the data this one wipes
-    reset(module_session, database_url)
+@pytest.fixture
+def ap(session: Session) -> Ctx:
     c = Ctx()
-    s = c.s = module_session
+    s = c.s = session
     c.owner = s.register_user("owner@example.com")
     c.viewer = s.register_user("viewer@example.com")
     c.id = s.create_diagram(c.owner)
@@ -242,6 +242,8 @@ class TestAutoPublish:
 
     def test_publishes_on_every_real_change_once_enabled_and_only_then(self, ap):
         s = ap.s
+        s.client.put(f"/diagrams/{ap.id}", headers=ap.owner.headers, json={"title": "A"})
+        assert len(self.versions(ap)) == 0
         on = s.client.put(f"/diagrams/{ap.id}", headers=ap.owner.headers, json={"autoPublish": True})
         assert on.json()["autoPublish"] is True
         assert len(self.versions(ap)) == 1
@@ -260,6 +262,9 @@ class TestAutoPublish:
 
     def test_stops_publishing_when_disabled_again(self, ap):
         s = ap.s
+        s.client.put(f"/diagrams/{ap.id}", headers=ap.owner.headers, json={"autoPublish": True})
+        s.client.put(f"/diagrams/{ap.id}", headers=ap.owner.headers, json={"title": "B"})
+        assert len(self.versions(ap)) == 2
         s.client.put(f"/diagrams/{ap.id}", headers=ap.owner.headers, json={"autoPublish": False})
         s.client.put(f"/diagrams/{ap.id}", headers=ap.owner.headers, json={"title": "C"})
         assert len(self.versions(ap)) == 2
@@ -311,8 +316,13 @@ class TestSnapshotRetention:
 
         assert count() == 8
         # pruneSnapshots(db, 0) === 0: a run with the limit 0 removes nothing
+        # the run's last step fills in a missing stored size: once it has, every step before it (the pruning) has run
+        db.execute("update diagrams set stat_content_bytes = null where id in (%s, %s)", (a, b))
         with start_target(SNAPSHOT_KEEP="0", LOG_LEVEL="silent") as t:
-            time.sleep(2)  # the run happens as the server starts
+            wait_until(
+                lambda: db.execute("select count(*) from diagrams where stat_content_bytes is null").fetchone()[0] == 0
+            )
+            assert db.execute("select count(*) from diagrams where stat_content_bytes is null").fetchone()[0] == 0
             assert count() == 8
         # pruneSnapshots(db, 2) === 4: a run with the limit 2 removes 4 of the 8
         with start_target(SNAPSHOT_KEEP="2") as t:

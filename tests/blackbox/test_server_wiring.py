@@ -59,11 +59,11 @@ def listeners(conn) -> int:
 def wait_for_signal_handlers(conn, before: int) -> None:
     """The server answers /health right after it listens, but installs its signal handlers only after the events
     bridge and maintenance have started (server.ts): a signal sent earlier would kill the process the default way. The
-    events bridge's LISTEN connection appearing, plus a short pause for the lines that follow it, is the sign."""
+    events bridge's LISTEN connection appearing is the sign: run_server installs the handlers before it starts serving."""
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline and listeners(conn) <= before:
         time.sleep(0.05)
-    time.sleep(0.5)
+    assert listeners(conn) > before, "the events bridge never started listening"
 
 
 @pytest.fixture
