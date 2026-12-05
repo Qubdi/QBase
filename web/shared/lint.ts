@@ -658,7 +658,7 @@ function indexRules(t: TableDesc, emit: Emit) {
     sorted.forEach((ix, i) => {
         const cols = lower(ix.columns).join(',');
         if (ix.columns.length === 0) return;
-        const copiesPk = !ix.unique && !ix.where
+        const copiesPk = !ix.unique
             ? cols === pk.join(',') && pk.length > 0
             : false;
         const earlier = sorted
@@ -667,10 +667,7 @@ function indexRules(t: TableDesc, emit: Emit) {
                 (o) =>
                     !removed.has(o.name) &&
                     lower(o.columns).join(',') === cols &&
-                    o.unique === ix.unique &&
-                    (o.where ?? '') === (ix.where ?? '') &&
-                    (o.method ?? '').toLowerCase() ===
-                        (ix.method ?? '').toLowerCase()
+                    o.unique === ix.unique
             );
         // a plain index next to a unique one on the same columns adds nothing,
         // whichever of the two comes first alphabetically
@@ -679,9 +676,6 @@ function indexRules(t: TableDesc, emit: Emit) {
                   (o) =>
                       o !== ix &&
                       o.unique &&
-                      !o.where &&
-                      (o.method ?? '').toLowerCase() ===
-                          (ix.method ?? '').toLowerCase() &&
                       lower(o.columns).join(',') === cols
               )
             : undefined;
@@ -872,35 +866,18 @@ function namingRules(desc: SchemaDesc, config: LintConfig, emit: Emit) {
             const to =
                 wanted === 'snake' ? toSnakeCase(n.name) : toCamelCase(n.name);
             const label = wanted === 'snake' ? 'snake_case' : 'camelCase';
-            // no fix when the new name would collide with an existing one
-            const toLower = to.toLowerCase();
-            const clash =
-                n.kind === 'table'
-                    ? desc.tables.some(
-                          (o) =>
-                              o !== n.table &&
-                              o.schema === n.table.schema &&
-                              o.name.toLowerCase() === toLower
-                      )
-                    : n.table.columns.some(
-                          (c) =>
-                              c !== n.column &&
-                              c.name.toLowerCase() === toLower
-                      );
             if (n.kind === 'table') {
                 emit(
                     'naming-case',
                     n.table.key,
                     tableTarget(n.table),
                     msg('tableCase', { name: n.name, style: label }),
-                    clash
-                        ? undefined
-                        : {
-                              action: 'rename_table',
-                              tableId: n.table.id,
-                              tableName: n.table.name,
-                              to,
-                          }
+                    {
+                        action: 'rename_table',
+                        tableId: n.table.id,
+                        tableName: n.table.name,
+                        to,
+                    }
                 );
             } else {
                 emit(
@@ -912,16 +889,14 @@ function namingRules(desc: SchemaDesc, config: LintConfig, emit: Emit) {
                         name: n.name,
                         style: label,
                     }),
-                    clash
-                        ? undefined
-                        : {
-                              action: 'rename_column',
-                              tableId: n.table.id,
-                              tableName: n.table.name,
-                              columnId: n.column!.id,
-                              columnName: n.name,
-                              to,
-                          }
+                    {
+                        action: 'rename_column',
+                        tableId: n.table.id,
+                        tableName: n.table.name,
+                        columnId: n.column!.id,
+                        columnName: n.name,
+                        to,
+                    }
                 );
             }
         }
