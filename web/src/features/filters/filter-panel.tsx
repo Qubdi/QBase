@@ -348,7 +348,7 @@ export const FilterPanel: React.FC<{
                                                 aria-label={text(
                                                     'filters.zoomTo',
                                                     {
-                                                        name: group.label,
+                                                        name: groupName,
                                                     }
                                                 )}
                                                 onClick={() =>

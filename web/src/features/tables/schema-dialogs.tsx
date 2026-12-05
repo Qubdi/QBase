@@ -12,6 +12,7 @@ import { Input } from '@/platform/ui/input';
 import { Label } from '@/platform/ui/label';
 import { OptionSelect } from '@/components/option-select/option-select';
 import { useText } from '@/platform/panel/use-text';
+import { Checkbox } from '@/platform/ui/checkbox';
 
 /** Asks which of several shown schemas the new table belongs to (EDT-076). */
 export const SelectSchemaDialog: React.FC<{
@@ -105,10 +106,9 @@ export const ChangeSchemaDialog: React.FC<{
                 )}
                 {schemas.length > 0 ? (
                     <Label className="flex items-center gap-2 text-sm">
-                        <input
-                            type="checkbox"
+                        <Checkbox
                             checked={fresh}
-                            onChange={(e) => setFresh(e.target.checked)}
+                            onCheckedChange={(v) => setFresh(v === true)}
                         />
                         {text('tables.changeSchemaDialog.createNew')}
                     </Label>

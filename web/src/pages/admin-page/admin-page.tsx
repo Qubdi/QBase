@@ -29,7 +29,10 @@ const Shell: React.FC<React.PropsWithChildren<{ title?: string }>> = ({
                         : t('qubdi.adminUsers.shell.title')}
                 </title>
             </Helmet>
-            <nav className="flex h-12 items-center justify-between bg-background/80 px-4 backdrop-blur">
+            <nav
+                aria-label={t('qubdi.adminUsers.shell.topNavLabel')}
+                className="flex h-12 items-center justify-between bg-background/80 px-4 backdrop-blur"
+            >
                 <Link to="/" className="flex h-full items-center">
                     <Logo />
                 </Link>
@@ -69,7 +72,7 @@ const AdminLayout: React.FC = () => {
         return (
             <Shell>
                 <div className="m-auto max-w-sm text-center">
-                    <h1 className="font-primary text-5xl font-extrabold text-primary">
+                    <h1 className="font-primary text-5xl font-bold text-primary">
                         404
                     </h1>
                     <p className="mt-3 text-muted-foreground">

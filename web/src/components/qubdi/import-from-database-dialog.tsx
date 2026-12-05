@@ -34,6 +34,7 @@ import {
     tableKey,
 } from '@/lib/qubdi/import-from-db';
 import { PasswordInput } from './password-input';
+import { Checkbox } from '@/platform/ui/checkbox';
 
 export interface ImportFromDatabaseDialogProps {
     open: boolean;
@@ -297,7 +298,7 @@ export const ImportFromDatabaseDialog: React.FC<
                                 ]}
                             />
                         ) : null}
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                             <OptionSelect
                                 aria-label={t(
                                     'qubdi.database.importFromDb.dialectLabel'
@@ -386,25 +387,23 @@ export const ImportFromDatabaseDialog: React.FC<
                         />
                         <div className="flex flex-wrap gap-4 text-sm">
                             <label className="flex items-center gap-2">
-                                <input
-                                    type="checkbox"
+                                <Checkbox
                                     checked={form.ssl}
                                     disabled={!!savedId}
-                                    onChange={(e) =>
-                                        set('ssl', e.target.checked)
+                                    onCheckedChange={(v) =>
+                                        set('ssl', v === true)
                                     }
                                 />
                                 {t('qubdi.database.importFromDb.ssl')}
                             </label>
                             <label className="flex items-center gap-2">
-                                <input
-                                    type="checkbox"
+                                <Checkbox
                                     checked={form.trustServerCertificate}
                                     disabled={!!savedId}
-                                    onChange={(e) =>
+                                    onCheckedChange={(v) =>
                                         set(
                                             'trustServerCertificate',
-                                            e.target.checked
+                                            v === true
                                         )
                                     }
                                 />
@@ -471,8 +470,7 @@ export const ImportFromDatabaseDialog: React.FC<
                                     >
                                         <legend className="px-1 text-sm font-medium">
                                             <label className="flex items-center gap-2">
-                                                <input
-                                                    type="checkbox"
+                                                <Checkbox
                                                     aria-label={t(
                                                         'qubdi.database.importFromDb.schemaAria',
                                                         {
@@ -482,7 +480,7 @@ export const ImportFromDatabaseDialog: React.FC<
                                                     checked={keys.every((k) =>
                                                         selected.has(k)
                                                     )}
-                                                    onChange={() =>
+                                                    onCheckedChange={() =>
                                                         toggleSchema(keys)
                                                     }
                                                 />
@@ -493,12 +491,11 @@ export const ImportFromDatabaseDialog: React.FC<
                                             {keys.map((k) => (
                                                 <li key={k}>
                                                     <label className="flex items-center gap-2">
-                                                        <input
-                                                            type="checkbox"
+                                                        <Checkbox
                                                             checked={selected.has(
                                                                 k
                                                             )}
-                                                            onChange={() =>
+                                                            onCheckedChange={() =>
                                                                 toggle(k)
                                                             }
                                                         />

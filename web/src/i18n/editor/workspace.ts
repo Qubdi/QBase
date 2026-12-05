@@ -12,8 +12,15 @@ export const workspaceStrings = {
         close: 'Close',
         back: 'Back',
         continue: 'Continue',
+        refused: {
+            'read-only': 'This diagram cannot be edited',
+            'not-found': 'That item no longer exists',
+            invalid: 'That change is not allowed',
+            duplicate: 'That name is already in use',
+        },
         loading: 'Loading',
         app: {
+            titleNamed: 'QBase - {{name}}',
             title: 'QBase - Database schema diagrams',
             description:
                 'Database schema diagrams: import a live database, publish versions, share read-only links, re-sync and detect drift.',
@@ -21,6 +28,7 @@ export const workspaceStrings = {
         notFound: {
             title: "Something's missing.",
             body: "Sorry, we can't find that page. You'll find lots to explore on the home page.",
+            home: 'Go to the home page',
         },
         problem: {
             title: 'Something went wrong.',
@@ -161,6 +169,7 @@ export const workspaceStrings = {
         toasts: {
             saved: 'Everything is saved',
             saving: 'Saving your latest changes',
+            notSaved: 'Your latest changes are not saved yet. Use Retry next to the save status.',
         },
         shortcuts: {
             undo: 'Undo',

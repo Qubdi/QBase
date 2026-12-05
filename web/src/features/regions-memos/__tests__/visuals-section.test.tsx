@@ -43,7 +43,7 @@ describe('EDT-218 EDT-208 EDT-209 EDT-200 the Areas tab', () => {
         ).toBeTruthy();
         await userEvent.clear(screen.getByLabelText('Filter'));
         await userEvent.click(
-            screen.getByRole('button', { name: 'Area actions' })
+            screen.getByRole('button', { name: /^Area actions/ })
         );
         await userEvent.click(
             await screen.findByRole('menuitem', { name: 'Delete area' })
@@ -67,7 +67,7 @@ describe('EDT-218 EDT-208 EDT-209 EDT-200 the Areas tab', () => {
         }).design;
         const { store } = renderPanel(<VisualsSection />, design);
         await userEvent.click(
-            screen.getByRole('button', { name: 'Focus on the canvas' })
+            screen.getByRole('button', { name: /^Focus on the canvas/ })
         );
         expect(store.getState().ui.selection).toEqual(['r1']);
     });
@@ -138,7 +138,7 @@ describe('EDT-211 EDT-214 to EDT-216 the Notes tab', () => {
         expect(screen.getByText('No notes found')).toBeTruthy();
         await userEvent.clear(screen.getByLabelText('Filter'));
         await userEvent.click(
-            screen.getByRole('button', { name: 'Note actions' })
+            screen.getByRole('button', { name: /^Note actions/ })
         );
         await userEvent.click(
             await screen.findByRole('menuitem', { name: 'Delete note' })

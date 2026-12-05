@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { KeyRound, MessageSquareText, Plus, Trash } from 'lucide-react';
 import {
     planAddColumn,
@@ -74,19 +74,25 @@ export const FieldsEditor: React.FC<{
     addedId?: string;
     /** told the id of a field added with the button of this editor */
     onAdded?: (id: string) => void;
+    /** told once `addedId` has had its turn, so the owner can clear it */
+    onFocusDone?: () => void;
     /**
      * The canvas card's rows: no box around the name or the type, a delete
      * button where the side panel has the attributes menu, and no add button
      * (the card has its own in its footer).
      */
     compact?: boolean;
-}> = ({ entity, addedId, onAdded, compact }) => {
+}> = ({ entity, addedId, onAdded, onFocusDone, compact }) => {
     const { design, locked, edit } = useEditorEnv();
     const text = useText();
     const columns = columnsOf(design, entity);
     const userTypes = listOf(design.userTypes);
     const [popoverFor, setPopoverFor] = useState<string | undefined>();
     const [added, setAdded] = useState<string | undefined>(undefined);
+    // the focus is taken once: reopening the section must not take it again
+    useEffect(() => {
+        if (addedId) onFocusDone?.();
+    }, [addedId, onFocusDone]);
 
     const removeColumn = (id: string) => {
         setPopoverFor(undefined);

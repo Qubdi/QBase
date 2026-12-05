@@ -297,7 +297,7 @@ const AreasList: React.FC = () => {
                             <ActionRow
                                 testId="area-row"
                                 accent={region.tint}
-                                label={text('visuals.areaActions')}
+                                label={`${text('visuals.areaActions')}: ${region.label}`}
                                 below={
                                     open ? (
                                         <TableLines
@@ -369,7 +369,7 @@ const AreasList: React.FC = () => {
                                     size="icon"
                                     variant="ghost"
                                     className="size-8 shrink-0 text-muted-foreground opacity-0 hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
-                                    aria-label={text('common.focus')}
+                                    aria-label={`${text('common.focus')}: ${region.label}`}
                                     onClick={() => focus(region.id)}
                                 >
                                     <Crosshair />
@@ -487,7 +487,7 @@ const NotesList: React.FC = () => {
                             <ActionRow
                                 testId="note-row"
                                 accent={memo.tint}
-                                label={text('visuals.noteActions')}
+                                label={`${text('visuals.noteActions')}: ${line}`}
                                 items={
                                     locked
                                         ? null
@@ -545,7 +545,7 @@ const NotesList: React.FC = () => {
                                     size="icon"
                                     variant="ghost"
                                     className="size-8 shrink-0 text-muted-foreground opacity-0 hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
-                                    aria-label={text('common.focus')}
+                                    aria-label={`${text('common.focus')}: ${line}`}
                                     onClick={() => focus(memo.id)}
                                 >
                                     <Crosshair />

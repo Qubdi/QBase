@@ -43,6 +43,9 @@ export const registerFlushNow = (fn: (() => Promise<void>) | null) => {
 export const flushPendingSave = (): Promise<void> =>
     (flushNow?.() ?? Promise.resolve()).catch(() => undefined);
 
+/** The autosaver's current state. */
+export const getSaveStatus = (): SaveStatus => state.status;
+
 /** True while an edit has not reached the server: waiting, on its way, or refused. */
 export const hasUnsavedChanges = (): boolean =>
     state.status === 'pending' ||

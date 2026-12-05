@@ -13,8 +13,15 @@ export const fr = {
                 close: 'Fermer',
                 back: 'Retour',
                 continue: 'Continuer',
+                refused: {
+                    'read-only': 'Ce diagramme ne peut pas être modifié',
+                    'not-found': 'Cet élément n’existe plus',
+                    invalid: 'Cette modification n’est pas autorisée',
+                    duplicate: 'Ce nom est déjà utilisé',
+                },
                 loading: 'Chargement',
                 app: {
+                    titleNamed: 'QBase - {{name}}',
                     title: 'QBase – Diagrammes de schéma de base de données',
                     description:
                         'Diagrammes de schéma de base de données : importez une base en service, publiez des versions, partagez des liens en lecture seule, resynchronisez et détectez les écarts.',
@@ -22,6 +29,7 @@ export const fr = {
                 notFound: {
                     title: 'Il manque quelque chose.',
                     body: "Nous n'avons pas trouvé la page demandée. Elle a peut-être été déplacée, ou le lien est incorrect.",
+                    home: 'Aller à la page d’accueil',
                 },
                 problem: {
                     title: 'Un problème est survenu.',
@@ -166,6 +174,7 @@ export const fr = {
                 toasts: {
                     saved: 'Tout est enregistré',
                     saving: 'Enregistrement de vos dernières modifications',
+                    notSaved: 'Vos dernières modifications ne sont pas encore enregistrées. Utilisez « Réessayer » à côté de l’état d’enregistrement.',
                 },
                 shortcuts: {
                     undo: 'Annuler',
@@ -199,6 +208,14 @@ export const fr = {
                     emptyFromImport: 'Diagramme vide à la place',
                     import: 'Créer à partir du texte',
                     failed: "Le diagramme n'a pas pu être créé. Veuillez réessayer.",
+                },
+                exampleNames: {
+                    habits: 'Application de bien-être',
+                    airline: 'Exploitation aérienne',
+                    library: 'Réseau de bibliothèques',
+                    bookshop: 'Librairie en ligne',
+                    hotel: 'Chaîne d’hôtels',
+                    clinic: 'Réseau hospitalier',
                 },
                 examples: {
                     clinic: 'Patients, médecins et spécialités, avec les rendez-vous et les médicaments prescrits lors de ceux-ci.',
@@ -505,6 +522,7 @@ export const fr = {
                     schemaAll: 'Tous les schémas',
                     schemaNone: 'Sans schéma',
                     selectPage: 'Tout sélectionner sur cette page',
+                    limitReached: 'La limite de {{limit}} est atteinte. Décochez une table pour en choisir une autre.',
                     viewTag: 'vue',
                     previous: 'Précédent',
                     next: 'Suivant',
@@ -618,6 +636,8 @@ export const fr = {
                     emptyHint: 'Créez une table pour commencer',
                     noMatch: 'Aucune table ne correspond à votre filtre.',
                     allHidden: 'Toutes les tables sont masquées',
+                    viewsHidden: 'Ce diagramme ne contient que des vues, et elles sont masquées',
+                    viewsHiddenHint: 'Activez les vues de base de données dans le menu Affichage pour les voir.',
                     showAll: 'Tout afficher',
                     actions: 'Actions de la table',
                     changeSchema: 'Changer de schéma',
@@ -929,6 +949,7 @@ export const fr = {
                 fieldCount_other: '{{count}} champs',
                 fieldCount_many: '{{count}} champs',
                 fieldCount_one: '{{count}} champ',
+                overlapCount: 'Chevauche {{count}} autres tables',
                 focus: 'Centrer sur le canevas',
                 showMore: 'Afficher plus',
                 showLess: 'Afficher moins',

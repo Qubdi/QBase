@@ -77,7 +77,7 @@ const Problem: React.FC<{
         <Centered>
             <Logo className="h-auto" />
             <div>
-                <p className="font-medium">{title}</p>
+                <h1 className="font-medium">{title}</h1>
                 <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                     {detail}
                 </p>

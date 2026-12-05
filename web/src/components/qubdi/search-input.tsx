@@ -38,7 +38,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
                 <button
                     type="button"
                     aria-label={t('qubdi.account.searchInput.clear')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-xs text-muted-foreground hover:text-foreground"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 rounded-xs p-1 text-muted-foreground hover:text-foreground"
                     onClick={() => onChange('')}
                 >
                     <X className="size-4" />

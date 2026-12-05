@@ -1,5 +1,6 @@
 import React from 'react';
 import { cspNonce } from '@/platform/csp-nonce';
+import { Z } from './z-index';
 
 /**
  * Where the floating controls sit. The workspace may set these CSS variables
@@ -14,14 +15,14 @@ export const CHROME_CSS = `
 :root { --minimap-bg:#fff; --minimap-node:rgb(226,226,226); --minimap-mask:rgba(240,240,240,0.6); }
 .dark { --minimap-bg:rgb(20,20,20); --minimap-node:rgb(43,43,43); --minimap-mask:rgba(60,60,60,0.6); --memo-base:#000; }
 .dark .react-flow { background-color:rgb(20,20,20) !important; }
-.qb-corner { position:absolute; z-index:30; display:flex; gap:8px;
+.qb-corner { position:absolute; z-index:${Z.CHROME}; display:flex; gap:8px;
   left:calc(var(--canvas-inset-left,0px) + 15px); top:calc(var(--canvas-inset-top,0px) + 15px); }
-.qb-legend { position:absolute; z-index:30;
+.qb-legend { position:absolute; z-index:${Z.CHROME};
   right:calc(var(--canvas-inset-right,0px) + 8px); top:calc(var(--canvas-inset-top,0px) + 8px); }
-.qb-toolbar { position:absolute; z-index:30; left:50%; transform:translateX(-50%);
-  max-width:calc(100% - 24px); overflow:hidden;
+.qb-toolbar { position:absolute; z-index:${Z.CHROME}; left:50%; transform:translateX(-50%);
+  max-width:calc(100% - 24px); overflow-x:auto; overflow-y:hidden;
   bottom:calc(var(--canvas-inset-bottom,0px) + 15px); }
-.qb-pill { position:absolute; z-index:30; left:50%; transform:translateX(-50%);
+.qb-pill { position:absolute; z-index:${Z.CHROME}; left:50%; transform:translateX(-50%);
   bottom:calc(var(--canvas-inset-bottom,0px) + 64px); }
 .qb-minimap { margin-bottom:calc(var(--canvas-inset-bottom,0px) + 32px) !important;
   margin-right:calc(var(--canvas-inset-right,0px) + 15px) !important;
@@ -36,7 +37,7 @@ export const CHROME_CSS = `
 /* while a node is dragged the whole of it shows grabbing, even a row that has its own cursor */
 .react-flow__node.dragging, .react-flow__node.dragging * { cursor:grabbing; }
 /* the table being edited sits above the tables around it, so its card is never covered */
-.react-flow__node:has([data-edit-card]) { z-index:1000 !important; }
+.react-flow__node:has([data-edit-card]) { z-index:${Z.EDIT_CARD} !important; }
 /* keyboard focus on a table, area, note or line: xyflow removes its outline */
 .react-flow .react-flow__node.react-flow__node:focus-visible { outline:3px solid hsl(var(--ring)); outline-offset:4px;
   border-radius:12px; box-shadow:0 0 0 7px hsl(var(--background)); }

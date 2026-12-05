@@ -138,12 +138,23 @@ export const TablePicker: React.FC<TablePickerProps> = ({
                 />
                 {t('editor.importing.picker.selectPage')}
             </label>
+            {selected.size >= PICKER_LIMIT ? (
+                <p role="status" className="text-xs text-muted-foreground">
+                    {t('editor.importing.picker.limitReached', {
+                        limit: PICKER_LIMIT,
+                    })}
+                </p>
+            ) : null}
             <ul className="max-h-48 overflow-auto text-sm">
                 {visible.map((r) => (
                     <li key={r.key}>
                         <label className="flex items-center gap-2 py-0.5">
                             <Checkbox
                                 checked={selected.has(r.key)}
+                                disabled={
+                                    !selected.has(r.key) &&
+                                    selected.size >= PICKER_LIMIT
+                                }
                                 onCheckedChange={(v) =>
                                     toggle(r.key, v === true)
                                 }

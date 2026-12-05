@@ -48,7 +48,7 @@ const RailButton: React.FC<{
             'flex w-full items-center rounded-md text-sidebar-foreground transition-colors hover:bg-rail-hover',
             row
                 ? 'min-h-8 gap-2 px-2 py-1 text-start text-sm'
-                : 'flex-col gap-1.5 px-0 py-2 text-center text-[10px] font-normal leading-tight',
+                : 'flex-col gap-1.5 px-0 py-2 text-center text-[11px] font-normal leading-tight',
             active &&
                 'bg-sidebar-accent font-medium text-rail-selected hover:bg-sidebar-accent'
         )}

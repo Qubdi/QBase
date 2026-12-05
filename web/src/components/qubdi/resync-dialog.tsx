@@ -34,6 +34,7 @@ import type { DatabaseMetadata } from '@/lib/data/import-metadata/metadata-types
 import type { ChangeSet } from '../../../shared/reconcile';
 import { uiLocale } from '@/lib/qubdi/locale';
 import { PasswordInput } from './password-input';
+import { Checkbox } from '@/platform/ui/checkbox';
 
 export interface ResyncDialogProps {
     open: boolean;
@@ -246,15 +247,14 @@ export const ResyncDialog: React.FC<ResyncDialogProps> = ({
                                         {plan.cs.possibleRenames.map((r) => (
                                             <li key={r.id}>
                                                 <label className="flex items-start gap-2">
-                                                    <input
-                                                        type="checkbox"
+                                                    <Checkbox
                                                         checked={selected.has(
                                                             r.id
                                                         )}
-                                                        onChange={() =>
+                                                        onCheckedChange={() =>
                                                             toggle(r.id)
                                                         }
-                                                        className="mt-0.5"
+ className="mt-0.5"
                                                     />
                                                     <span>
                                                         {describeRename(r)}
@@ -277,15 +277,14 @@ export const ResyncDialog: React.FC<ResyncDialogProps> = ({
                                         {g.changes.map((c) => (
                                             <li key={c.id}>
                                                 <label className="flex items-start gap-2">
-                                                    <input
-                                                        type="checkbox"
+                                                    <Checkbox
                                                         checked={selected.has(
                                                             c.id
                                                         )}
-                                                        onChange={() =>
+                                                        onCheckedChange={() =>
                                                             toggle(c.id)
                                                         }
-                                                        className="mt-0.5"
+ className="mt-0.5"
                                                     />
                                                     <span>
                                                         {describeChange(c)}

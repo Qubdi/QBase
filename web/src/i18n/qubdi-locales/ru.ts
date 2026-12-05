@@ -644,6 +644,7 @@ export const ru = {
             title: 'QBase - Администрирование',
             titleWithSection: 'QBase - Администрирование - {{section}}',
             backToEditor: 'Назад в редактор',
+            topNavLabel: 'Администрирование',
             notFound: 'К сожалению, не удалось найти эту страницу.',
         },
         nav: {
@@ -808,6 +809,7 @@ export const ru = {
             useSignOut: 'Используйте «Выйти» в меню учётной записи',
             deleteOf: 'Удалить {{email}}',
             deleteUserHint: 'Удалить пользователя',
+            deleteUserConfirm: 'Удалить пользователя',
             cannotDeleteSelf: 'Нельзя удалить себя',
             pagerNoun: 'пользователей',
             resetDescription:
@@ -1383,6 +1385,7 @@ export const ru = {
         viewerPage: {
             brand: 'QBase',
             pageTitle: 'QBase - Диаграмма по ссылке',
+            titleNamed: 'QBase - {{name}}',
             loading: 'Загрузка…',
             notPublishedTitle: 'Ещё не опубликовано',
             notPublishedDetail:

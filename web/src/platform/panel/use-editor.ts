@@ -1,4 +1,5 @@
 import { useCallback, useContext } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Command } from '@/core/commands/command';
 import { LocalConfigContext } from '@/context/local-config-context/local-config-context';
 import { toast } from '@/platform/toast/use-toast';
@@ -23,6 +24,7 @@ export interface EditorEnv {
 /** What every part of the side panel needs from the store, in one place. */
 export function useEditorEnv(): EditorEnv {
     const store = useEditorStoreApi();
+    const { t } = useTranslation();
     const design = useEditorStore(selectDesign);
     const filter = useEditorStore(selectFilter);
     const locked = useEditorStore(selectLocked);
@@ -33,11 +35,16 @@ export function useEditorEnv(): EditorEnv {
             const result = store.getState().edit(command, options);
             // EDT-274: a refused edit leaves the design alone and says so
             if (!result.ok) {
-                toast({ description: result.message, variant: 'destructive' });
+                toast({
+                    description: t(`editor.common.refused.${result.reason}`, {
+                        defaultValue: result.message,
+                    }),
+                    variant: 'destructive',
+                });
             }
             return result;
         },
-        [store]
+        [store, t]
     );
     return { design, filter, locked, showViews: showDbViews, edit };
 }

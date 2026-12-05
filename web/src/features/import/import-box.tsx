@@ -90,6 +90,20 @@ const DiagnosticLine: React.FC<{ item: Diagnostic; onJump: () => void }> = ({
 }) => {
     const isError = item.severity === 'error';
     const Icon = isError ? AlertCircle : Info;
+    const body = (
+        <>
+            <Icon className="mt-0.5 size-4 shrink-0" />
+            <span>
+                {item.line ? `${item.line}: ` : ''}
+                {diagnosticText(item.message)}
+                {item.suggestion ? (
+                    <span className="block text-xs opacity-80">
+                        {diagnosticText(item.suggestion)}
+                    </span>
+                ) : null}
+            </span>
+        </>
+    );
     return (
         <li
             className={
@@ -98,22 +112,19 @@ const DiagnosticLine: React.FC<{ item: Diagnostic; onJump: () => void }> = ({
                     : 'text-blue-600 dark:text-blue-400'
             }
         >
-            <button
-                type="button"
-                onClick={onJump}
-                className="flex items-start gap-2 text-left text-sm"
-            >
-                <Icon className="mt-0.5 size-4 shrink-0" />
-                <span>
-                    {item.line ? `${item.line}: ` : ''}
-                    {diagnosticText(item.message)}
-                    {item.suggestion ? (
-                        <span className="block text-xs opacity-80">
-                            {diagnosticText(item.suggestion)}
-                        </span>
-                    ) : null}
-                </span>
-            </button>
+            {item.line ? (
+                <button
+                    type="button"
+                    onClick={onJump}
+                    className="flex items-start gap-2 text-left text-sm"
+                >
+                    {body}
+                </button>
+            ) : (
+                <div className="flex items-start gap-2 text-left text-sm">
+                    {body}
+                </div>
+            )}
         </li>
     );
 };
@@ -254,7 +265,15 @@ export const ImportBox: React.FC<ImportBoxProps> = ({
         const hint = methodForPaste(merged);
         const target = hint && available.includes(hint) ? hint : method;
         if (target !== method) setMethod(target);
-        changeText(target === 'metadata' ? prettyJson(merged) : merged);
+        const final = target === 'metadata' ? prettyJson(merged) : merged;
+        // insertText keeps the browser's undo history (Ctrl+Z undoes the paste);
+        // its input event reaches onChange. Without it, set the text directly.
+        el.focus();
+        el.select();
+        const done =
+            typeof document.execCommand === 'function' &&
+            document.execCommand('insertText', false, final);
+        if (!done) changeText(final);
     };
 
     const repairTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -573,7 +592,7 @@ export const ImportBox: React.FC<ImportBoxProps> = ({
                     <div
                         aria-hidden
                         ref={gutter}
-                        className="select-none overflow-hidden bg-background pl-3 pr-3 pt-2 text-right font-mono text-[13px] leading-[19px] text-[#237893] dark:text-[#858585]"
+                        className="select-none overflow-hidden bg-background pl-3 pr-3 pt-2 text-right font-mono text-[13px] leading-[19px] text-muted-foreground"
                     >
                         {Array.from(
                             { length: Math.max(1, text.split('\n').length) },
@@ -592,7 +611,8 @@ export const ImportBox: React.FC<ImportBoxProps> = ({
                                 gutter.current.style.transform = `translateY(${-e.currentTarget.scrollTop}px)`;
                         }}
                         spellCheck={false}
-                        className="min-h-0 flex-1 resize-none rounded-none border-0 px-0 pt-2 font-mono text-[13px] leading-[19px] shadow-none"
+                        wrap="off"
+                        className="min-h-0 flex-1 resize-none overflow-x-auto whitespace-pre rounded-none border-0 px-0 pt-2 font-mono text-[13px] leading-[19px] shadow-none"
                         aria-label={t(`editor.importing.box.field.${method}`)}
                         placeholder={t(
                             `editor.importing.box.placeholder.${method}`
@@ -601,7 +621,7 @@ export const ImportBox: React.FC<ImportBoxProps> = ({
                 </div>
 
                 {method === 'metadata' && text.length === SSMS_LIMIT ? (
-                    <p role="note" className="text-sm text-amber-600">
+                    <p role="note" className="text-sm text-amber-600 dark:text-amber-400">
                         {t('editor.importing.box.truncated')}
                     </p>
                 ) : null}

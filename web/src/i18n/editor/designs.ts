@@ -19,6 +19,14 @@ export const designsStrings = {
         import: 'Import',
         failed: 'The diagram could not be created. Please try again.',
     },
+    exampleNames: {
+        habits: 'Wellness app',
+        airline: 'Airline operations',
+        library: 'Library network',
+        bookshop: 'Online bookshop',
+        hotel: 'Hotel chain',
+        clinic: 'Hospital network',
+    },
     examples: {
         clinic: 'Patients, doctors and specialties, with appointments and the medicines prescribed at them.',
         bookshop:

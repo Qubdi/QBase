@@ -13,8 +13,15 @@ export const it = {
                 close: 'Chiudi',
                 back: 'Indietro',
                 continue: 'Continua',
+                refused: {
+                    'read-only': 'Questo diagramma non può essere modificato',
+                    'not-found': 'Questo elemento non esiste più',
+                    invalid: 'Questa modifica non è consentita',
+                    duplicate: 'Questo nome è già in uso',
+                },
                 loading: 'Caricamento',
                 app: {
+                    titleNamed: 'QBase - {{name}}',
                     title: 'QBase - Diagrammi di schemi di database',
                     description:
                         'Diagrammi di schemi di database: importazione da un database attivo, pubblicazione di versioni, link di sola lettura, risincronizzazione e rilevamento delle differenze.',
@@ -22,6 +29,7 @@ export const it = {
                 notFound: {
                     title: 'Manca qualcosa.',
                     body: 'Non è stato possibile trovare la pagina cercata. Potrebbe essere stata spostata oppure il link potrebbe essere errato.',
+                    home: 'Vai alla pagina iniziale',
                 },
                 problem: {
                     title: 'Qualcosa è andato storto.',
@@ -165,6 +173,7 @@ export const it = {
                 toasts: {
                     saved: 'Tutto salvato',
                     saving: 'Salvataggio delle ultime modifiche',
+                    notSaved: 'Le ultime modifiche non sono ancora salvate. Usa «Riprova» accanto allo stato di salvataggio.',
                 },
                 shortcuts: {
                     undo: 'Annulla',
@@ -198,6 +207,14 @@ export const it = {
                     emptyFromImport: 'Meglio un diagramma vuoto',
                     import: 'Genera dal testo',
                     failed: 'Non è stato possibile creare il diagramma. Riprovare.',
+                },
+                exampleNames: {
+                    habits: 'App per il benessere',
+                    airline: 'Operazioni aeree',
+                    library: 'Rete di biblioteche',
+                    bookshop: 'Libreria online',
+                    hotel: 'Catena di hotel',
+                    clinic: 'Rete ospedaliera',
                 },
                 examples: {
                     clinic: 'Pazienti, medici e specialità, con appuntamenti e farmaci prescritti.',
@@ -497,6 +514,7 @@ export const it = {
                     schemaAll: 'Tutti gli schemi',
                     schemaNone: 'Senza schema',
                     selectPage: 'Seleziona tutto in questa pagina',
+                    limitReached: 'Il limite di {{limit}} è stato raggiunto. Deseleziona una tabella per sceglierne un’altra.',
                     viewTag: 'vista',
                     previous: 'Precedente',
                     next: 'Successiva',
@@ -612,6 +630,8 @@ export const it = {
                     emptyHint: 'Creare una tabella per iniziare',
                     noMatch: 'Nessuna tabella corrisponde al filtro.',
                     allHidden: 'Tutte le tabelle sono nascoste',
+                    viewsHidden: 'Questo diagramma contiene solo viste, e sono nascoste',
+                    viewsHiddenHint: 'Attiva le viste del database nel menu Visualizza per vederle.',
                     showAll: 'Mostra tutto',
                     actions: 'Azioni della tabella',
                     changeSchema: 'Cambia schema',
@@ -921,6 +941,7 @@ export const it = {
                 view: 'vista',
                 materializedView: 'vista materializzata',
                 fieldCount_one: '{{count}} campo',
+                overlapCount: 'Si sovrappone a {{count}} altre tabelle',
                 fieldCount_many: '{{count}} di campi',
                 fieldCount_other: '{{count}} campi',
                 focus: 'Metti a fuoco sul canvas',

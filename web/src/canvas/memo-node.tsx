@@ -9,6 +9,7 @@ import { useEditorStore, useEditorStoreApi } from '@/store/store-context';
 import type { MemoNode } from './flow-model';
 import { useSurface } from './surface-context';
 import { asHex, memoPale } from './tints';
+import { resizeByKey } from './key-resize';
 
 /** A sticky note: a strong header with the colour picker, a pale body with the text. */
 export const MemoCard = memo(function MemoCard({
@@ -17,6 +18,8 @@ export const MemoCard = memo(function MemoCard({
     data,
     width,
     height,
+    positionAbsoluteX,
+    positionAbsoluteY,
 }: NodeProps<MemoNode>) {
     const { t } = useTranslation();
     const surface = useSurface();
@@ -57,6 +60,17 @@ export const MemoCard = memo(function MemoCard({
             <div
                 data-testid={`memo-${id}`}
                 data-selected={selected}
+                onKeyDown={(event) => {
+                    if (selected && surface.editable)
+                        resizeByKey(event, {
+                            id,
+                            x: positionAbsoluteX,
+                            y: positionAbsoluteY,
+                            surface,
+                            min: { width: 120, height: 80 },
+                            height: true,
+                        });
+                }}
                 className={cn(
                     'group/note relative flex h-full w-full flex-col overflow-hidden rounded-md border border-slate-500 dark:border-slate-600',
                     selected && 'ring-2 ring-primary'

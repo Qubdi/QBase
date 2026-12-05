@@ -35,14 +35,14 @@ const PanelHandle: React.FC<{
     return (
         <div
             role="slider"
-            aria-orientation="vertical"
+            aria-orientation="horizontal"
             aria-label={t('editor.workspace.frame.resizePanel')}
             aria-valuenow={width}
             aria-valuetext={`${width}px`}
             aria-valuemin={minPanelWidth(container())}
             aria-valuemax={Math.round(container() * 0.99)}
             tabIndex={0}
-            className="relative w-px shrink-0 touch-none bg-border before:absolute before:inset-y-0 before:-inset-x-1 before:cursor-col-resize before:content-[''] focus-visible:bg-primary"
+            className="relative w-px shrink-0 touch-none bg-border before:absolute before:inset-y-0 before:-inset-x-2 before:cursor-col-resize before:content-[''] focus-visible:bg-primary"
             onPointerDown={(e) => {
                 e.currentTarget.setPointerCapture(e.pointerId);
                 start.current = { x: e.clientX, width };
@@ -58,6 +58,10 @@ const PanelHandle: React.FC<{
                 );
             }}
             onPointerUp={() => {
+                start.current = undefined;
+                onResize(width, false);
+            }}
+            onPointerCancel={() => {
                 start.current = undefined;
                 onResize(width, false);
             }}
@@ -103,6 +107,18 @@ const Body: React.FC<{ desktop: boolean }> = ({ desktop }) => {
 
     const container = () =>
         (row.current?.clientWidth ?? window.innerWidth) - RAIL_WIDTH;
+
+    // a smaller window must not leave the canvas squeezed out by a wide panel
+    useEffect(() => {
+        const fit = () =>
+            setWidth((w) => {
+                const next = clampPanelWidth(w, container());
+                return next === w ? w : next;
+            });
+        window.addEventListener('resize', fit);
+        return () => window.removeEventListener('resize', fit);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     return (
         <div
@@ -181,7 +197,9 @@ const PageTitle: React.FC = () => {
     return (
         <Helmet>
             <title>
-                {name ? `QBase - ${name}` : t('editor.common.app.title')}
+                {name
+                    ? t('editor.common.app.titleNamed', { name })
+                    : t('editor.common.app.title')}
             </title>
         </Helmet>
     );

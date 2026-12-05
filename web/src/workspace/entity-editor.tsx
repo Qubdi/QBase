@@ -28,6 +28,18 @@ const SchemaBox: React.FC<{
     const { design, edit } = useEditorEnv();
     const [creating, setCreating] = React.useState(false);
     const [typed, setTyped] = React.useState('');
+    const box = React.useRef<HTMLInputElement>(null);
+    // focus once when the box opens, not on every render
+    React.useEffect(() => {
+        if (creating) box.current?.focus();
+    }, [creating]);
+    // leaving the box keeps a typed name and drops an empty one
+    const finish = (keep: boolean) => {
+        if (keep && typed.trim() !== '')
+            edit(planChangeSchema(entityId, typed.trim()));
+        setCreating(false);
+        setTyped('');
+    };
     const known = knownSchemas(design);
     const current = schema?.trim()
         ? schema
@@ -37,7 +49,7 @@ const SchemaBox: React.FC<{
     if (creating)
         return (
             <Input
-                ref={(el) => el?.focus()}
+                ref={box}
                 aria-label={t('editor.workspace.canvas.newSchemaName')}
                 placeholder={t('editor.workspace.canvas.newSchemaName')}
                 className="h-7"
@@ -45,15 +57,10 @@ const SchemaBox: React.FC<{
                 onChange={(e) => setTyped(e.target.value)}
                 onKeyDown={(e) => {
                     e.stopPropagation();
-                    if (e.key === 'Enter' && typed.trim() !== '') {
-                        edit(planChangeSchema(entityId, typed.trim()));
-                        setCreating(false);
-                        setTyped('');
-                    } else if (e.key === 'Escape') {
-                        setCreating(false);
-                        setTyped('');
-                    }
+                    if (e.key === 'Enter' && typed.trim() !== '') finish(true);
+                    else if (e.key === 'Escape') finish(false);
                 }}
+                onBlur={() => finish(true)}
             />
         );
     return (
@@ -163,12 +170,17 @@ export const EntityEditor: React.FC<{ entityId: Id; close(): void }> = ({
                 </div>
             </div>
             {hasDuplicateName(design, entity) ? (
-                <p role="alert" className="px-3 pt-1 text-xs text-amber-700">
+                <p role="alert" className="px-3 pt-1 text-xs text-amber-700 dark:text-amber-400">
                     {text('tables.duplicateName', { name: entity.name })}
                 </p>
             ) : null}
             <div className="min-h-0 flex-1 overflow-y-auto px-1.5 py-1">
-                <FieldsEditor entity={entity} addedId={addedId} compact />
+                <FieldsEditor
+                    entity={entity}
+                    addedId={addedId}
+                    onFocusDone={() => setAddedId(undefined)}
+                    compact
+                />
             </div>
             <div className="flex h-[49px] shrink-0 items-center justify-between border-t bg-muted/30 px-3">
                 <div className="flex items-center gap-2">

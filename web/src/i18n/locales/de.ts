@@ -14,8 +14,15 @@ export const de = {
                 close: 'Schließen',
                 back: 'Zurück',
                 continue: 'Weiter',
+                refused: {
+                    'read-only': 'Dieses Diagramm kann nicht bearbeitet werden',
+                    'not-found': 'Dieses Element existiert nicht mehr',
+                    invalid: 'Diese Änderung ist nicht erlaubt',
+                    duplicate: 'Dieser Name wird bereits verwendet',
+                },
                 loading: 'Wird geladen',
                 app: {
+                    titleNamed: 'QBase - {{name}}',
                     title: 'QBase – Datenbankschema-Diagramme',
                     description:
                         'Datenbankschema-Diagramme: Importieren Sie eine laufende Datenbank, veröffentlichen Sie Versionen, teilen Sie schreibgeschützte Links, synchronisieren Sie erneut und erkennen Sie Abweichungen.',
@@ -23,6 +30,7 @@ export const de = {
                 notFound: {
                     title: 'Hier fehlt etwas.',
                     body: 'Die gesuchte Seite wurde nicht gefunden. Sie wurde möglicherweise verschoben oder der Link ist falsch.',
+                    home: 'Zur Startseite',
                 },
                 problem: {
                     title: 'Etwas ist schiefgelaufen.',
@@ -164,6 +172,7 @@ export const de = {
                 toasts: {
                     saved: 'Alles ist gespeichert',
                     saving: 'Ihre letzten Änderungen werden gespeichert',
+                    notSaved: 'Ihre letzten Änderungen sind noch nicht gespeichert. Verwenden Sie „Erneut versuchen“ neben dem Speicherstatus.',
                 },
                 shortcuts: {
                     undo: 'Rückgängig',
@@ -197,6 +206,14 @@ export const de = {
                     emptyFromImport: 'Stattdessen leeres Diagramm',
                     import: 'Aus Text erstellen',
                     failed: 'Das Diagramm konnte nicht erstellt werden. Bitte versuchen Sie es erneut.',
+                },
+                exampleNames: {
+                    habits: 'Wellness-App',
+                    airline: 'Flugbetrieb',
+                    library: 'Bibliotheksnetz',
+                    bookshop: 'Online-Buchhandlung',
+                    hotel: 'Hotelkette',
+                    clinic: 'Krankenhausverbund',
                 },
                 examples: {
                     clinic: 'Patienten, Ärzte und Fachgebiete, mit Terminen und den dabei verschriebenen Medikamenten.',
@@ -489,6 +506,7 @@ export const de = {
                     schemaAll: 'Alle Schemas',
                     schemaNone: 'Ohne Schema',
                     selectPage: 'Alles auf dieser Seite auswählen',
+                    limitReached: 'Das Limit von {{limit}} ist erreicht. Entfernen Sie eine Tabelle, um eine andere zu wählen.',
                     viewTag: 'Sicht',
                     previous: 'Zurück',
                     next: 'Weiter',
@@ -598,6 +616,8 @@ export const de = {
                     emptyHint: 'Erstellen Sie eine Tabelle, um zu beginnen',
                     noMatch: 'Keine Tabellen für Ihren Filter gefunden.',
                     allHidden: 'Alle Tabellen sind ausgeblendet',
+                    viewsHidden: 'Dieses Diagramm enthält nur Views, und sie sind ausgeblendet',
+                    viewsHiddenHint: 'Aktivieren Sie im Menü „Ansicht“ die Datenbank-Views, um sie zu sehen.',
                     showAll: 'Alle anzeigen',
                     actions: 'Tabellenaktionen',
                     changeSchema: 'Schema ändern',
@@ -906,6 +926,7 @@ export const de = {
                 materializedView: 'materialisierte Sicht',
                 fieldCount_other: '{{count}} Felder',
                 fieldCount_one: '{{count}} Feld',
+                overlapCount: 'Überlappt mit {{count}} anderen Tabellen',
                 focus: 'Auf der Zeichenfläche anzeigen',
                 showMore: 'Mehr anzeigen',
                 showLess: 'Weniger anzeigen',

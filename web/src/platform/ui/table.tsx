@@ -15,6 +15,14 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
     ({ className, containerClassName, ...props }, ref) => (
         <div
             className={cn('relative w-full overflow-auto', containerClassName)}
+            // a named table that can scroll is reachable and scrollable by keyboard
+            {...(props['aria-label']
+                ? {
+                      role: 'region',
+                      tabIndex: 0,
+                      'aria-label': props['aria-label'],
+                  }
+                : {})}
         >
             <table
                 ref={ref}

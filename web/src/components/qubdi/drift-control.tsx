@@ -108,7 +108,7 @@ export const DriftControl: React.FC = () => {
                 {label && severity ? (
                     <span
                         data-testid="drift-badge"
-                        className={`rounded-full px-1.5 text-[10px] font-semibold ${SEVERITY_CLASS[severity]}`}
+                        className={`rounded-full px-1.5 text-[11px] font-semibold ${SEVERITY_CLASS[severity]}`}
                     >
                         {label}
                     </span>

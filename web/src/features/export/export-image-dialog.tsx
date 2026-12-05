@@ -64,6 +64,8 @@ export const ExportImageDialog: React.FC<ExportImageDialogProps> = ({
     const run = async () => {
         if (!format) return;
         setBusy(true);
+        // the capture clears the selection; it comes back afterwards
+        const before = store.getState().ui.selection;
         try {
             await runImageExport({
                 format,
@@ -92,6 +94,7 @@ export const ExportImageDialog: React.FC<ExportImageDialogProps> = ({
                 variant: 'destructive',
             });
         } finally {
+            store.getState().select(before);
             setBusy(false);
         }
     };

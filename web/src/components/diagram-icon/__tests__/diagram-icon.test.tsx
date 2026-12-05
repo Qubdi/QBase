@@ -22,17 +22,13 @@ describe('DiagramIcon', () => {
         expect(screen.getByRole('img')).toBeTruthy();
     });
 
-    it('is a button that works from the keyboard when it has a click handler', () => {
+    it('is a native button when it has a click handler', () => {
         const onClick = vi.fn();
         show(onClick);
         const button = screen.getByRole('button');
-        expect(button.getAttribute('tabindex')).toBe('0');
         fireEvent.click(button);
-        fireEvent.keyDown(button, { key: 'Enter' });
-        fireEvent.keyDown(button, { key: ' ' });
-        fireEvent.keyDown(button, { key: 'a' });
-        // the click, and the two keys that act as one
-        expect(onClick).toHaveBeenCalledTimes(3);
+        // a native button turns Enter and Space into clicks itself
+        expect(onClick).toHaveBeenCalledTimes(1);
     });
 
     it('shows the logo of the database', () => {

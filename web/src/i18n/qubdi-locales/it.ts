@@ -611,6 +611,7 @@ export const it = {
             title: 'QBase - Admin',
             titleWithSection: 'QBase - Admin - {{section}}',
             backToEditor: "Torna all'editor",
+            topNavLabel: 'Amministrazione',
             notFound: 'Spiacenti, non riusciamo a trovare quella pagina.',
         },
         nav: {
@@ -765,6 +766,7 @@ export const it = {
             useSignOut: "Usa Esci nel menu dell'account",
             deleteOf: 'Elimina {{email}}',
             deleteUserHint: 'Elimina utente',
+            deleteUserConfirm: 'Elimina utente',
             cannotDeleteSelf: 'Non puoi eliminare te stesso',
             pagerNoun: 'utenti',
             resetDescription:
@@ -1326,6 +1328,7 @@ export const it = {
         viewerPage: {
             brand: 'QBase',
             pageTitle: 'QBase - Diagramma condiviso',
+            titleNamed: 'QBase - {{name}}',
             loading: 'Caricamento…',
             notPublishedTitle: 'Non ancora pubblicato',
             notPublishedDetail:

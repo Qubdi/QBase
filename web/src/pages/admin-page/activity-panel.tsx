@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { ActivitySentence, type Named } from './activity-sentence';
 import { timeOf } from './time-of';
 import { uiLocale } from '@/lib/qubdi/locale';
+import { Checkbox } from '@/platform/ui/checkbox';
 
 const PAGE_SIZE = 30;
 const NO_USERS: ReadonlySet<string> = new Set();
@@ -198,10 +199,9 @@ export const ActivityPanel: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <label className="flex items-center gap-2 text-sm">
-                        <input
-                            type="checkbox"
+                        <Checkbox
                             checked={showSaves}
-                            onChange={(e) => setShowSaves(e.target.checked)}
+                            onCheckedChange={(v) => setShowSaves(v === true)}
                         />
                         {t('qubdi.adminProjects.activity.showSaves')}
                     </label>
@@ -299,9 +299,9 @@ export const ActivityPanel: React.FC = () => {
                 ) : (
                     days.map((day) => (
                         <section key={day.key} aria-label={day.label}>
-                            <h3 className="sticky top-0 z-10 border-b bg-card px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                            <h2 className="sticky top-0 z-10 border-b bg-card px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                                 {day.label}
-                            </h3>
+                            </h2>
                             <ul>
                                 {day.items.map((item) => (
                                     <li

@@ -1,4 +1,5 @@
 import type { Edge, Node } from '@xyflow/react';
+import { Z } from './z-index';
 import type { Design } from '@/core/model/design';
 import { TABLE_WIDTH } from '@/core/model/entity';
 import type { Id } from '@/core/model/id';
@@ -356,7 +357,7 @@ export function buildNodes(
                 ariaLabel: region.label,
                 selected: selection.has(id),
                 draggable: input.editable,
-                zIndex: -10,
+                zIndex: Z.AREA,
             })
         );
     }
@@ -383,7 +384,7 @@ export function buildNodes(
                 ariaLabel: memo.body.trim().slice(0, 60) || undefined,
                 selected: selection.has(id),
                 draggable: input.editable,
-                zIndex: 50,
+                zIndex: Z.NOTE,
             })
         );
     }
@@ -418,7 +419,7 @@ export function buildNodes(
                 ariaLabel: entity.name,
                 selected: selection.has(entity.id),
                 draggable: input.editable,
-                zIndex: 1,
+                zIndex: Z.TABLE,
             })
         );
     }
@@ -431,7 +432,7 @@ export function buildNodes(
 }
 
 /** Layer of the lines that stand back: one under the default layer (0) of the others. */
-export const DIMMED_EDGE_Z = -1;
+export const DIMMED_EDGE_Z = Z.DIMMED_EDGE;
 
 /**
  * `memory` holds the sides each link had last time; it is read for the
@@ -484,7 +485,13 @@ export function buildEdges(
             target: to.id,
             sourceHandle: handleId(link.sourceColumnId, a),
             targetHandle: handleId(link.targetColumnId, b),
-            ariaLabel: `${from.name} - ${to.name}`,
+            // the field names and the link's own name tell parallel lines apart
+            ariaLabel: [
+                `${from.name}.${design.columns[link.sourceColumnId]?.name ?? ''} - ${to.name}.${design.columns[link.targetColumnId]?.name ?? ''}`,
+                link.name ? `(${link.name})` : '',
+            ]
+                .filter(Boolean)
+                .join(' '),
             selected: input.selection.has(id),
             // a line that stands back is a solid pale colour (see link-edge.tsx),
             // so it is drawn under the lines that do not, never over them
@@ -539,7 +546,8 @@ export function buildDependencyEdges(input: FlowInput): DependencyEdge[] {
             target: table.id,
             sourceHandle: dependencyHandleId(tableAbove ? 't' : 'b'),
             targetHandle: dependencyHandleId(tableAbove ? 'b' : 't'),
-            ariaLabel: `${view.name} - ${table.name}`,
+            // a dependency is named by its direction: the view depends on the table
+            ariaLabel: `${view.name} -> ${table.name}`,
             selected: input.selection.has(dep.id),
             data: {
                 reach: 22 + (index % 4) * 6,

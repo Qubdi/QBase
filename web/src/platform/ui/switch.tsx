@@ -24,7 +24,7 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
             aria-checked={checked}
             data-state={checked ? 'checked' : 'unchecked'}
             className={cn(
-                'group peer relative inline-flex h-4 w-7 shrink-0 cursor-pointer rounded-full bg-muted-foreground/35 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ring-offset-popover disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary motion-reduce:transition-none',
+                'group peer relative inline-flex h-4 w-7 shrink-0 before:absolute before:inset-x-0 before:-inset-y-1 before:content-[""] cursor-pointer rounded-full bg-muted-foreground/35 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 ring-offset-popover disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary motion-reduce:transition-none',
                 className
             )}
             onClick={(event) => {

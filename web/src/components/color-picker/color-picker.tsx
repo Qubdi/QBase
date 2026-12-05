@@ -110,7 +110,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
                                             color: c,
                                         }
                                     )}
-                                    className="absolute -right-1 -top-1 hidden size-3.5 items-center justify-center rounded-full bg-background shadow group-hover:flex group-focus-within:flex"
+                                    className="absolute -right-1 -top-1 hidden size-3.5 items-center justify-center rounded-full bg-background shadow group-hover:flex group-focus-within:flex after:absolute after:-inset-1.5 after:content-['']"
                                     onClick={() => remove(c)}
                                 >
                                     <X className="size-2.5" />

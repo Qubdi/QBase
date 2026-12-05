@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRouteError } from 'react-router-dom';
+import { Button } from '@/platform/ui/button';
 
 /** What replaces a screen that failed to draw or to load: say so, and offer a reload. */
 export const ProblemPage: React.FC = () => {
@@ -16,13 +17,9 @@ export const ProblemPage: React.FC = () => {
             <p className="max-w-md text-muted-foreground">
                 {t('editor.common.problem.body')}
             </p>
-            <button
-                type="button"
-                className="rounded-md bg-primary px-4 py-2 text-primary-foreground"
-                onClick={() => window.location.reload()}
-            >
+            <Button type="button" onClick={() => window.location.reload()}>
                 {t('editor.common.problem.reload')}
-            </button>
+            </Button>
         </div>
     );
 };

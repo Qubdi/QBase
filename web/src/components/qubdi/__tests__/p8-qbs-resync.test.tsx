@@ -102,11 +102,11 @@ describe('QBS-044 re-sync compares the live database with the diagram and applie
         const before = diagramOf(s);
         check();
         const list = await screen.findByTestId('resync-changes');
-        const boxes = list.querySelectorAll<HTMLInputElement>(
-            'input[type=checkbox]'
+        const boxes = list.querySelectorAll<HTMLElement>(
+            '[role=checkbox]'
         );
         expect(boxes.length).toBeGreaterThan(0);
-        for (const b of boxes) expect(b.checked).toBe(true);
+        for (const b of boxes) expect(b.getAttribute('aria-checked')).toBe('true');
         expect(list.querySelectorAll('fieldset').length).toBeGreaterThan(0);
         fireEvent.click(
             screen.getByRole('button', { name: /^Apply 1 selected/ })
@@ -157,7 +157,7 @@ describe('QBS-044 re-sync compares the live database with the diagram and applie
         check();
         const list = await screen.findByTestId('resync-changes');
         const boxes = [
-            ...list.querySelectorAll<HTMLInputElement>('input[type=checkbox]'),
+            ...list.querySelectorAll<HTMLElement>('[role=checkbox]'),
         ];
         expect(boxes).toHaveLength(2);
         fireEvent.click(boxes[1]);
@@ -189,9 +189,9 @@ describe('QBS-044 re-sync compares the live database with the diagram and applie
             /Possible renames/i.test(f.textContent ?? '')
         );
         expect(renames).toBeTruthy();
-        const box = renames!.querySelector<HTMLInputElement>(
-            'input[type=checkbox]'
+        const box = renames!.querySelector<HTMLElement>(
+            '[role=checkbox]'
         )!;
-        expect(box.checked).toBe(false);
+        expect(box.getAttribute('aria-checked')).toBe('false');
     });
 });

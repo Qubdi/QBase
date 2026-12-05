@@ -253,7 +253,6 @@ const StatusIcon: React.FC<StatusIconProps> = ({
             role="status"
             aria-label={label}
             title={label}
-            tabIndex={0}
             className={`flex size-8 items-center justify-center rounded-md text-muted-foreground [&_svg]:size-4 ${className ?? ''}`}
         >
             {children}

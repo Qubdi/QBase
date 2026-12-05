@@ -5,6 +5,7 @@ export const adminUsers = {
         title: 'QBase - Admin',
         titleWithSection: 'QBase - Admin - {{section}}',
         backToEditor: 'Back to editor',
+        topNavLabel: 'Admin',
         notFound: "Sorry, we can't find that page.",
     },
     nav: {
@@ -159,6 +160,7 @@ export const adminUsers = {
         useSignOut: 'Use Sign out in the account menu',
         deleteOf: 'Delete {{email}}',
         deleteUserHint: 'Delete user',
+        deleteUserConfirm: 'Delete user',
         cannotDeleteSelf: 'You cannot delete yourself',
         pagerNoun: 'users',
         resetDescription:

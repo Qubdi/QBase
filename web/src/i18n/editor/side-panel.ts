@@ -21,6 +21,8 @@ export const sidePanelStrings = {
         emptyHint: 'Create a table to get started',
         noMatch: 'No tables found matching your filter.',
         allHidden: 'All tables are hidden',
+        viewsHidden: 'Only views are in this diagram, and they are hidden',
+        viewsHiddenHint: 'Turn on Database Views in the View menu to see them.',
         showAll: 'Show all',
         actions: 'Table Actions',
         changeSchema: 'Change Schema',

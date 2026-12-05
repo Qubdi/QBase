@@ -135,6 +135,18 @@ export const TablesSection: React.FC = () => {
                 </Button>
             </Notice>
         );
+    } else if (
+        rows.length === 0 &&
+        !filterText &&
+        !showViews &&
+        Object.values(design.entities.byId).some((e) => e.kind === 'view')
+    ) {
+        body = (
+            <Notice
+                title={text('tables.viewsHidden')}
+                hint={text('tables.viewsHiddenHint')}
+            />
+        );
     } else if (rows.length === 0 && filterText) {
         body = (
             <Notice title={text('tables.noMatch')}>

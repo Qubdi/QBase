@@ -96,7 +96,7 @@ export const CreateLinkDialog: React.FC<{
                     <DialogTitle>{text('refs.dialog.title')}</DialogTitle>
                 </DialogHeader>
                 <div className="flex flex-col gap-4">
-                    <div className="flex flex-row justify-between gap-2">
+                    <div className="flex flex-col justify-between gap-2 sm:flex-row">
                         <Picker
                             icon={<FileOutput className="size-4" />}
                             label={text('refs.primaryTable')}
@@ -121,7 +121,7 @@ export const CreateLinkDialog: React.FC<{
                             onChange={setFromField}
                         />
                     </div>
-                    <div className="flex flex-row justify-between gap-2">
+                    <div className="flex flex-col justify-between gap-2 sm:flex-row">
                         <Picker
                             icon={<FileMinusCorner className="size-4" />}
                             label={text('refs.referencedTable')}
