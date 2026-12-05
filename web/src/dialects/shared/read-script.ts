@@ -655,7 +655,11 @@ export function readStatements(
         : text;
     ctx.source = source;
     const { tokens } = lex(source, profile.lex);
-    const statements = splitStatements(tokens, profile.goBatches);
+    const statements = splitStatements(
+        tokens,
+        profile.goBatches,
+        profile.delimiterCommands
+    );
 
     const skipped = new Map<string, number>();
     const skip = (kind: string): void => {

@@ -11,6 +11,7 @@ const PROFILE: ReaderProfile = {
         doubleQuotedStrings: true,
     },
     goBatches: false,
+    delimiterCommands: true,
     arrayTypes: false,
     inlineReferencesAreErrors: true,
     typeSynonyms: {},

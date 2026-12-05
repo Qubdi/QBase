@@ -3,6 +3,8 @@ import { readMysql } from '../mysql/read';
 import { readOracle } from '../oracle/read';
 import { readPostgres } from '../postgresql/read';
 import type { ScriptResult } from '../script-model';
+import { splitStatements } from './statements';
+import { lex } from './tokenizer';
 import { readSqlServer } from '../sql-server/read';
 import { readSqlite } from '../sqlite/read';
 
@@ -209,6 +211,40 @@ GO
             name: 'pk_b',
             columns: ['id'],
         });
+    });
+
+    it('CLI-180: a DELIMITER line makes the trigger body one statement, and ; ends statements again after DELIMITER ;', () => {
+        const script = [
+            'CREATE TABLE a (id int);',
+            'DELIMITER //',
+            'CREATE TRIGGER trg BEFORE INSERT ON a FOR EACH ROW',
+            'BEGIN',
+            '  CREATE TABLE inside_body (id int);',
+            '  SET NEW.id = 1;',
+            'END//',
+            'DELIMITER ;',
+            'CREATE TABLE b (id int);',
+        ].join('\n');
+        const statements = splitStatements(
+            lex(script, {
+                identifierQuotes: ['`'],
+                hashComments: true,
+                dollarStrings: false,
+                backslashEscapes: true,
+            }).tokens,
+            false,
+            true
+        );
+        expect(statements.map((x) => x.tokens[0].value)).toEqual([
+            'CREATE',
+            'CREATE',
+            'CREATE',
+        ]);
+        expect(
+            statements[1].tokens.some((x) => x.value === 'inside_body')
+        ).toBe(true);
+        const r = readMysql(script);
+        expect(r.tables.map((t) => t.name)).toEqual(['a', 'b']);
     });
 
     it('keeps a column called go inside parentheses', () => {

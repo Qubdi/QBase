@@ -6,6 +6,8 @@ export interface ReaderProfile {
     lex: LexProfile;
     /** a line holding only GO ends a batch */
     goBatches: boolean;
+    /** a line `DELIMITER //` changes what ends a statement (the mysql client command) */
+    delimiterCommands?: boolean;
     /** `type[]` is a valid column type */
     arrayTypes: boolean;
     /** a column definition may not carry REFERENCES (MySQL ignores it) */

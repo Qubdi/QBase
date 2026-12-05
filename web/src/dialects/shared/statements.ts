@@ -26,11 +26,15 @@ function opensBlock(tokens: Token[]): boolean {
 /**
  * Cuts the token list into statements at `;` (outside parentheses and
  * BEGIN..END blocks) and, when `goBatches` is set, at a line holding only GO.
- * Empty statements are dropped.
+ * Empty statements are dropped. With `delimiterCommands`, a line `DELIMITER //`
+ * (the mysql client command) is not a statement: from there on `//` ends a
+ * statement and `;` does not, so a trigger or routine body keeps its inner
+ * semicolons; `DELIMITER ;` goes back.
  */
 export function splitStatements(
     tokens: Token[],
-    goBatches: boolean
+    goBatches: boolean,
+    delimiterCommands = false
 ): Statement[] {
     const out: Statement[] = [];
     let current: Token[] = [];
@@ -38,6 +42,19 @@ export function splitStatements(
     let blocks = 0;
     let inBlockStatement = false;
     let skipCase = false;
+    let delimiter = ';';
+
+    /** how many tokens from `at` spell the custom delimiter, or 0 */
+    const delimiterLength = (at: number): number => {
+        let spelled = '';
+        for (let k = at; k < tokens.length; k++) {
+            if (k > at && tokens[k].start !== tokens[k - 1].end) return 0;
+            spelled += tokens[k].text;
+            if (spelled === delimiter) return k - at + 1;
+            if (spelled.length >= delimiter.length) return 0;
+        }
+        return 0;
+    };
 
     const flush = (): void => {
         if (current.length > 0)
@@ -51,6 +68,35 @@ export function splitStatements(
 
     for (let i = 0; i < tokens.length; i++) {
         const t = tokens[i];
+        if (
+            delimiterCommands &&
+            upper(t) === 'DELIMITER' &&
+            tokens[i - 1]?.line !== t.line &&
+            tokens[i + 1]?.line === t.line
+        ) {
+            // the rest of the line, as written, is the new delimiter
+            let end = i + 1;
+            let spelled = tokens[end].text;
+            while (
+                tokens[end + 1]?.line === t.line &&
+                tokens[end + 1].start === tokens[end].end
+            ) {
+                end++;
+                spelled += tokens[end].text;
+            }
+            flush();
+            delimiter = spelled;
+            i = end;
+            continue;
+        }
+        if (delimiter !== ';') {
+            const length = delimiterLength(i);
+            if (length > 0) {
+                flush();
+                i += length - 1;
+                continue;
+            }
+        }
         if (
             goBatches &&
             upper(t) === 'GO' &&
@@ -75,7 +121,12 @@ export function splitStatements(
         if (t.kind === 'punct') {
             if (t.text === '(') parens++;
             else if (t.text === ')') parens = Math.max(0, parens - 1);
-            else if (t.text === ';' && parens === 0 && blocks === 0) {
+            else if (
+                t.text === ';' &&
+                delimiter === ';' &&
+                parens === 0 &&
+                blocks === 0
+            ) {
                 current.pop();
                 flush();
             }
