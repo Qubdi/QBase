@@ -79,7 +79,7 @@ You only need [Docker](https://docs.docker.com/get-docker/) with Compose v2. The
    QBASE_QAUTH_CLIENT_ID=
    ```
 
-   Fill `QBASE_QAUTH_URL` and `QBASE_QAUTH_CLIENT_ID` too: QBase does not start without them.
+   Leave `QBASE_QAUTH_URL` and `QBASE_QAUTH_CLIENT_ID` empty to use the QAuth that ships in the compose file. Fill both only to use your own QAuth: QBase does not start with just one of them.
 
    Make each value with `openssl rand -hex 24`, or choose your own. Keep this file: if `QBASE_CONNECTION_KEY` is lost or changed, saved database connections can no longer be read. While a dummy value is still in use, the server prints a warning in its log (`docker compose logs app`).
 

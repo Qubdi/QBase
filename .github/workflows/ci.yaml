@@ -6,6 +6,8 @@ on:
   # a direct push to main is checked too
   push:
     branches: [main]
+  # the release workflow (publish.yaml) runs the same jobs for a tagged commit
+  workflow_call:
 
 permissions:
   contents: read
