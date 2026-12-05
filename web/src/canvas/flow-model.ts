@@ -1,4 +1,5 @@
 import type { Edge, Node } from '@xyflow/react';
+import { Z } from './z-index';
 import type { Design } from '@/core/model/design';
 import { TABLE_WIDTH } from '@/core/model/entity';
 import type { Id } from '@/core/model/id';
@@ -356,7 +357,7 @@ export function buildNodes(
                 ariaLabel: region.label,
                 selected: selection.has(id),
                 draggable: input.editable,
-                zIndex: -10,
+                zIndex: Z.AREA,
             })
         );
     }
@@ -383,7 +384,7 @@ export function buildNodes(
                 ariaLabel: memo.body.trim().slice(0, 60) || undefined,
                 selected: selection.has(id),
                 draggable: input.editable,
-                zIndex: 50,
+                zIndex: Z.NOTE,
             })
         );
     }
@@ -418,7 +419,7 @@ export function buildNodes(
                 ariaLabel: entity.name,
                 selected: selection.has(entity.id),
                 draggable: input.editable,
-                zIndex: 1,
+                zIndex: Z.TABLE,
             })
         );
     }
@@ -431,7 +432,7 @@ export function buildNodes(
 }
 
 /** Layer of the lines that stand back: one under the default layer (0) of the others. */
-export const DIMMED_EDGE_Z = -1;
+export const DIMMED_EDGE_Z = Z.DIMMED_EDGE;
 
 /**
  * `memory` holds the sides each link had last time; it is read for the

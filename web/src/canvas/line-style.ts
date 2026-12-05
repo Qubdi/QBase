@@ -8,7 +8,7 @@ export const TONE_STROKE: Record<LineTone, string> = {
     plain: 'oklch(0.704 0.04 256.788)',
     picked: 'oklch(0.6 0.118 184.704)',
     added: '#16a34a',
-    removed: '#dc2626',
+    removed: 'hsl(var(--destructive))',
 };
 
 /** Measured: a 2 px line, a 35 px stub off the card, quarter circles of 14 px. */

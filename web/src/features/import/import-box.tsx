@@ -592,7 +592,7 @@ export const ImportBox: React.FC<ImportBoxProps> = ({
                     <div
                         aria-hidden
                         ref={gutter}
-                        className="select-none overflow-hidden bg-background pl-3 pr-3 pt-2 text-right font-mono text-[13px] leading-[19px] text-[#237893] dark:text-[#858585]"
+                        className="select-none overflow-hidden bg-background pl-3 pr-3 pt-2 text-right font-mono text-[13px] leading-[19px] text-muted-foreground"
                     >
                         {Array.from(
                             { length: Math.max(1, text.split('\n').length) },
