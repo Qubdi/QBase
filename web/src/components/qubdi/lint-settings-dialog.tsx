@@ -55,14 +55,24 @@ export const LintSettingsDialog: React.FC<LintSettingsDialogProps> = ({
         })
     );
     const [draft, setDraft] = useState<LintConfig>(config);
+    const [edited, setEdited] = useState(false);
     const contentRef = useRef<HTMLDivElement>(null);
     // the draft starts from the saved settings each time the dialog opens or
     // they change: reset while rendering, not in an effect
     const [seen, setSeen] = useState({ open, config });
     if (seen.open !== open || seen.config !== config) {
+        // a late read of the server settings must not wipe what is already typed
+        const reopened = seen.open !== open;
         setSeen({ open, config });
-        if (open) setDraft(config);
+        if (open && (reopened || !edited)) {
+            setDraft(config);
+            setEdited(false);
+        }
     }
+    const updateDraft: typeof setDraft = (value) => {
+        setEdited(true);
+        setDraft(value);
+    };
 
     const rule = (id: RuleId) => {
         const info = RULES.find((r) => r.id === id)!;
@@ -75,7 +85,7 @@ export const LintSettingsDialog: React.FC<LintSettingsDialogProps> = ({
         id: RuleId,
         patch: { enabled?: boolean; severity?: LintSeverity }
     ) =>
-        setDraft((d) => ({
+        updateDraft((d) => ({
             ...d,
             rules: { ...d.rules, [id]: { ...d.rules?.[id], ...patch } },
         }));
@@ -197,7 +207,7 @@ export const LintSettingsDialog: React.FC<LintSettingsDialogProps> = ({
                                     )}
                                     value={draft.naming?.style ?? 'auto'}
                                     onValueChange={(v) =>
-                                        setDraft((d) => ({
+                                        updateDraft((d) => ({
                                             ...d,
                                             naming: {
                                                 ...d.naming,
@@ -236,7 +246,7 @@ export const LintSettingsDialog: React.FC<LintSettingsDialogProps> = ({
                                     )}
                                     value={draft.naming?.tables ?? 'consistent'}
                                     onValueChange={(v) =>
-                                        setDraft((d) => ({
+                                        updateDraft((d) => ({
                                             ...d,
                                             naming: {
                                                 ...d.naming,
@@ -279,7 +289,7 @@ export const LintSettingsDialog: React.FC<LintSettingsDialogProps> = ({
                     <Button
                         variant="ghost"
                         className="text-muted-foreground"
-                        onClick={() => setDraft({})}
+                        onClick={() => updateDraft({})}
                     >
                         {t('qubdi.database.lintSettings.reset')}
                     </Button>

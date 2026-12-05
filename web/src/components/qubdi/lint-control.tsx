@@ -1,4 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+    useDeferredValue,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { ListChecks, Settings2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -95,13 +101,15 @@ export const LintControl: React.FC = () => {
         };
     }, [active, user, remoteId, currentDiagram.id]);
 
+    // the check runs at low priority so typing and dragging never wait for it
+    const lintedDiagram = useDeferredValue(currentDiagram);
     const findings = useMemo(
         () =>
             lint(
-                { ...currentDiagram, databaseType } as unknown as LintInput,
+                { ...lintedDiagram, databaseType } as unknown as LintInput,
                 config
             ),
-        [currentDiagram, databaseType, config]
+        [lintedDiagram, databaseType, config]
     );
     const summary = summarizeFindings(findings);
 
@@ -139,15 +147,23 @@ export const LintControl: React.FC = () => {
             return;
         }
         // each operation goes through the editor's own undoable actions
-        for (const op of ops) {
-            if (op.kind === 'addIndex')
-                await diagram.addIndex(op.tableId, op.index);
-            if (op.kind === 'removeIndex')
-                await diagram.removeIndex(op.tableId, op.indexId);
-            if (op.kind === 'updateField')
-                await diagram.updateField(op.tableId, op.fieldId, op.patch);
-            if (op.kind === 'updateTable')
-                await diagram.updateTable(op.tableId, op.patch);
+        try {
+            for (const op of ops) {
+                if (op.kind === 'addIndex')
+                    await diagram.addIndex(op.tableId, op.index);
+                if (op.kind === 'removeIndex')
+                    await diagram.removeIndex(op.tableId, op.indexId);
+                if (op.kind === 'updateField')
+                    await diagram.updateField(op.tableId, op.fieldId, op.patch);
+                if (op.kind === 'updateTable')
+                    await diagram.updateTable(op.tableId, op.patch);
+            }
+        } catch (err) {
+            toast({
+                title: err instanceof Error ? err.message : String(err),
+                variant: 'destructive',
+            });
+            return;
         }
         toast({ title: t('qubdi.database.lint.fixApplied') });
     };
