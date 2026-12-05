@@ -346,7 +346,9 @@ class TestDeleteShareLink:
                         pass
                 except httpx.ReadTimeout:
                     ended = False
+        # the stream was closed by the server (not cut by our read timeout), and the revoke is logged once
         assert ended
+        assert len(w.revoke_rows(link["id"])) == 1
 
     def test_records_it_once_however_often_it_is_repeated(self, w):
         link = w.share(w.cara, w.order_form)

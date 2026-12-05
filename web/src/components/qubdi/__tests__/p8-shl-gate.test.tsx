@@ -161,7 +161,8 @@ describe('the gate when the signed-in user object is refreshed', () => {
         view.rerender(tree({ ...user, mfaEnabled: true } as RemoteUser));
         // still showing the page, not back at "loading"
         expect(screen.getByText(/^status:/)).toBeTruthy();
-        await new Promise((r) => setTimeout(r, 30));
+        // let every pending promise settle: no real-time wait
+        for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
         expect(screen.getByText(/^status:/)).toBeTruthy();
         expect(api.getProject.mock.calls.length).toBe(lookups);
     });

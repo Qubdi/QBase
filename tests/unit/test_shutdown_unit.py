@@ -74,7 +74,8 @@ class TestCreateShutdown:
                 stop_maintenance=stop_maintenance, close_app=close_app, close_pool=close_pool
             )
             done = asyncio.create_task(shutdown("SIGTERM"))
-            await asyncio.sleep(0.01)  # advanceTimersByTimeAsync(0): let what is ready run
+            for _ in range(10):  # advanceTimersByTimeAsync(0): let what is ready run
+                await asyncio.sleep(0)
             # the app is closed already; the pool waits for the pass
             assert order == ["app closed"]
             gate.set()  # finishMaintenance()

@@ -10,6 +10,9 @@
         "**/__tests__/**",
         "**/test/**",
         "**/tests/**",
+        "src/core/testing/**",
+        "src/features/testing/**",
+        "src/persistence/test-support.ts",
         "**/*.test.ts",
         "**/*.test.tsx"
     ]

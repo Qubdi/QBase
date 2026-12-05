@@ -223,7 +223,7 @@ describe('password dialogs', () => {
             expect(changePassword).toHaveBeenCalledTimes(1);
             finish({ ok: true });
             await waitFor(() =>
-                expect(screen.getByText(/changed|updated/i)).toBeTruthy()
+                expect(screen.getByText(/changed|updated/i)).toBeInTheDocument()
             );
             expect(changePassword).toHaveBeenCalledTimes(1);
         });

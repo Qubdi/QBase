@@ -47,7 +47,8 @@ describe('lazy translations', () => {
         await expect
             .poll(() => i18n.hasResourceBundle('it', 'translation'))
             .toBe(true);
-        await new Promise((r) => setTimeout(r, 20));
+        // let every pending promise settle: no real-time wait
+        for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
         expect(i18n.language).toBe('en');
     });
 
