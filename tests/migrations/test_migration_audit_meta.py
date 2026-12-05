@@ -47,7 +47,18 @@ def world():
         )
         assert column_of(conn, "sessions", "created_at") is None
         apply_through(conn, MIGRATION)
-        yield {"conn": conn, "user_id": user_id}
+        # read right after the migration: the tests below insert rows, so they must not count them again later
+        after = {
+            "audit": conn.execute("select count(*)::int, count(meta)::int from audit_log").fetchone(),
+            "users": conn.execute("select count(*)::int, count(last_login_at)::int from users").fetchone(),
+            "sessions": conn.execute(
+                """select id, user_agent,
+                          abs(extract(epoch from now() - created_at)) < 120,
+                          abs(extract(epoch from now() - last_seen_at)) < 120
+                     from sessions order by id"""
+            ).fetchall(),
+        }
+        yield {"conn": conn, "user_id": user_id, "after": after}
     drop_database(DATABASE)
 
 
@@ -61,16 +72,10 @@ def test_adds_the_five_columns_with_the_intended_nullability(world):
 
 
 def test_keeps_every_existing_row_and_leaves_the_new_facts_empty_or_at_the_migration_day(world):
-    conn = world["conn"]
-    assert conn.execute("select count(*)::int, count(meta)::int from audit_log").fetchone() == (3, 0)
-    assert conn.execute("select count(*)::int, count(last_login_at)::int from users").fetchone() == (2, 0)
-    sessions = conn.execute(
-        """select id, user_agent,
-                  abs(extract(epoch from now() - created_at)) < 120,
-                  abs(extract(epoch from now() - last_seen_at)) < 120
-             from sessions order by id"""
-    ).fetchall()
-    assert sessions == [("expired", None, True, True), ("live", None, True, True)]
+    after = world["after"]
+    assert after["audit"] == (3, 0)
+    assert after["users"] == (2, 0)
+    assert after["sessions"] == [("expired", None, True, True), ("live", None, True, True)]
 
 
 class TestAuditLogMeta:

@@ -7,6 +7,8 @@ per case there); `age_session` changes last_seen_at with SQL, as Node's drizzle 
 
 from __future__ import annotations
 
+import uuid
+
 import pytest
 
 from helpers import Session, TestUser
@@ -16,14 +18,16 @@ def actions(db) -> list[str]:
     return [r[0] for r in db.execute("select action from audit_log order by id").fetchall()]
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def user(module_session: Session) -> TestUser:
-    module_session.register_user("admin@example.com")
-    return module_session.login_user("admin@example.com")
+    """A person of this test's own: one that an earlier test signed out or changed is never this one."""
+    email = f"user-{uuid.uuid4().hex[:8]}@example.com"
+    module_session.register_user(email)
+    return module_session.login_user(email)
 
 
 class TestAuthHardening:
-    """describe('auth hardening'): one app for the file (beforeAll)"""
+    """describe('auth hardening'): one app for the file (beforeAll), a person for each test"""
 
     @staticmethod
     def change_password(s: Session, user: TestUser, payload: dict):

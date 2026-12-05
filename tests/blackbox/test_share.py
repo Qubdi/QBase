@@ -4,7 +4,7 @@ Node's `ctx.db` reads and writes are SQL over psycopg; the constants it imported
 node-reference:server/src/share/routes.ts: MAX_LISTED_LINKS = 200, MAX_ACTIVE_LINKS = 100, and the create lock key
 `share-links:<diagramId>` (taken with pg_advisory_lock(hashtextextended(key, 0)), as the route does with its
 transaction-level variant). Node's Promise.all / setTimeout races are threads and sleeps.
-The first two groups ("share links" -> management, public route) run in order over one app and shared state; the rate
+Every case starts from its own people and diagram on an emptied database; the rate
 limit groups each need their own settings (SHARE_RATE_LIMIT, TRUST_PROXY), as Node built a new app for each case.
 """
 
@@ -63,10 +63,11 @@ class W:
             )
 
 
-@pytest.fixture(scope="module")
-def w(module_session: Session, database_url: str):
+@pytest.fixture
+def w(session: Session, database_url: str):
+    """People, a diagram and a connection for each test, on an emptied database: no test relies on another's links."""
     w = W()
-    s = w.s = module_session
+    s = w.s = session
     w.url = database_url
     w.owner = s.register_user("owner@example.com")
     w.editor = s.register_user("editor@example.com")
@@ -267,6 +268,7 @@ class TestPublicRoute:
         assert after["title"] == "Draft title"
 
     def test_works_without_any_session_cookie(self, w):
+        w.publish()  # a link shows the published copy
         token = w.create_link(w.owner).json()["token"]
         assert w.s.client.get(f"/s/{token}").status_code == 200
 
@@ -276,6 +278,7 @@ class TestPublicRoute:
         assert w.open("x" * 300).status_code == 404
 
     def test_404s_once_the_link_is_revoked_and_revoking_twice_is_harmless(self, w):
+        w.publish()  # a link shows the published copy
         made = w.create_link(w.owner).json()
         assert w.open(made["token"]).status_code == 200
 
@@ -287,12 +290,14 @@ class TestPublicRoute:
         assert w.open(made["token"]).status_code == 404
 
     def test_404s_once_the_link_has_expired(self, w):
+        w.publish()  # a link shows the published copy
         made = w.create_link(w.owner, {"expiresAt": iso(datetime.now(UTC) + timedelta(hours=1))}).json()
         assert w.open(made["token"]).status_code == 200
         w.sql("update share_links set expires_at = now() - interval '1 second' where id = %s", (made["id"],))
         assert w.open(made["token"]).status_code == 404
 
     def test_404s_when_access_is_off_and_comes_back_when_re_enabled(self, w):
+        w.publish()  # a link shows the published copy
         made = w.create_link(w.owner).json()
 
         def patch(access):
@@ -306,6 +311,7 @@ class TestPublicRoute:
         assert w.open(made["token"]).status_code == 200
 
     def test_asks_anonymous_visitors_to_sign_in_for_signed_in_links(self, w):
+        w.publish()  # a link shows the published copy
         token = w.create_link(w.owner, {"access": "signed_in"}).json()["token"]
         anon = w.open(token)
         assert anon.status_code == 401
@@ -323,6 +329,7 @@ class TestPublicRoute:
         assert missing.headers["cache-control"] == "no-store"
 
     def test_invalidates_the_old_token_on_regenerate(self, w):
+        w.publish()  # a link shows the published copy
         made = w.create_link(w.owner).json()
         re_ = w.s.client.post(f"/diagrams/{w.id}/share-links/{made['id']}/regenerate", headers=w.owner.headers)
         assert re_.status_code == 200

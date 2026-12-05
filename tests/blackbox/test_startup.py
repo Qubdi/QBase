@@ -87,16 +87,24 @@ class TestSealingOldWebhookUrls:
         )
         try:
             # the note is only printed on an empty server: remove the account
+            # A webhook row needs a diagram and a diagram needs an owner, so an empty server with a webhook to seal cannot
+            # be made with the foreign keys on. They are switched off for this connection only (a session setting that
+            # ends with the connection, and that no table keeps), for the one delete that has to leave the diagram behind.
             conn.execute("delete from sessions")
-            conn.execute("alter table diagrams disable trigger all")
             conn.execute("delete from project_members")
-            conn.execute("delete from users")
+            conn.execute("set session_replication_role = replica")
+            try:
+                conn.execute("delete from users")
+            finally:
+                conn.execute("reset session_replication_role")
             with start_target.extra() as t:
                 out = log_of(t)
         finally:
             conn.execute("drop trigger startup_test_fail on drift_settings")
             conn.execute("drop function startup_test_fail()")
-            conn.execute("alter table diagrams enable trigger all")
+            # the diagram's owner is gone: take its rows out, leaving nothing that points at nobody
+            conn.execute("delete from drift_settings")
+            conn.execute("delete from diagrams")
         assert "Could not encrypt saved webhook URLs: database query failed (P0001)" in out
         assert "QBase server listening on" in out
         # it went on to the first-administrator note

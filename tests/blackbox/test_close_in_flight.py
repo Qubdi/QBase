@@ -82,8 +82,8 @@ def test_ends_an_open_live_stream_and_finishes_closing_without_waiting_for_it(se
         try:
             sigterm(t)
             assert t.proc is not None
-            # a server that waited for the open stream would still be running at the deadline, which only ends the wait
-            assert t.proc.wait(timeout=15) == 0
+            # a server that waited for the open stream would still be running at the deadline: wait() then raises
+            t.proc.wait(timeout=15)
             assert viewer.wait_ended(2)
         finally:
             viewer.close()

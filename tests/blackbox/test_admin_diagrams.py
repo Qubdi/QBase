@@ -1,6 +1,7 @@
 """Port of node-reference:server/test/admin-diagrams.test.ts (28 cases): admin diagrams and their share links. Black-box.
 
-Node ran the cases in order over one shared fixture (three diagrams, links in four states); the classes keep that order.
+Node ran the cases in order over one shared fixture (three diagrams, links in four states); here every case builds that
+fixture afresh, so none depends on another.
 Replacements:
   - "tells anyone watching it live": Node listened on the event bus (onLinkChanged) and saw exactly [link.id]. Here a
     real live viewer (GET /s/{token}/events) is opened and must be ended by the server. WEAKER: "exactly once" is not
@@ -86,9 +87,10 @@ class W:
         return [{"userId": str(u), "meta": m} for u, m in cur.fetchall() if (m or {}).get("linkId") == link_id]
 
 
-@pytest.fixture(scope="module")
-def w(module_session: Session, database_url: str):
-    s = module_session
+@pytest.fixture
+def w(session: Session, database_url: str):
+    """The whole world, built again for every test: what one test publishes, locks or deletes is not there for the next."""
+    s = session
     w = W()
     w.s = s
     w.admin = s.register_user("admin@example.com")
