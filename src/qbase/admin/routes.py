@@ -336,7 +336,9 @@ def admin_router() -> APIRouter:
         try:
             access = getattr(request.state, "qauth_access", None)
             if access is None:
-                token = session_token_of(request.cookies, is_secure_request(request.state.protocol, app.config.cookie_secure))
+                token = session_token_of(
+                    request.cookies, is_secure_request(request.state.protocol, app.config.cookie_secure)
+                )
                 fresh = await qauth_access_for(db, app.config, app.qauth, token) if token else None
                 if not fresh:
                     raise fail(401, {"error": "unauthorized"})

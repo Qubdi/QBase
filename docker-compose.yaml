@@ -69,7 +69,7 @@ services:
     # 10 s before SIGKILL so a clean shutdown is never cut off
     stop_grace_period: 15s
     # the server writes nothing to its own disk, binds a port above 1024 and runs
-    # as the unprivileged `node` user, so it needs none of what these take away
+    # as the unprivileged `qbase` user, so it needs none of what these take away
     read_only: true
     cap_drop:
       - ALL

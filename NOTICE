@@ -31,12 +31,25 @@ right to use the trademarks and logos of Qubdi or of other owners.
 Third-party software
 --------------------
 QBase depends on open source packages that are distributed under their own
-licences. They are listed in web/package.json and web/package-lock.json. The Docker image
-carries the licence text of every package bundled into it, and the NOTICE file of
-each Apache-2.0 package that has one (Dexie): the editor's in
-THIRD-PARTY-LICENSES.txt (served by the editor at /THIRD-PARTY-LICENSES.txt) and
-the server's in /app/THIRD-PARTY-LICENSES-server.txt. They are made at build time
-by web/scripts/third-party-licenses.mjs.
+licences. The editor's are listed in web/package.json and web/package-lock.json, the
+server's in pyproject.toml and uv.lock. The Docker image carries the licence text of
+every npm package bundled into the editor, and the NOTICE file of each Apache-2.0
+package that has one (Dexie), in THIRD-PARTY-LICENSES.txt (served by the editor at
+/THIRD-PARTY-LICENSES.txt), made at build time by
+web/scripts/third-party-licenses.mjs. The Python packages of the server are
+installed from PyPI with their own licence files in the virtual environment; the
+two with terms that need a word here are these:
+
+psycopg-binary (LGPL-3.0)
+  The PostgreSQL driver of the server (https://www.psycopg.org). It is used
+  unmodified, as a separate installed package that you can replace with your own
+  build of psycopg; the licence text ships in its dist-info folder in the image.
+
+Microsoft ODBC Driver 18 for SQL Server (msodbcsql18, proprietary)
+  The Docker image installs this driver from Microsoft's package repository so the
+  server can read SQL Server catalogs, and the build accepts Microsoft's licence
+  terms for it (ACCEPT_EULA=Y). It is not part of QBase and is not covered by
+  QBase's licence. Check Microsoft's terms before you republish the image.
 
 If any part of this repository is adapted from another open source project,
 that project's copyright notice and licence must be listed here.

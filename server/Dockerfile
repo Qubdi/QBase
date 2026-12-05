@@ -22,7 +22,7 @@ RUN node scripts/precompress-web.mjs dist
 # --- the Python packages ---
 # Installed from uv.lock into a virtual environment that is copied as it is: the final image has no uv, pip or compiler.
 FROM python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS deps
-RUN pip install --no-cache-dir uv
+RUN pip install --no-cache-dir uv==0.13.10
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 WORKDIR /app
 COPY pyproject.toml uv.lock ./

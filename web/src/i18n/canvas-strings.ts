@@ -1,5 +1,5 @@
 // Text on the diagram surface. The keys sit under `canvas` in the English file;
-// the other languages fall back to English until they are translated.
+// the other languages have their own copies of every key.
 export const canvas = {
     a11y: {
         moved: '{{name}} moved',

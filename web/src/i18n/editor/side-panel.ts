@@ -1,6 +1,6 @@
 // English text of the side panel: the tables list, the field, index and check
 // editors, relationships, custom types, areas, notes and the filter panel.
-// The owner merges this object into `locales/en.ts` under `editor.sidePanel`.
+// Merged into `locales/en.ts` under `editor.sidePanel`.
 export const sidePanelStrings = {
     common: {
         filter: 'Filter',

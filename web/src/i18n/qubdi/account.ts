@@ -1,5 +1,5 @@
-// English text for one area of the Qubdi (server) screens. Other languages
-// fall back to these until they are translated.
+// English text for one area of the Qubdi (server) screens. The other languages
+// have their own copies of every key.
 export const account = {
     // messages for the error codes the server sends (see errorMessage in api.ts)
     errors: {
