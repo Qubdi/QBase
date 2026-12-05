@@ -514,7 +514,8 @@ def diagrams_router(config: Config) -> APIRouter:
                 params[column] = value
         elif body.title is not None:
             sets.append("content_hash = NULL")
-        now = datetime.now(UTC).replace(microsecond=(datetime.now(UTC).microsecond // 1000) * 1000)
+        now = datetime.now(UTC)
+        now = now.replace(microsecond=(now.microsecond // 1000) * 1000)
         sets.append("updated_at = :now")
         params["now"] = now
         # the compare and the write are one statement, so two saves based on the same copy cannot both win. Times are
