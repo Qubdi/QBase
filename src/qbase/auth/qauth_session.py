@@ -70,7 +70,7 @@ async def account_for_person(db: Db, person: dict[str, Any], admin_email: str = 
                 )
                 return {"ok": True, "userId": by_email["id"], "isActive": by_email["is_active"]}
             if admin_email:
-                make_admin = person["email"].strip().lower() == admin_email
+                make_admin = bool(person["emailVerified"]) and person["email"].strip().lower() == admin_email
             else:
                 make_admin = await tx.fetchrow("select id from users limit 1") is None
             created = await tx.fetchrow(
@@ -117,7 +117,13 @@ async def qauth_session_alive(db: Db, config: Config, qauth: QauthClient, token:
     if not due:
         return True
     try:
-        tokens = await qauth.refresh(open_refresh(config.secrets_key, row["sealed"]))
+        refresh_token = open_refresh(config.secrets_key, row["sealed"])
+    except Exception:
+        # a sealed token this key cannot open can never be checked: the sign-in is dead, not merely unchecked
+        await destroy_session(db, token)
+        return False
+    try:
+        tokens = await qauth.refresh(refresh_token)
         # one request writes: the others that saw it due find it already done
         await db.execute(
             """update sessions set idp_checked_at = now(),
