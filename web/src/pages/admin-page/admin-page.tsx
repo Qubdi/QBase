@@ -72,7 +72,7 @@ export const AdminLayout: React.FC = () => {
         return (
             <Shell>
                 <div className="m-auto max-w-sm text-center">
-                    <h1 className="font-primary text-5xl font-extrabold text-primary">
+                    <h1 className="font-primary text-5xl font-bold text-primary">
                         404
                     </h1>
                     <p className="mt-3 text-muted-foreground">
