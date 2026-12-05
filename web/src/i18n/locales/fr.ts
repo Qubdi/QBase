@@ -201,6 +201,14 @@ export const fr = {
                     import: 'Créer à partir du texte',
                     failed: "Le diagramme n'a pas pu être créé. Veuillez réessayer.",
                 },
+                exampleNames: {
+                    habits: 'Application de bien-être',
+                    airline: 'Exploitation aérienne',
+                    library: 'Réseau de bibliothèques',
+                    bookshop: 'Librairie en ligne',
+                    hotel: 'Chaîne d’hôtels',
+                    clinic: 'Réseau hospitalier',
+                },
                 examples: {
                     clinic: 'Patients, médecins et spécialités, avec les rendez-vous et les médicaments prescrits lors de ceux-ci.',
                     bookshop:

@@ -30,7 +30,9 @@ export const ExamplesGrid: React.FC<{
                         />
                         <span className="min-w-0">
                             <span className="block text-sm font-semibold">
-                                {example.name}
+                                {t(`editor.designs.exampleNames.${example.id}`, {
+                                    defaultValue: example.name,
+                                })}
                             </span>
                             <span className="block text-xs font-medium text-primary">
                                 {dialectFor(example.databaseType).label}

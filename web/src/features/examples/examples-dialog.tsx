@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Loader2 } from 'lucide-react';
 import { Button } from '@/platform/ui/button';
 import {
     Dialog,
@@ -44,6 +45,10 @@ export const ExamplesDialog: React.FC<{
         setBusy(true);
         setProblem(undefined);
         try {
+            // let the busy state paint first: building a large example blocks the thread
+            await new Promise<void>((resolve) =>
+                requestAnimationFrame(() => setTimeout(resolve, 0))
+            );
             const built = await buildExample(example.domain);
             if ('problem' in built) throw new Error(built.problem);
             const design = built.design;
@@ -90,6 +95,15 @@ export const ExamplesDialog: React.FC<{
                     </DialogDescription>
                 </DialogHeader>
                 <ExamplesGrid disabled={busy} onPick={open} />
+                {busy ? (
+                    <p
+                        role="status"
+                        className="flex items-center gap-2 text-sm text-muted-foreground"
+                    >
+                        <Loader2 className="size-4 animate-spin" />
+                        {t('editor.common.loading')}
+                    </p>
+                ) : null}
                 {problem ? (
                     <p role="alert" className="text-sm text-destructive">
                         {problem}

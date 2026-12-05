@@ -200,6 +200,14 @@ export const it = {
                     import: 'Genera dal testo',
                     failed: 'Non è stato possibile creare il diagramma. Riprovare.',
                 },
+                exampleNames: {
+                    habits: 'App per il benessere',
+                    airline: 'Operazioni aeree',
+                    library: 'Rete di biblioteche',
+                    bookshop: 'Libreria online',
+                    hotel: 'Catena di hotel',
+                    clinic: 'Rete ospedaliera',
+                },
                 examples: {
                     clinic: 'Pazienti, medici e specialità, con appuntamenti e farmaci prescritti.',
                     bookshop:

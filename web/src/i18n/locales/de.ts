@@ -199,6 +199,14 @@ export const de = {
                     import: 'Aus Text erstellen',
                     failed: 'Das Diagramm konnte nicht erstellt werden. Bitte versuchen Sie es erneut.',
                 },
+                exampleNames: {
+                    habits: 'Wellness-App',
+                    airline: 'Flugbetrieb',
+                    library: 'Bibliotheksnetz',
+                    bookshop: 'Online-Buchhandlung',
+                    hotel: 'Hotelkette',
+                    clinic: 'Krankenhausverbund',
+                },
                 examples: {
                     clinic: 'Patienten, Ärzte und Fachgebiete, mit Terminen und den dabei verschriebenen Medikamenten.',
                     bookshop:
