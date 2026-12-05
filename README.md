@@ -96,7 +96,7 @@ You only need [Docker](https://docs.docker.com/get-docker/) with Compose v2. The
 
 4. **Open the editor and sign in.**
 
-   Go to <http://localhost:8080> and sign in through QAuth. The first person to sign in becomes the administrator.
+   Go to <http://localhost:8080> and sign in through QAuth. The first person to sign in becomes the administrator, unless `QBASE_ADMIN_EMAIL` is set: then only that address does.
 
 Day to day, in the same folder:
 

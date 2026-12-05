@@ -298,7 +298,7 @@ run() {
             report "${BUILD[@]}" ps --format "$PS_FORMAT"
             local port
             port=$(env_value QBASE_APP_PORT)
-            echo "  Open ${BOLD}http://localhost:${port:-8080}${RESET} and sign in through QAuth: the first person to do so becomes the administrator."
+            echo "  Open ${BOLD}http://localhost:${port:-8080}${RESET} and sign in through QAuth: the first person to do so becomes the administrator (only QBASE_ADMIN_EMAIL, if you set it)."
             ;;
         build)
             step "Build the image from this checkout"

@@ -1,5 +1,5 @@
 // Writes a .br and a .gz beside each large text file of the built editor, so
-// the server can send them as they are (`preCompressed` in src/web.ts) instead
+// the server can send them as they are (see src/qbase/web.py) instead
 // of the full file. Run on the build output: node precompress-web.mjs <dist>
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

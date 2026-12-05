@@ -10,7 +10,7 @@ QBase is two parts: the **server**, which keeps accounts, projects and diagrams 
 | [**B**](#option-b-docker-with-your-own-existing-postgresql) | Docker | one you already run |
 | [**C**](#option-c-from-source-for-development) | your machine, from source | either |
 
-With Docker (A and B) the server is always on: the image holds the server and the editor, which the server serves itself, so it needs PostgreSQL and the first account you create becomes the administrator. Only C can run the editor on its own: without `VITE_QUBDI_BACKEND_URL` it is in local-only mode, with the diagrams kept in your browser and no accounts, projects, share links or live-database import.
+With Docker (A and B) the server is always on: the image holds the server and the editor, which the server serves itself, so it needs PostgreSQL and the first account you create becomes the administrator (with `QBASE_ADMIN_EMAIL` set, only that address does). Only C can run the editor on its own: without `VITE_QUBDI_BACKEND_URL` it is in local-only mode, with the diagrams kept in your browser and no accounts, projects, share links or live-database import.
 
 You need Git for all of them, [Docker](https://docs.docker.com/get-docker/) with Compose v2 for A and B (`docker compose version` should work), and Node 24 for C (the version in `.nvmrc`). Commands are for a Bash shell; in Windows PowerShell `cp` works the same, and Git Bash has `openssl`.
 
@@ -80,11 +80,11 @@ That image is for your machine's platform only; releases from the tag workflow a
 
 To publish an image by hand, `bash run.sh push <version>` pushes the image you built as `qubdi/qbase:<version>` to Docker Hub, and `bash run.sh push <version> --all-platforms` builds it for amd64 and arm64 first (push only the image built for your machine and `latest` would lose the other platform). A stable version also becomes `latest`, replacing the previous one, which stays on Docker Hub under its own version tag (the script prints its digest and the command to put it back); a prerelease such as `1.0.5-rc1` never moves `latest`, and `--no-latest` leaves it alone too. It asks before pushing, and the image is not scanned or signed as the tag workflow's is.
 
-QBase listens on `127.0.0.1` only. To reach it from other machines, set `QBASE_APP_BIND_IP` in `.env` (or put a reverse proxy in front). The editor and its API share one address, so there is no CORS or backend URL to set; behind a reverse proxy, also set `QBASE_TRUST_PROXY`. See [Configuration](CONFIGURATION.md).
+QBase listens on `127.0.0.1` only. To reach it from other machines, set `QBASE_APP_BIND_IP` in `.env` (or put a reverse proxy in front). QAuth's own pages are on `127.0.0.1` too: set `QAUTH_BIND_IP` to reach them from other machines, and `QAUTH_PUBLIC_URL` to the address people use for them. The editor and its API share one address, so there is no CORS or backend URL to set; behind a reverse proxy, also set `QBASE_TRUST_PROXY`. See [Configuration](CONFIGURATION.md).
 
 ## Option B: Docker, with your own existing PostgreSQL
 
-QBase then does not start a database of its own. You need PostgreSQL 16 or newer. CI runs the whole server test suite on both 16 and 18.
+QBase then does not start a database of its own. You need PostgreSQL 16 or newer. CI runs the whole server test suite on both 16 and 19.
 
 1. **Create an empty database and a role that owns it**, on your PostgreSQL:
 

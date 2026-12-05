@@ -2,8 +2,8 @@
 // Lists the direct dependencies of the client and the server with their declared
 // licences, and marks anything that is not clearly permissive for review.
 // Run from the repository root after `npm ci` in both packages:
-//   node tools/licences.mjs
-// Output: the CSV on standard output (node tools/licences.mjs > licences.csv), then a summary on standard error
+//   node web/scripts/licences.mjs
+// Output: the CSV on standard output (node web/scripts/licences.mjs > licences.csv), then a summary on standard error
 import fs from 'node:fs';
 import process from 'node:process';
 import { isPermissive } from './permissive.mjs';
