@@ -2,6 +2,32 @@
 
 [← Back to the README](../README.md)
 
+## Backing up, updating and going back
+
+**Back up before every update.** QBase's database migrations run when the new version starts and only go forward: there is no downgrade (the last one, `0032`, refuses to run backwards), and an older version cannot read a database a newer one has changed. The way back is the backup you took first.
+
+```bash
+# 1. before the update: dump every database of the bundled PostgreSQL (QBase's, and the bundled QAuth's accounts).
+#    The file holds password hashes: keep it private.
+docker compose exec -T db pg_dumpall -U qbase > qbase-$(date +%F).sql
+# 2. update
+docker compose pull && docker compose up -d
+```
+
+To go back to the earlier version (the data written since the backup is lost):
+
+```bash
+docker compose down
+docker volume rm qbase_postgres19-data           # the data volume; `docker volume ls` shows the exact name
+docker compose up -d --wait db                   # empty again
+docker compose exec -T db psql -U qbase -d postgres < qbase-2026-01-01.sql
+#    two "already exists" errors (the qbase role and database) are expected
+# set QBASE_VERSION in .env to the earlier version, then:
+docker compose up -d
+```
+
+Keep `QBASE_CONNECTION_KEY`, `QAUTH_SECRET_KEY` and `QBASE_SECRETS_KEY` (if you set it) with the backup, in a separate secret store: see Backups under Scaling below.
+
 ## Upgrading the bundled database (PostgreSQL 18 to 19)
 
 The bundled `db` container now runs PostgreSQL 19 on a new volume, `postgres19-data` (`qbase_postgres19-data` in `docker volume ls`). A data folder of one PostgreSQL major version cannot be opened by another: the 19 image refuses to start on a volume that holds the data of 18 (it stops with a message about `pg_upgrade`), so your data moves by a dump and restore. Do it before you pull the new `docker-compose.yaml`, or `git stash` it for the first step. Your old volume (`qbase_postgres-data`, from PostgreSQL 18) is never modified, so you can go back until you delete it yourself. From PostgreSQL 16 the steps are the same; the old volume is then `qbase_qbase-data`.
@@ -103,14 +129,17 @@ and 21 KB of WAL on a laptop. To go further:
   (`QBASE_DRIFT_REPORT_KEEP`) and the audit log (`QBASE_AUDIT_RETENTION_DAYS`, and at most one row per
   person, diagram and `QBASE_AUDIT_SAVE_MINUTES` for saves) are pruned every hour. Lower
   the numbers if the database is large.
-- **Backups.** The dump above is a manual step. Run it from cron, for example
-  `docker compose exec -T db pg_dump -U qbase -Fc qbase > qbase-$(date +%F).dump`,
-  and keep copies off the machine. To restore a dump into an empty database:
-  `docker compose exec -T db pg_restore -U qbase -d qbase --no-owner < qbase-2026-01-01.dump`
-  (add `--clean --if-exists` to replace what is already there). For point-in-time recovery use WAL archiving
-  (`archive_mode`, `archive_command`) or a managed Postgres.
-  **Keep `QBASE_CONNECTION_KEY` (and `QBASE_SECRETS_KEY`, if you set it) with the backup, in a separate
-  secret store, not inside the dump.** The dump holds saved database passwords, share-link
+- **Backups.** The dump is a manual step. Run it from cron, for example
+  `docker compose exec -T db pg_dumpall -U qbase > qbase-$(date +%F).sql`,
+  and keep copies off the machine. `pg_dumpall` (not `pg_dump` of the `qbase` database alone) is what covers the
+  bundled QAuth too: its accounts live in a database of their own, and without them nobody can sign in after a
+  restore. To restore into an empty bundled database see "Backing up, updating and going back" above. With
+  your own PostgreSQL, dump both databases: `pg_dump -Fc qbase` and `pg_dump -Fc qauth`
+  (restore with `pg_restore --no-owner`; add `--clean --if-exists` to replace what is already there). For
+  point-in-time recovery use WAL archiving (`archive_mode`, `archive_command`) or a managed Postgres.
+  **Keep `QBASE_CONNECTION_KEY`, `QAUTH_SECRET_KEY` (and `QBASE_SECRETS_KEY`, if you set it) with the backup, in a
+  separate secret store, not inside the dump.** The dump holds saved database passwords, share-link
   tokens and the QAuth refresh tokens of sessions only in encrypted form. Restored with a
-  different key, saved connections and share-link URLs cannot be read and people have to
-  sign in again. After a restore, start the server with the same values.
+  different `QBASE_CONNECTION_KEY`, saved connections and share-link URLs cannot be read; with a different
+  `QAUTH_SECRET_KEY`, or none, QAuth cannot sign anyone in and people have to sign in again. After a restore,
+  start the server with the same values.

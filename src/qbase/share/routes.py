@@ -495,7 +495,7 @@ def public_share_router(config: Config) -> APIRouter:
                 close()
 
         async def still_valid(fresh: bool = False) -> bool:
-            return bool((await still_valid_shared(db, link_id, opened_with, user, fresh))["valid"])
+            return bool((await asyncio.shield(still_valid_shared(db, link_id, opened_with, user, fresh)))["valid"])
 
         # The listeners run detached from any request, so a database error in one must not end the process: the viewer's
         # stream closes instead; the browser reconnects.
@@ -532,7 +532,7 @@ def public_share_router(config: Config) -> APIRouter:
                     return
                 try:
                     # the link's access may have changed since this stream opened: read it again
-                    now = await still_valid_shared(db, link_id, opened_with, user)
+                    now = await asyncio.shield(still_valid_shared(db, link_id, opened_with, user))
                     if not now["valid"]:
                         return close()
                     await renew_viewer(db, viewer_id, link_id, ip, caps.ttl_ms)

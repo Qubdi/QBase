@@ -26,6 +26,15 @@ const DANGEROUS = new Set([
  * a bracket is a call.
  */
 export function checkExpression(expression: string): CheckProblem | undefined {
+    // MySQL (and PostgreSQL E'' strings) read a backslash as an escape, the other dialects do not: text is only
+    // accepted if it is well formed read both ways, since a quote that one reading closes the other leaves open
+    return scan(expression, false) ?? scan(expression, true);
+}
+
+function scan(
+    expression: string,
+    backslash: boolean
+): CheckProblem | undefined {
     if (expression.trim() === '')
         return { message: 'The expression is empty', line: 1, column: 1 };
     let line = 1;
@@ -56,6 +65,11 @@ export function checkExpression(expression: string): CheckProblem | undefined {
             column = 0;
         }
         if (quote) {
+            if (backslash && ch === '\\') {
+                i++;
+                column++;
+                continue;
+            }
             if (ch === quote.char) {
                 if (expression[i + 1] === quote.char) {
                     i++;

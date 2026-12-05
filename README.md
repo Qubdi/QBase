@@ -60,32 +60,32 @@ You only need [Docker](https://docs.docker.com/get-docker/) with Compose v2. The
    curl -fsSLO https://raw.githubusercontent.com/Qubdi/QBase/main/docker-compose.yaml
    ```
 
-2. **Download the settings file and change the dummy secrets.** The example file is a complete `.env`, with every setting and a comment on each. It ships dummy values for the two required secrets so that QBase can start straight away.
+2. **Download the settings file and make your secrets.** The example file is a complete `.env`, with every setting and a comment on each. It ships public dummy values for the secrets, so make your own **before the first start**: the database keeps the password it was created with. The `setup` command of `run.sh` makes them for you.
 
    ```bash
-   # save the example settings as your own .env
-   curl -fsSL https://raw.githubusercontent.com/Qubdi/QBase/main/.env.example -o .env
+   # save the example settings as your own .env, and the script that fills it in
+   curl -fsSL https://raw.githubusercontent.com/Qubdi/QBase/main/.env.example -o .env.example
+   curl -fsSLO https://raw.githubusercontent.com/Qubdi/QBase/main/run.sh
+
+   # make .env with random secrets, and a password for QAuth's first administrator
+   bash run.sh setup
    ```
 
-   Open `.env` in an editor and replace the two dummy values with your own. **Do this before the first start:** the dummies are public (they are in this repository), and the database keeps the password it was created with.
+   Then open `.env` in an editor and set the address of QAuth's first administrator (the bundled QAuth makes that account once, at its first start; `example.com` has no mailbox):
 
    ```bash
-   # the password of QBase's own database (letters and digits only)
-   QBASE_POSTGRES_PASSWORD=dummy-db-password-change-me
-   # encrypts the database connections you save (at least 32 characters)
-   QBASE_CONNECTION_KEY=dummy-connection-key-change-me-0123456789
-   # QAuth is the only sign-in: where it is, and the id it gave QBase (see docs/CONFIGURATION.md)
-   QBASE_QAUTH_URL=
-   QBASE_QAUTH_CLIENT_ID=
+   QAUTH_ADMIN_EMAIL=you@your-company.example
    ```
 
-   Fill `QBASE_QAUTH_URL` and `QBASE_QAUTH_CLIENT_ID` too: QBase does not start without them.
+   `QAUTH_ADMIN_PASSWORD` is the password `setup` made for that account: it is in `.env`, and QAuth lets you change it later. Without both `QAUTH_ADMIN_EMAIL` and `QAUTH_ADMIN_PASSWORD` the bundled QAuth stops at its start and `docker compose up` fails.
 
-   Make each value with `openssl rand -hex 24`, or choose your own. Keep this file: if `QBASE_CONNECTION_KEY` is lost or changed, saved database connections can no longer be read. While a dummy value is still in use, the server prints a warning in its log (`docker compose logs app`).
+   Without `run.sh`, save the example as `.env` yourself (`curl -fsSL .../.env.example -o .env`) and replace the dummy values with your own, made with `openssl rand -hex 24`: `QBASE_POSTGRES_PASSWORD` (letters and digits only), `QBASE_CONNECTION_KEY`, `QAUTH_POSTGRES_PASSWORD`, `QAUTH_SECRET_KEY`, and `QAUTH_ADMIN_PASSWORD` (12 or more characters with upper and lower case, a digit and a symbol).
+
+   Leave `QBASE_QAUTH_URL` empty to use the bundled QAuth; fill it, and `QBASE_QAUTH_CLIENT_ID`, only to use a QAuth of your own (see docs/CONFIGURATION.md). Keep `.env`: if `QBASE_CONNECTION_KEY` is lost or changed, saved database connections can no longer be read; if `QAUTH_SECRET_KEY` is lost, everyone signs in again. While a dummy value is still in use, the server prints a warning in its log (`docker compose logs app`).
 
    Everything else has a default that suits one machine, so change it only if you need to: `QBASE_APP_PORT` (8080), `QBASE_APP_BIND_IP` to reach QBase from other machines, or `QBASE_VERSION` (remove the `#`) to pin a release. `QBASE_SECRETS_KEY` is an optional extra secret; the comments in the file explain it.
 
-   On Windows run these commands in Git Bash or WSL, or download `docker-compose.yaml` and `.env.example` from the repository in your browser and save them as `docker-compose.yaml` and `.env`.
+   On Windows run these commands in Git Bash or WSL.
 
 3. **Start QBase.**
 
@@ -105,6 +105,8 @@ docker compose down                           # stop; your data stays in a Docke
 docker compose up -d                          # start again
 docker compose pull && docker compose up -d   # update to the newest release
 ```
+
+**Before you update, back up** (the commands are in [Operating QBase](docs/OPERATIONS.md#backing-up-updating-and-going-back)): QBase's database migrations only go forward and cannot be undone, so the way back to an earlier release is to restore the backup you took first, then start the earlier version (`QBASE_VERSION` in `.env`).
 
 QBase listens on `127.0.0.1` only; see [Run QBase](docs/INSTALL.md) to reach it from other machines or to pin a version.
 

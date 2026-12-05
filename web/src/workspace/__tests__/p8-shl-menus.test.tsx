@@ -178,8 +178,19 @@ describe('View menu (SHL-062, SHL-063)', () => {
             'Zoom on Scroll',
             'Database Views',
             expect.stringContaining('Theme'),
+            'Preferences and Shortcuts…',
         ]);
         expect(items[0].textContent).toMatch(/Ctrl\+B|⌘B|Cmd\+B/);
+    });
+
+    it('DEAD-047: the preferences entry opens the settings dialog', async () => {
+        const dialogs = spyDialogs();
+        show('postgresql', dialogs);
+        await openMenu('View');
+        fireEvent.click(
+            screen.getByRole('menuitem', { name: 'Preferences and Shortcuts…' })
+        );
+        expect(dialogs.openSettingsDialog).toHaveBeenCalled();
     });
 
     it('SHL-062: compact tables and minimap are written to the browser settings', async () => {

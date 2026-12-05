@@ -130,6 +130,7 @@ export const de = {
                         minimapShow: 'Minimap einblenden',
                         views: 'Datenbanksichten',
                         wheel: 'Zoom beim Scrollen',
+                        settings: 'Einstellungen und Tastenkürzel…',
                         on: 'Ein',
                         off: 'Aus',
                         theme: 'Farbschema',

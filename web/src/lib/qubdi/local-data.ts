@@ -9,11 +9,18 @@ export const LEGACY_LOCAL_DB_NAME = 'QubdiDB';
 /** Every key the server integration keeps in localStorage and sessionStorage. */
 export const LOCAL_KEY_PREFIX = 'qbase.';
 
+/** The prefix pending copies of open diagrams had before they moved under `LOCAL_KEY_PREFIX`. */
+const LEGACY_PENDING_PREFIX = 'qbase:pending-copy:';
+
 const removePrefixed = (storage: Storage) => {
     const keys: string[] = [];
     for (let i = 0; i < storage.length; i++) {
         const key = storage.key(i);
-        if (key?.startsWith(LOCAL_KEY_PREFIX)) keys.push(key);
+        if (
+            key?.startsWith(LOCAL_KEY_PREFIX) ||
+            key?.startsWith(LEGACY_PENDING_PREFIX)
+        )
+            keys.push(key);
     }
     keys.forEach((key) => storage.removeItem(key));
 };

@@ -132,6 +132,7 @@ export const fr = {
                         minimapShow: 'Afficher la minicarte',
                         views: 'Vues de la base de données',
                         wheel: 'Zoom au défilement',
+                        settings: 'Préférences et raccourcis…',
                         on: 'Activé',
                         off: 'Désactivé',
                         theme: 'Thème de couleurs',

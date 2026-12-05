@@ -35,10 +35,10 @@ describe('CLI-141: the copy of the design kept as the page is left', () => {
 
     it('has nothing for a design that was not kept, and ignores a damaged copy', () => {
         expect(readPendingCopy('nope')).toBeUndefined();
-        localStorage.setItem('qbase:pending-copy:x', '{not json');
+        localStorage.setItem('qbase.pending-copy.x', '{not json');
         expect(readPendingCopy('x')).toBeUndefined();
         localStorage.setItem(
-            'qbase:pending-copy:y',
+            'qbase.pending-copy.y',
             JSON.stringify({ doc: 5 })
         );
         expect(readPendingCopy('y')).toBeUndefined();

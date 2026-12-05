@@ -114,6 +114,19 @@ class TestStateless:
         # a diagram with no tables at all is still valid
         assert post(w, w.owner, "/lint", {"diagram": {}}).status_code == 200
 
+    def test_a_field_without_nullable_primary_key_or_unique_is_linted_not_a_500(self, w):
+        sparse = {
+            "tables": [
+                {
+                    "id": "t1",
+                    "name": "orders",
+                    "fields": [{"id": "f1", "name": "id", "type": {"name": "integer"}}],
+                    "indexes": [{"id": "i1", "name": "ix", "fieldIds": ["f1"]}],
+                }
+            ]
+        }
+        assert post(w, w.owner, "/lint", {"diagram": sparse}).status_code == 200
+
     def test_stores_nothing(self, w):
         before = get(w, w.owner, f"/diagrams/{w.id}/lint-config").json()
         post(w, w.owner, "/lint", {"diagram": CONTENT, "config": {"naming": {"style": "camelCase"}}})

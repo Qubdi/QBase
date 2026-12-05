@@ -420,17 +420,17 @@ def _diff_relationships(
             used_diagram.add(id(m["original"]))
 
     # same name, different columns/tables = the relationship changed
+    db_by_name: dict[Any, list[Desc]] = {}
+    for x in db_relationships:
+        db_by_name.setdefault(_rel_name_key(x), []).append(x)
     for m in mapped:
         if id(m["original"]) in used_diagram:
             continue
-        hit = next(
-            (
-                x
-                for x in db_relationships
-                if id(x) not in used_db and _rel_name_key(x) == _rel_name_key(m["translated"])
-            ),
-            None,
-        )
+        candidates = db_by_name.get(_rel_name_key(m["translated"]), [])
+        # drop the ones already taken from the front, so the scan is not repeated
+        while candidates and id(candidates[0]) in used_db:
+            candidates.pop(0)
+        hit = next((x for x in candidates if id(x) not in used_db), None)
         if hit is not None:
             used_db.add(id(hit))
             used_diagram.add(id(m["original"]))

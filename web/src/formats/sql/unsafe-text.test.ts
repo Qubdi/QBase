@@ -19,6 +19,17 @@ describe('breaksStatement', () => {
     });
 });
 
+describe('breaksStatement with backslashes (SEC-051)', () => {
+    it("is not fooled by a quote a backslash escapes in MySQL: '\\'';DROP TABLE x;--", () => {
+        expect(breaksStatement("'\\'';DROP TABLE x;--")).toBe(true);
+        expect(breaksStatement("'a\\'b' ; DROP")).toBe(true);
+    });
+    it('keeps an escaped backslash and plain text with one', () => {
+        expect(breaksStatement("'a\\\\b'")).toBe(false);
+        expect(breaksStatement("'a\\nb'")).toBe(false);
+    });
+});
+
 describe('export refuses text that would end its statement (CLI-023, 024, 086)', () => {
     const exported = (
         edit: (c: ReturnType<typeof columnOf>) => void,
@@ -72,5 +83,26 @@ describe('export refuses text that would end its statement (CLI-023, 024, 086)',
         const r = exported((c) => void (c.default = "'hello; world'"));
         expect(r.text).toContain("DEFAULT 'hello; world'");
         expect(r.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    });
+});
+
+describe('composite type members (SEC-052)', () => {
+    it('refuses a member type that carries a second statement', () => {
+        const design = sampleS1('postgresql');
+        const id = 'composite-1';
+        design.userTypes = {
+            byId: {
+                [id]: {
+                    id,
+                    name: 'pair',
+                    kind: 'composite',
+                    members: [{ name: 'a', type: 'int); DROP TABLE x; --' }],
+                },
+            },
+            order: [id],
+        };
+        const r = exportSql(design, 'postgresql');
+        expect(r.text).toBe('');
+        expect(r.diagnostics[0].message).toMatch(/member type .* cannot/);
     });
 });

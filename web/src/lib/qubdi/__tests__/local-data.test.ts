@@ -107,3 +107,13 @@ describe('claimLocalData', () => {
         expect(await claimLocalData('user-2', deleteDatabase)).toBe(false);
     });
 });
+
+describe('clearLocalUserData and pending copies (PRIV-001)', () => {
+    it('removes the diagram copies kept for a page being left, under either prefix', async () => {
+        localStorage.setItem('qbase.pending-copy.d1', '{}');
+        localStorage.setItem('qbase:pending-copy:d2', '{}');
+        await clearLocalUserData(async () => undefined);
+        expect(localStorage.getItem('qbase.pending-copy.d1')).toBeNull();
+        expect(localStorage.getItem('qbase:pending-copy:d2')).toBeNull();
+    });
+});

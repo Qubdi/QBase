@@ -78,7 +78,7 @@ describe('CLI-117: leaving the page inside the autosave pause', () => {
         const { save } = open();
         const key = () =>
             Object.keys(localStorage).filter((k) =>
-                k.startsWith('qbase:pending-copy:')
+                k.startsWith('qbase.pending-copy.')
             );
         localStorage.clear();
         // nothing changed: no copy
@@ -105,7 +105,7 @@ describe('CLI-117: leaving the page inside the autosave pause', () => {
         });
         expect(
             Object.keys(localStorage).filter((k) =>
-                k.startsWith('qbase:pending-copy:')
+                k.startsWith('qbase.pending-copy.')
             )
         ).toEqual([]);
     });

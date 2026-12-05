@@ -328,7 +328,8 @@ class TestAuthAuditTrail:
 
     def test_records_sign_ins_and_password_changes(self, session: Session, db):
         session.register_user("a@example.com")
-        assert self.actions_of(db) == ["user.sign_in"]
+        # the first sign-in made the account: that is audited too (SEC-050)
+        assert self.actions_of(db) == ["user.create", "user.sign_in"]
 
         # the sign-in replaced the session: use the new cookie
         fresh: TestUser = session.login_user("a@example.com")

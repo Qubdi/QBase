@@ -31,7 +31,7 @@ from qbase.db.client import Db, create_db
 from qbase.diagrams.routes import diagrams_router
 from qbase.drift.routes import drift_router
 from qbase.introspect.routes import create_introspector_factory, introspect_router
-from qbase.lib.body_limit import limited
+from qbase.lib.body_limit import limited, with_deadline
 from qbase.lib.client_ip import client_ip, header, request_protocol
 from qbase.lib.counters import Counters, create_counters
 from qbase.lib.log import Logger
@@ -223,7 +223,8 @@ class ApiShell:
                         await finish(JSONResponse({"error": "bad_origin"}, status_code=403))
                         return
             # the API's bodies are held to BODY_LIMIT_KB, or the limit the route sets (see lib/body_limit)
-            await self.app(scope, limited(receive, scope, config.body_limit) if is_api else receive, send_with_headers)
+            api_receive = limited(with_deadline(receive, REQUEST_TIMEOUT_MS / 1000), scope, config.body_limit)
+            await self.app(scope, api_receive if is_api else receive, send_with_headers)
         except Exception as err:
             status, body = error_answer(err, log, scope.get("route") and getattr(scope["route"], "path", None))
             if status_sent:

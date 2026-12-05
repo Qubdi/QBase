@@ -3,6 +3,7 @@ reports that come out of it."""
 
 from __future__ import annotations
 
+import asyncio
 import json
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
@@ -231,8 +232,13 @@ async def run_drift_check(
             finally:
                 await introspector.close()
             metadata = filter_metadata(metadata, settings["tables"])
-            changes = reconcile(
-                diagram_to_desc(diagram["content"]), metadata_to_desc(metadata), {"sourceKeys": settings["source_keys"]}
+            # CPU work on a big schema: off the event loop, so other requests keep being answered
+            changes = await asyncio.to_thread(
+                lambda: reconcile(
+                    diagram_to_desc(diagram["content"]),
+                    metadata_to_desc(metadata),
+                    {"sourceKeys": settings["source_keys"]},
+                )
             )
             items = to_drift_items(changes["changes"])
             outcome = {
