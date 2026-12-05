@@ -335,6 +335,11 @@ class TestAuthProviderQauth:
         ctx.qauth.down = True
         assert ctx.me(cookie).status_code == 200
         ctx.qauth.down = False
+        # QAuth is not asked again at once (SRV-053): the back-off has to pass first
+        age()
+        assert ctx.me(cookie).status_code == 200
+        assert session_of()["idp_refresh_enc"] == before["idp_refresh_enc"]
+        ctx.qauth.down_until = 0.0
         # due and QAuth answers: the refresh token is replaced
         age()
         assert ctx.me(cookie).status_code == 200
