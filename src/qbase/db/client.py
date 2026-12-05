@@ -172,6 +172,9 @@ class Db:
             except Exception:
                 await self.discard(conn)
                 continue
+            except BaseException:  # a cancel mid-check: the connection must not stay checked out
+                await self.discard(conn)
+                raise
             return conn
         raise psycopg.OperationalError("no usable database connection")
 
@@ -313,3 +316,6 @@ async def with_advisory_lock(
         except Exception:
             # a connection that may still hold the lock must not go back to the pool
             await db.discard(conn)
+        except BaseException:  # a cancel during the unlock: same, and the cancel goes on
+            await db.discard(conn)
+            raise
