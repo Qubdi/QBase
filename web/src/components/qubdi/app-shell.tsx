@@ -30,7 +30,7 @@ export const AppShell: React.FC<React.PropsWithChildren> = ({ children }) => {
     const [passwordOpen, setPasswordOpen] = useState(false);
 
     return (
-        <section className="flex min-h-screen w-screen flex-col bg-background">
+        <section className="flex min-h-screen w-full flex-col bg-background">
             <nav className="flex h-12 items-center justify-between bg-background/80 px-4 backdrop-blur">
                 <Link to="/" className="flex h-full items-center">
                     <Logo />
