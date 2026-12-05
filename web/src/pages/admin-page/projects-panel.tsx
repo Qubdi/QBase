@@ -273,7 +273,7 @@ export const ProjectsPanel: React.FC = () => {
     };
 
     return (
-        <div className="grid gap-6 md:grid-cols-[280px_1fr]">
+        <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
             <div className="flex flex-col gap-3">
                 <Button onClick={() => setCreating(true)}>
                     <Plus className="mr-1.5 size-4" aria-hidden />
