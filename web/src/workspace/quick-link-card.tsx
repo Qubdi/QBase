@@ -47,6 +47,8 @@ export const QuickLinkCard: React.FC<LinkCardProps> = ({
     }, [done]);
     const card = useRef<HTMLDivElement>(null);
     const place = useClampedPlacement(card, anchor);
+    // keyboard users land on the card when it opens
+    useEffect(() => card.current?.focus(), []);
     const [error, setError] = useState<'noKey' | 'noField' | 'noLink'>();
     if (!source || !target) return null;
     const key = suggestion
@@ -80,8 +82,14 @@ export const QuickLinkCard: React.FC<LinkCardProps> = ({
         <div
             ref={card}
             role="dialog"
+            tabIndex={-1}
             aria-label={t('editor.workspace.canvas.link.title')}
-            className="fixed z-40 w-72 max-w-[calc(100vw-1rem)] space-y-2 rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-lg"
+            onKeyDown={(e) => {
+                // Enter in the new field's name creates, like the Create button
+                if (e.key === 'Enter' && e.target instanceof HTMLInputElement)
+                    create();
+            }}
+            className="outline-none fixed z-40 w-72 max-w-[calc(100vw-1rem)] space-y-2 rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-lg"
             style={{ left: place.left, top: place.top }}
         >
             <h3 className="font-semibold">

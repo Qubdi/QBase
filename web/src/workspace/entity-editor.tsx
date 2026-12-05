@@ -28,6 +28,18 @@ const SchemaBox: React.FC<{
     const { design, edit } = useEditorEnv();
     const [creating, setCreating] = React.useState(false);
     const [typed, setTyped] = React.useState('');
+    const box = React.useRef<HTMLInputElement>(null);
+    // focus once when the box opens, not on every render
+    React.useEffect(() => {
+        if (creating) box.current?.focus();
+    }, [creating]);
+    // leaving the box keeps a typed name and drops an empty one
+    const finish = (keep: boolean) => {
+        if (keep && typed.trim() !== '')
+            edit(planChangeSchema(entityId, typed.trim()));
+        setCreating(false);
+        setTyped('');
+    };
     const known = knownSchemas(design);
     const current = schema?.trim()
         ? schema
@@ -37,7 +49,7 @@ const SchemaBox: React.FC<{
     if (creating)
         return (
             <Input
-                ref={(el) => el?.focus()}
+                ref={box}
                 aria-label={t('editor.workspace.canvas.newSchemaName')}
                 placeholder={t('editor.workspace.canvas.newSchemaName')}
                 className="h-7"
@@ -45,15 +57,10 @@ const SchemaBox: React.FC<{
                 onChange={(e) => setTyped(e.target.value)}
                 onKeyDown={(e) => {
                     e.stopPropagation();
-                    if (e.key === 'Enter' && typed.trim() !== '') {
-                        edit(planChangeSchema(entityId, typed.trim()));
-                        setCreating(false);
-                        setTyped('');
-                    } else if (e.key === 'Escape') {
-                        setCreating(false);
-                        setTyped('');
-                    }
+                    if (e.key === 'Enter' && typed.trim() !== '') finish(true);
+                    else if (e.key === 'Escape') finish(false);
                 }}
+                onBlur={() => finish(true)}
             />
         );
     return (
