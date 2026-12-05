@@ -708,8 +708,12 @@ class TestTheLockStreamAndTheEditorsSession:
 
         # closing a stream gives its place back
         first.close()
-        time.sleep(0.3)
-        again = self.stream(session, a, diagram, "tab-4")
+        for _ in range(100):  # the place is given back when the server notices the close
+            again = self.stream(session, a, diagram, "tab-4")
+            if again.status == 200:
+                break
+            again.close()
+            time.sleep(0.05)
         assert again.status == 200
         for st in [second, other, again]:
             st.close()

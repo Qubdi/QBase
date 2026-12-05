@@ -7,13 +7,12 @@ The admin-set lock is the advisory lock number ADMIN_SET_LOCK = 748_201 (node-re
 
 from __future__ import annotations
 
-import time
 from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
 import pytest
 
-from helpers import Session
+from helpers import Session, wait_for_lock_waiter
 
 PASSWORD = "Password-123!"
 ADMIN_SET_LOCK = 748_201
@@ -61,7 +60,7 @@ def test_waits_for_the_admin_set_lock_and_looks_again_at_who_is_left_before_a_bu
         with holder.transaction():
             holder.execute("select pg_advisory_xact_lock(%s)", (ADMIN_SET_LOCK,))
             pending = pool.submit(bulk, two, a, action, [b.id])
-            time.sleep(0.4)
+            wait_for_lock_waiter(two["url"])
             assert not pending.done()
             # while it waits, the acting admin is the one turned off: once it runs, taking b as well would leave
             # nobody who can sign in

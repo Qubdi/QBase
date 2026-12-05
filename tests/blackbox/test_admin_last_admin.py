@@ -9,13 +9,12 @@ Each case is a clean slate (Node: createTestApp in beforeEach/afterEach for the 
 from __future__ import annotations
 
 import threading
-import time
 from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
 import pytest
 
-from helpers import Session
+from helpers import Session, wait_for_lock_waiter
 
 ADMIN_SET_LOCK = 748_201  # node-reference:server/src/admin/routes.ts
 
@@ -85,7 +84,7 @@ class TestTwoAdminsActingAtOnce:
             holder.execute("select pg_advisory_xact_lock(%s)", (ADMIN_SET_LOCK,))
             thread = threading.Thread(target=request)
             thread.start()
-            time.sleep(0.4)
+            wait_for_lock_waiter(two_admins["url"])
             # someone else is changing the admin set: this request waits
             assert "res" not in result
             holder.commit()

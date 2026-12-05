@@ -404,8 +404,12 @@ class TestIntrospectHttpLayer:
             ) as t:
                 res = post(w, w.bob, "/introspect/catalog", {"connection": real(w, password=wrong)}, base=t.base_url)
                 assert res.status_code == 502
-                time.sleep(0.3)
-                log = t.log.read_text() if t.log else ""
+                log = ""
+                for _ in range(100):  # the log line is written after the answer is sent
+                    log = t.log.read_text() if t.log else ""
+                    if "introspection connection failed" in log:
+                        break
+                    time.sleep(0.05)
             assert "introspection connection failed" in log
             # the driver's text is kept here, since the caller is not told it
             assert "authentication failed" in log

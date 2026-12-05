@@ -12,14 +12,13 @@ from __future__ import annotations
 
 import re
 import threading
-import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import psycopg
 import pytest
 
-from helpers import SAMPLE_CONTENT, Session, TestUser
+from helpers import SAMPLE_CONTENT, Session, TestUser, wait_for_lock_waiter
 
 MAX_LISTED_LINKS = 200
 MAX_ACTIVE_LINKS = 100
@@ -139,7 +138,7 @@ class TestManagement:
 
             t = threading.Thread(target=create)
             t.start()
-            time.sleep(0.3)
+            wait_for_lock_waiter(w.url)
             assert "res" not in result
             # it carries on once the other is done, and counts what that left
             other.execute("select pg_advisory_unlock(hashtextextended(%s, 0))", (lock_key(racing),))
@@ -346,7 +345,7 @@ class TestPublicRoute:
 
             t = threading.Thread(target=regenerate)
             t.start()
-            time.sleep(0.3)
+            wait_for_lock_waiter(w.url)
             tx.commit()
             t.join(30)
         res = result["res"]
