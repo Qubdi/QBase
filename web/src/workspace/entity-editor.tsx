@@ -168,7 +168,12 @@ export const EntityEditor: React.FC<{ entityId: Id; close(): void }> = ({
                 </p>
             ) : null}
             <div className="min-h-0 flex-1 overflow-y-auto px-1.5 py-1">
-                <FieldsEditor entity={entity} addedId={addedId} compact />
+                <FieldsEditor
+                    entity={entity}
+                    addedId={addedId}
+                    onFocusDone={() => setAddedId(undefined)}
+                    compact
+                />
             </div>
             <div className="flex h-[49px] shrink-0 items-center justify-between border-t bg-muted/30 px-3">
                 <div className="flex items-center gap-2">

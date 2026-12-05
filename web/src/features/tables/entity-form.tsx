@@ -106,6 +106,7 @@ export const EntityForm: React.FC<{ entity: Entity }> = ({ entity }) => {
                     entity={entity}
                     addedId={addedId}
                     onAdded={setAddedId}
+                    onFocusDone={() => setAddedId(undefined)}
                 />
             </Section>
             {view ? null : (
