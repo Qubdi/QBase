@@ -69,6 +69,21 @@ describe('where an attached note is', () => {
         ).toEqual({ x: 100, y: 200 + TABLE_HEADER_HEIGHT });
     });
 
+    it('finds a column that moved to another table after the first lookup (CLI-170)', () => {
+        const d = scene();
+        const col = columnOf(d, 0, 0);
+        const [a, b] = d.entities.order;
+        const before = anchorPoint(d, { kind: 'column', id: col });
+        // the column now belongs to the second table, edited in place on the same object the first lookup indexed
+        d.entities.byId[a].columnIds = d.entities.byId[a].columnIds.filter(
+            (c) => c !== col
+        );
+        d.entities.byId[b].columnIds = [col, ...d.entities.byId[b].columnIds];
+        const after = anchorPoint(d, { kind: 'column', id: col });
+        expect(after?.x).toBe(d.entities.byId[b].x);
+        expect(after).not.toEqual(before);
+    });
+
     it('a new note is put to the right of what it belongs to', () => {
         const d = scene();
         const { memo, design } = add(d, {

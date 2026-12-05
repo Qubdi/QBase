@@ -47,6 +47,31 @@ export interface Point {
 /** Positions that are not yet in the design (a drag in progress), by id. */
 export type MovedItems = Readonly<Record<Id, Point | undefined>>;
 
+// column id -> entity id, built once per set of entities, so a diagram with many column notes does not scan every table
+// for each one. A hit is checked against the entity and a miss falls back to a full scan, so a stale entry is never wrong.
+const columnOwners = new WeakMap<object, Map<Id, Id>>();
+
+function ownerOfColumn(design: Design, columnId: Id) {
+    let owners = columnOwners.get(design.entities.byId);
+    if (!owners) {
+        owners = new Map();
+        for (const id of design.entities.order)
+            for (const c of design.entities.byId[id].columnIds)
+                owners.set(c, id);
+        columnOwners.set(design.entities.byId, owners);
+    }
+    const cached = owners.get(columnId);
+    const hit = cached && design.entities.byId[cached];
+    const at = hit ? hit.columnIds.indexOf(columnId) : -1;
+    if (hit && at >= 0) return { entity: hit, index: at };
+    for (const id of design.entities.order) {
+        const entity = design.entities.byId[id];
+        const index = entity.columnIds.indexOf(columnId);
+        if (index >= 0) return { entity, index };
+    }
+    return undefined;
+}
+
 /**
  * The corner a note is measured from: the top-left of an area or a table, or
  * the top-left of a column's row. Undefined when the anchor points at nothing.
@@ -66,14 +91,12 @@ export function anchorPoint(
         const at = entity && (moved[anchor.id] ?? entity);
         return at && { x: at.x, y: at.y };
     }
-    for (const id of design.entities.order) {
-        const entity = design.entities.byId[id];
-        const index = entity.columnIds.indexOf(anchor.id);
-        if (index < 0) continue;
-        const at = moved[id] ?? entity;
+    const owner = ownerOfColumn(design, anchor.id);
+    if (owner) {
+        const at = moved[owner.entity.id] ?? owner.entity;
         return {
             x: at.x,
-            y: at.y + TABLE_HEADER_HEIGHT + index * COLUMN_ROW_HEIGHT,
+            y: at.y + TABLE_HEADER_HEIGHT + owner.index * COLUMN_ROW_HEIGHT,
         };
     }
     return undefined;

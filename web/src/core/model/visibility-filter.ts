@@ -31,11 +31,29 @@ export function isVisible(
 ): boolean {
     if (filter.schemaIds === undefined && filter.tableIds === undefined)
         return true;
-    if (filter.tableIds?.includes(entity.id)) return true;
+    const listed = setsOf(filter);
+    if (listed.tables.has(entity.id)) return true;
     const schemaId = entitySchemaId(entity, defaultSchema);
-    return (
-        schemaId !== undefined && (filter.schemaIds ?? []).includes(schemaId)
-    );
+    return schemaId !== undefined && listed.schemas.has(schemaId);
+}
+
+// the lists as sets, so asking about every entity is not a scan of the list for each. Keyed by the arrays, so a filter
+// that is edited in place (or a new one) is read again.
+const listedSets = new WeakMap<
+    string[],
+    { length: number; set: Set<string> }
+>();
+const NONE: string[] = [];
+function setOf(list: string[] | undefined): Set<string> {
+    const key = list ?? NONE;
+    const known = listedSets.get(key);
+    if (known && known.length === key.length) return known.set;
+    const set = new Set(key);
+    listedSets.set(key, { length: key.length, set });
+    return set;
+}
+function setsOf(filter: VisibilityFilter) {
+    return { tables: setOf(filter.tableIds), schemas: setOf(filter.schemaIds) };
 }
 
 /**
@@ -79,7 +97,15 @@ export function tidyFilter(
     const tidy: VisibilityFilter = {};
     if (schemas.size > 0) tidy.schemaIds = [...schemas];
     if (tableIds.size > 0 || schemas.size === 0) tidy.tableIds = [...tableIds];
-    if (entities.every((entity) => isVisible(tidy, entity, defaultSchema)))
+    if (
+        entities.every((entity) => {
+            const schemaId = entitySchemaId(entity, defaultSchema);
+            return (
+                tableIds.has(entity.id) ||
+                (schemaId !== undefined && schemas.has(schemaId))
+            );
+        })
+    )
         return {};
     return tidy;
 }
