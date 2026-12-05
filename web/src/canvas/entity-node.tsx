@@ -280,7 +280,7 @@ export const EntityCard = memo(function EntityCard({
                     <Table2 className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                    <label
+                    <span
                         className={cn(
                             'block cursor-default truncate text-[13.5px] font-semibold leading-tight',
                             data.mark && MARK_TEXT[data.mark]
@@ -302,7 +302,7 @@ export const EntityCard = memo(function EntityCard({
                             </>
                         ) : null}
                         {entity.name}
-                    </label>
+                    </span>
                     {subtitle.length > 0 ? (
                         <div
                             className="mt-0.5 truncate text-[11px] leading-tight text-muted-foreground"

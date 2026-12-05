@@ -314,9 +314,12 @@ const ViewerBody: React.FC = () => {
                 <span className="font-semibold tracking-tight">
                     {tr('qubdi.workspace.viewerPage.brand')}
                 </span>
-                <span className="min-w-0 truncate" data-testid="viewer-title">
+                <h1
+                    className="min-w-0 truncate text-base font-normal"
+                    data-testid="viewer-title"
+                >
                     {share.title}
-                </span>
+                </h1>
                 <span className="text-xs text-muted-foreground">
                     {tr(
                         share.live

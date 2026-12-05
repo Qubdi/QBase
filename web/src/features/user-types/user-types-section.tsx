@@ -80,6 +80,7 @@ const EnumValues: React.FC<{ type: UserType }> = ({ type }) => {
                             {locked ? null : (
                                 <button
                                     type="button"
+                                    className="-m-1 flex size-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                     aria-label={text('userTypes.removeValue', {
                                         value,
                                     })}

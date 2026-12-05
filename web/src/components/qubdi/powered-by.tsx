@@ -13,7 +13,6 @@ export const PoweredByMark: React.FC<{ className?: string }> = ({
             <span>{t('qubdi.account.poweredBy')}</span>
             {/* the name as plain text, so the i has the font's own dot */}
             <span
-                aria-label="Qubdi"
                 className="text-sm leading-none font-bold tracking-[-0.01em] text-foreground"
             >
                 Qubdi
