@@ -1,5 +1,5 @@
-"""The SQLAlchemy models (qbase.db.models) against the database the drizzle migrations really leave: migrations
-0000..0032 run in a throwaway database, then tables, columns, constraints and indexes are compared with
+"""The SQLAlchemy models (qbase.db.models) against the database the drizzle migrations really leave: every migration in
+the journal (the last one is read from it, so a new migration is compared at once) runs in a throwaway database, then tables, columns, constraints and indexes are compared with
 `Base.metadata`, in both directions. Only schema `public` is looked at (drizzle's own `drizzle.__drizzle_migrations` is
 ignored)."""
 
@@ -10,7 +10,7 @@ import re
 from typing import Any
 
 import pytest
-from migration_runner import throwaway_db
+from migration_runner import journal_tags, throwaway_db
 from sqlalchemy import CheckConstraint, ForeignKeyConstraint, PrimaryKeyConstraint, UniqueConstraint
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import ENUM
@@ -19,7 +19,8 @@ from sqlalchemy.sql.elements import UnaryExpression
 
 from helpers import impl
 
-LAST_MIGRATION = "0032_qauth_accounts"
+# the newest migration of the journal the runner applies: a migration added later is compared with the models too
+LAST_MIGRATION = journal_tags()[-1]
 DIALECT = postgresql.dialect()
 
 # what a model type compiles to -> the udt_name PostgreSQL reports for the column
@@ -98,6 +99,8 @@ def db_columns(mig) -> dict[tuple[str, str], dict[str, Any]]:
 def db_constraints(mig) -> list[dict[str, Any]]:
     return mig.rows(
         "select c.conname, c.contype, t.relname as tbl, ft.relname as ftbl, c.confdeltype, "
+        "pg_get_constraintdef(c.oid) as def, "
+        "(select i.indnullsnotdistinct from pg_index i where i.indexrelid = c.conindid) as nulls_not_distinct, "
         "(select array_agg(a.attname::text order by k.ord) from unnest(c.conkey) with ordinality k(attnum, ord) "
         " join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum) as cols, "
         "(select array_agg(a.attname::text order by k.ord) from unnest(c.confkey) with ordinality k(attnum, ord) "
@@ -120,6 +123,12 @@ def db_indexes(mig) -> list[dict[str, Any]]:
         "where n.nspname = 'public' and not exists ("
         " select 1 from pg_constraint c where c.conindid = i.indexrelid and c.contype in ('p', 'u'))"
     )
+
+
+def check_body(definition: str) -> str:
+    """The expression of a `CHECK (...)` as pg_get_constraintdef prints it; `x IN (...)` comes back as `x = ANY (ARRAY[...])`."""
+    body = re.sub(r"^CHECK\s*", "", definition, flags=re.I).removesuffix(" NOT VALID")
+    return re.sub(r"(\w+) = ANY \(+ARRAY\[(.*?)\]\)+(::\w+(\[\])?)?", r"\1 IN (\2)", body)
 
 
 # -- the models ---------------------------------------------------------------------------------------------------
@@ -283,9 +292,32 @@ class TestSchemaEquality:
         assert db == models, diff("foreign keys (table, name, columns, referenced table, referenced columns, ondelete)", db, models)
 
     def test_check_constraints(self, mig, metadata):
-        db = {(r["tbl"], r["conname"]) for r in db_constraints(mig) if r["contype"] == "c"}
+        rows = [r for r in db_constraints(mig) if r["contype"] == "c"]
+        db = {(r["tbl"], r["conname"]) for r in rows}
         models = {(c.table.name, c.name) for c in model_constraints(metadata, CheckConstraint)}
         assert db == models, diff("check constraints (table, name)", db, models)
+
+    def test_check_constraint_expressions(self, mig, metadata):
+        """The body of each CHECK, not only its name: pg_get_constraintdef against the model's expression."""
+        in_db = {
+            (r["tbl"], r["conname"]): norm(check_body(r["def"]))
+            for r in db_constraints(mig)
+            if r["contype"] == "c"
+        }
+        wrong = []
+        for c in model_constraints(metadata, CheckConstraint):
+            text = c.sqltext.compile(dialect=DIALECT, compile_kwargs={"literal_binds": True}).string
+            if in_db.get((c.table.name, c.name)) != norm(text):
+                wrong.append(f"{c.table.name}.{c.name}: database {in_db.get((c.table.name, c.name))!r}, model {norm(text)!r}")
+        assert not wrong, wrong
+
+    def test_unique_nulls_not_distinct(self, mig, metadata):
+        db = {(r["tbl"], r["conname"]): bool(r["nulls_not_distinct"]) for r in db_constraints(mig) if r["contype"] == "u"}
+        models = {
+            (c.table.name, c.name): bool(c.dialect_options["postgresql"]["nulls_not_distinct"])
+            for c in model_constraints(metadata, UniqueConstraint)
+        }
+        assert db == models, diff("unique constraints (table, name, NULLS NOT DISTINCT)", set(db.items()), set(models.items()))
 
     def test_the_same_indexes(self, mig, metadata):
         in_db = {(r["tbl"], r["idx"]) for r in db_indexes(mig)}

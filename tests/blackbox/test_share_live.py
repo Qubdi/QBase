@@ -157,6 +157,13 @@ class TestLiveShareStreamAndTheViewersSession:
         assert stream.wait_for_end(5000) is True
         stream.close()
 
+    def test_refuses_an_anonymous_caller_on_a_signed_in_link(self, w: World):
+        token = self.setup_link(w, "signed_in")
+        stream = w.open(token)
+        stream.close()
+        assert stream.status == 401
+        assert w.s.client.get(f"/s/{token}").status_code == 401
+
     def test_keeps_a_stream_for_a_signed_in_viewer_whose_session_is_alive(self, w: World):
         token = self.setup_link(w, "signed_in")
         stream = w.open(token, {"cookie": w.owner.cookie})

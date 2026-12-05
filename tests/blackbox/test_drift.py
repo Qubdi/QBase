@@ -217,8 +217,8 @@ def get(w, user=None, diagram_id=None):
     return w.s.client.get(f"/diagrams/{diagram_id or w.diagram_id}/drift", headers=(user or w.owner).headers)
 
 
-def dismiss(w):
-    return w.s.client.post(f"/diagrams/{w.diagram_id}/drift/dismiss", headers=w.owner.headers)
+def dismiss(w, user=None):
+    return w.s.client.post(f"/diagrams/{w.diagram_id}/drift/dismiss", headers=(user or w.owner).headers)
 
 
 def add_column(w, name: str, definition: str = "text") -> None:
@@ -573,6 +573,14 @@ class TestBadgeAndDismissal:
         assert dismissed.json()["badge"] is None
         assert get(w).json()["latest"]["dismissedAt"]
 
+    def test_refuses_a_viewer_and_hides_the_diagram_from_a_stranger_and_leaves_the_drift_undismissed(self, w):
+        add_column(w, "phone")
+        check(w)
+        assert dismiss(w, w.viewer).status_code == 403
+        assert dismiss(w, w.stranger).status_code == 404
+        assert get(w).json()["latest"]["dismissedAt"] is None
+        assert get(w).json()["badge"] is not None
+
     def test_logs_a_dismissal_once_and_not_at_all_when_there_was_nothing_to_dismiss(self, w):
         def dismissals() -> int:
             return w.conn.execute(
@@ -888,6 +896,22 @@ class TestDriftWebhooks:
         assert body["counts"] == {"breaking": 0, "warning": 1, "info": 0}
         assert "phone" in body["changes"][0]["summary"]
         assert report["webhook"].startswith("sent (200)")
+
+    def test_sends_what_the_recorded_webhook_fixture_holds(self, w, hook):
+        """tests/_spec/fixtures/drift-webhook.json: the request a receiver gets and the check's answer."""
+        fixture = json.loads((FIXTURES / "drift-webhook.json").read_text())
+        add_column(w, "phone")
+        report = check(w).json()
+        got = hook.received[0]
+        want = fixture["received"]
+        assert got["body"].keys() == want["body"].keys()
+        assert got["body"]["changes"][0].keys() == want["body"]["changes"][0].keys()
+        assert got["body"]["changes"][0] == {k: v for k, v in want["body"]["changes"][0].items()}
+        assert got["headers"]["user-agent"] == want["headers"]["user-agent"]
+        # no signature header and no HMAC: the receiver is trusted by its secret URL alone
+        assert not [h for h in got["headers"] if "signature" in h or "hmac" in h]
+        assert report.keys() == fixture["check_response"]["body"].keys()
+        assert report["changes"][0].keys() == fixture["check_response"]["body"]["changes"][0].keys()
 
     def test_posts_nothing_when_the_report_cannot_be_stored_so_the_next_check_does_not_post_it_twice(self, w, hook):
         add_column(w, "phone")
