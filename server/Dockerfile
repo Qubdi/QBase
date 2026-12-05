@@ -12,7 +12,7 @@ WORKDIR /usr/src/app
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
-RUN npx tsc -p tsconfig.image.json && npx vite build
+RUN npx tsc6 -p tsconfig.image.json && npx vite build
 # the licence texts of the packages bundled into the editor, served at /THIRD-PARTY-LICENSES.txt (before the next step,
 # so it gets its .br and .gz too)
 RUN node scripts/third-party-licenses.mjs . > dist/THIRD-PARTY-LICENSES.txt

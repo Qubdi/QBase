@@ -119,7 +119,7 @@ suite_lint() {
     need_modules || return 1
     local status=0
     echo "  ${DIM}editor: eslint${RESET}";  node_in web npx eslint . --report-unused-disable-directives --max-warnings 0 || status=1
-    echo "  ${DIM}editor: tsc${RESET}";     node_in web npx tsc -b || status=1
+    echo "  ${DIM}editor: tsc${RESET}";     node_in web npx tsc6 -b || status=1
     echo "  ${DIM}server: ruff and mypy${RESET}"; bash scripts/lint.sh || status=1
     [[ $status -eq 0 ]] && ok "Passed" || err "Failed."
     return $status

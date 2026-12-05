@@ -89,7 +89,7 @@ jobs:
         working-directory: web
 
       - name: Test editor
-        run: npx tsc -b && npm run test:ci
+        run: npx tsc6 -b && npm run test:ci
         working-directory: web
 
       - name: Lint and typecheck server

@@ -47,7 +47,7 @@ jobs:
 
       # `npm run build` lints again first; the Lint step above already did
       - name: Build
-        run: npx tsc -b && npx vite build
+        run: npx tsc6 -b && npx vite build
 
       - name: Run tests
         run: npm run test:ci
