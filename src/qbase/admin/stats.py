@@ -25,7 +25,7 @@ def valid_zone(zone: str) -> bool:
     return len(zone) <= 64 and zone in KNOWN_ZONES
 
 
-async def admin_stats(db: Db, time_zone: str) -> dict[str, Any]:
+async def admin_stats(db: Db, time_zone: str, idle_seconds: int = 0) -> dict[str, Any]:
     """The counts are one statement, so the page takes one pooled connection for them instead of one each; the chart is its
     own query. The drift checks and the daily chart read the log's index (`audit_log_action_at_idx`)."""
     c = await db.fetchrow(
@@ -34,7 +34,8 @@ async def admin_stats(db: Db, time_zone: str) -> dict[str, Any]:
             (select count(*) from users)::int as users_total,
             (select count(*) from users where is_active)::int as users_active,
             (select count(*) from users where is_admin)::int as users_admins,
-            (select count(distinct user_id) from sessions where expires_at > now())::int as signed_in,
+            (select count(distinct user_id) from sessions where expires_at > now()
+                and (CAST(:idle AS integer) <= 0 or last_seen_at > now() - make_interval(secs => CAST(:idle AS integer))))::int as signed_in,
             (select count(*) from projects)::int as projects,
             (select count(*) from diagrams)::int as diagrams,
             -- published = has at least one snapshot; EXISTS stops at the first one
@@ -44,7 +45,7 @@ async def admin_stats(db: Db, time_zone: str) -> dict[str, Any]:
             (select count(*) from diagram_locks where expires_at > now())::int as editing,
             (select count(*) from audit_log where action = 'drift.check' and at >= :since)::int as checks
         """,
-        {"since": datetime.now(UTC) - timedelta(days=1)},
+        {"since": datetime.now(UTC) - timedelta(days=1), "idle": idle_seconds},
     )
     assert c is not None
     try:

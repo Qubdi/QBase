@@ -233,7 +233,7 @@ def admin_router() -> APIRouter:
         zone = request.query_params.get("tz", "UTC")
         if not valid_zone(zone):
             raise invalid("tz", "not a time zone")
-        return reply(200, await admin_stats(request.app.db, zone))
+        return reply(200, await admin_stats(request.app.db, zone, request.app.config.session_idle_days * 86_400))
 
     # ---- audit log ----
 
@@ -304,8 +304,9 @@ def admin_router() -> APIRouter:
         live = (
             await db.fetch(
                 """select user_id::text as user_id, last_seen_at from sessions
-                   where user_id = any(CAST(:ids AS uuid[])) and expires_at > now()""",
-                {"ids": [u["id"] for u in items]},
+                   where user_id = any(CAST(:ids AS uuid[])) and expires_at > now()
+                   and (CAST(:idle AS integer) <= 0 or last_seen_at > now() - make_interval(secs => CAST(:idle AS integer)))""",
+                {"ids": [u["id"] for u in items], "idle": request.app.config.session_idle_days * 86_400},
             )
             if items
             else []
@@ -557,8 +558,10 @@ def admin_router() -> APIRouter:
             raise fail(404, {"error": "not_found"})
         rows = await db.fetch(
             """select created_at as "createdAt", last_seen_at as "lastSeenAt", expires_at as "expiresAt", user_agent as "userAgent"
-               from sessions where user_id = CAST(:i AS uuid) and expires_at > now() order by created_at desc""",
-            {"i": id},
+               from sessions where user_id = CAST(:i AS uuid) and expires_at > now()
+                 and (CAST(:idle AS integer) <= 0 or last_seen_at > now() - make_interval(secs => CAST(:idle AS integer)))
+               order by created_at desc""",
+            {"i": id, "idle": request.app.config.session_idle_days * 86_400},
         )
         return reply(200, rows)
 
