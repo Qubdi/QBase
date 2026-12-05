@@ -485,7 +485,13 @@ export function buildEdges(
             target: to.id,
             sourceHandle: handleId(link.sourceColumnId, a),
             targetHandle: handleId(link.targetColumnId, b),
-            ariaLabel: `${from.name} - ${to.name}`,
+            // the field names and the link's own name tell parallel lines apart
+            ariaLabel: [
+                `${from.name}.${design.columns[link.sourceColumnId]?.name ?? ''} - ${to.name}.${design.columns[link.targetColumnId]?.name ?? ''}`,
+                link.name ? `(${link.name})` : '',
+            ]
+                .filter(Boolean)
+                .join(' '),
             selected: input.selection.has(id),
             // a line that stands back is a solid pale colour (see link-edge.tsx),
             // so it is drawn under the lines that do not, never over them
@@ -540,7 +546,8 @@ export function buildDependencyEdges(input: FlowInput): DependencyEdge[] {
             target: table.id,
             sourceHandle: dependencyHandleId(tableAbove ? 't' : 'b'),
             targetHandle: dependencyHandleId(tableAbove ? 'b' : 't'),
-            ariaLabel: `${view.name} - ${table.name}`,
+            // a dependency is named by its direction: the view depends on the table
+            ariaLabel: `${view.name} -> ${table.name}`,
             selected: input.selection.has(dep.id),
             data: {
                 reach: 22 + (index % 4) * 6,
