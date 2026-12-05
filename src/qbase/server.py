@@ -139,6 +139,7 @@ async def run_server(app: Any, config: Config, keep_alive_s: int = 5) -> int:
             close()
         server.should_exit = True
         await asyncio.wait([serving])
+        await app.close()  # the QAuth client and the cache listener (the pool is closed by close_pool)
 
     shutdown = create_shutdown(
         {
