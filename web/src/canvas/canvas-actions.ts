@@ -25,6 +25,7 @@ import { findFreeShift } from './placement';
 import { sizeFor } from './geometry';
 import type { ArrangeScope } from './auto-arrange';
 import { countPaste, recall, remember } from './clipboard';
+import { columnAt } from './field-view';
 import { handleId, parseHandle } from './flow-model';
 import type { Point } from './flow-model';
 
@@ -365,9 +366,8 @@ export function connectFromDrop(
     from: { nodeId: string; handleId?: string | null },
     over: Element | null | undefined
 ): ConnectOutcome | undefined {
-    const row = over?.closest('[data-testid^="field-"]');
     const node = over?.closest('.react-flow__node-entity');
-    const columnId = row?.getAttribute('data-testid')?.slice('field-'.length);
+    const columnId = columnAt(over ?? null);
     const entityId = node?.getAttribute('data-id');
     if (!columnId || !entityId) return undefined;
     // the row must really be a field of that table: a look-alike test id is not one

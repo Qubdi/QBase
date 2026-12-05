@@ -1086,10 +1086,7 @@ function Surface({
                             // a click on a field row follows that field; a click
                             // elsewhere on the table goes back to the whole table
                             if (node.type === 'entity') {
-                                const column = (event.target as Element)
-                                    .closest?.('[data-testid^="field-"]')
-                                    ?.getAttribute('data-testid')
-                                    ?.slice('field-'.length);
+                                const column = columnAt(event.target);
                                 storeApi.getState().setFocusColumn(
                                     column
                                         ? {

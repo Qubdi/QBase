@@ -520,6 +520,7 @@ function tableWithRow(entityId: string, columnId: string) {
     node.setAttribute('data-id', entityId);
     const row = document.createElement('div');
     row.setAttribute('data-testid', `field-${columnId}`);
+    row.setAttribute('data-column-id', columnId);
     const inner = document.createElement('span');
     row.append(inner);
     const header = document.createElement('div');
