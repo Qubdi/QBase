@@ -174,6 +174,7 @@ export const fr = {
                 toasts: {
                     saved: 'Tout est enregistré',
                     saving: 'Enregistrement de vos dernières modifications',
+                    notSaved: 'Vos dernières modifications ne sont pas encore enregistrées. Utilisez « Réessayer » à côté de l’état d’enregistrement.',
                 },
                 shortcuts: {
                     undo: 'Annuler',

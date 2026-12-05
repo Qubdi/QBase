@@ -1,4 +1,5 @@
 import { useContext, useLayoutEffect, useMemo, useRef } from 'react';
+import { getSaveStatus, hasUnsavedChanges } from '@/lib/qubdi/save-status-store';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/platform/toast/use-toast';
@@ -60,10 +61,23 @@ export function useWorkspaceCommands(): WorkspaceCommands {
             },
             // changes are written as they happen; the key only confirms it (EDT-257)
             save: () => {
-                const { dirty } = store.getState().session;
+                const now = latest.current;
+                // with a server the autosaver knows what reached it; the local
+                // dirty flag only says an edit was made, not that it is unsent
+                const status = getSaveStatus();
+                if (now.enabled && status === 'error') {
+                    toast({
+                        title: now.t('editor.workspace.toasts.notSaved'),
+                        variant: 'destructive',
+                    });
+                    return;
+                }
+                const unsaved = now.enabled
+                    ? hasUnsavedChanges()
+                    : store.getState().session.dirty;
                 toast({
-                    title: latest.current.t(
-                        dirty
+                    title: now.t(
+                        unsaved
                             ? 'editor.workspace.toasts.saving'
                             : 'editor.workspace.toasts.saved'
                     ),

@@ -169,6 +169,7 @@ export const workspaceStrings = {
         toasts: {
             saved: 'Everything is saved',
             saving: 'Saving your latest changes',
+            notSaved: 'Your latest changes are not saved yet. Use Retry next to the save status.',
         },
         shortcuts: {
             undo: 'Undo',

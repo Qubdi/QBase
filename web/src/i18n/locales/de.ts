@@ -172,6 +172,7 @@ export const de = {
                 toasts: {
                     saved: 'Alles ist gespeichert',
                     saving: 'Ihre letzten Änderungen werden gespeichert',
+                    notSaved: 'Ihre letzten Änderungen sind noch nicht gespeichert. Verwenden Sie „Erneut versuchen“ neben dem Speicherstatus.',
                 },
                 shortcuts: {
                     undo: 'Rückgängig',

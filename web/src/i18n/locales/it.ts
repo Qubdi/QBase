@@ -173,6 +173,7 @@ export const it = {
                 toasts: {
                     saved: 'Tutto salvato',
                     saving: 'Salvataggio delle ultime modifiche',
+                    notSaved: 'Le ultime modifiche non sono ancora salvate. Usa «Riprova» accanto allo stato di salvataggio.',
                 },
                 shortcuts: {
                     undo: 'Annulla',
