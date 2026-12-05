@@ -12,7 +12,7 @@ describe('the image build type-checks only what the image has', () => {
     it('the Dockerfile does not run tsc -b over the tests', () => {
         const docker = read('../server/Dockerfile');
         expect(docker).not.toMatch(/RUN npx tsc -b/);
-        expect(docker).toContain('npx tsc -p tsconfig.image.json');
+        expect(docker).toContain('npx tsc6 -p tsconfig.image.json');
     });
 
     it('tsconfig.image.json leaves out every folder .dockerignore drops', () => {

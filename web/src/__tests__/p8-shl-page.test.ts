@@ -138,6 +138,19 @@ describe('page shell (SHL-004 to SHL-007)', () => {
         expect(html).toMatch(/<main id="root">\s*(<!--.*?-->\s*)?<noscript>/s);
     });
 
+    it('FE-071: the head carries a description, share tags, theme colour and PNG icons that exist', () => {
+        expect(html).toMatch(/<meta\s+name="description"/);
+        expect(html).toMatch(/<meta property="og:title"/);
+        expect(html).toMatch(/<meta name="theme-color"/);
+        for (const file of ['favicon-32.png', 'apple-touch-icon.png']) {
+            expect(html).toContain(`href="/${file}"`);
+            const png = readFileSync(join(root, 'public', file));
+            // PNG signature
+            expect([...png.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
+            expect(png.length).toBeLessThan(20_000);
+        }
+    });
+
     it('SHL-007: noindex, robots.txt disallows all, favicon, device-width viewport', () => {
         expect(html).toMatch(/<meta name="robots" content="[^"]*noindex/);
         expect(html).toContain(
