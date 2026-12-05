@@ -204,7 +204,7 @@ function readCreateTable(
         const parsed = readColumn(element, ctx);
         if (!parsed) continue;
         const { column } = parsed;
-        if (table.columns.some((c) => c.name === column.name)) {
+        if (table.columns.some((c) => sameName(c.name, column.name))) {
             ctx.diagnostics.push({
                 severity: 'warning',
                 message: `Column ${column.name} is defined twice in table ${name.name}: the second definition was ignored.`,
