@@ -74,6 +74,17 @@ describe('New diagram in a project (SHL-110)', () => {
         expect(screen.getByText(/created in Billing/)).toBeTruthy();
     });
 
+    it('CLI-135: only one card is a Tab stop and the arrow keys move between them', () => {
+        show();
+        const cards = screen.getAllByRole('radio');
+        expect(cards.filter((c) => c.tabIndex === 0)).toHaveLength(1);
+        cards[0].focus();
+        fireEvent.keyDown(cards[0], { key: 'ArrowRight' });
+        expect(document.activeElement).toBe(cards[1]);
+        expect(cards[1].tabIndex).toBe(0);
+        expect(cards[0].tabIndex).toBe(-1);
+    });
+
     it('offers a card with a logo for each of the six common databases', () => {
         show();
         const cards = screen.getAllByRole('radio');

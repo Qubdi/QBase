@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LayoutGrid } from 'lucide-react';
 import { Button } from '@/platform/ui/button';
-import { databaseLogo } from '@/components/diagram-icon/database-logos';
+import { DatabasePicker } from '@/dialogs/create-diagram-dialog/database-picker';
 import {
     Dialog,
     DialogContent,
@@ -14,12 +13,10 @@ import {
 } from '@/platform/ui/dialog';
 import { Input } from '@/platform/ui/input';
 import { Label } from '@/platform/ui/label';
-import { useTheme } from '@/platform/theme/theme-context';
 import { useDialog } from '@/hooks/use-dialog';
-import { cn } from '@/lib/utils/utils';
 import { useQubdi } from '@/hooks/use-qubdi';
 import { useStorage } from '@/qbase/use-storage';
-import { DatabaseType, databaseTypeToLabelMap } from '@/qbase/diagram-types';
+import { DatabaseType } from '@/qbase/diagram-types';
 import { errorMessage } from '@/lib/qubdi/api';
 import { emptyDiagram } from '@/lib/qubdi/new-diagram';
 import { projectDiagramPath } from '@/lib/qubdi/project-path';
@@ -40,57 +37,6 @@ export interface NewDiagramDialogProps {
      */
     onExamples?: () => void;
 }
-
-/** The cards, in the order of the New dialog in the editor: the common databases first. */
-const CARD_ORDER: readonly string[] = [
-    'mysql',
-    'postgresql',
-    'mariadb',
-    'sqlite',
-    'sql_server',
-    'oracle',
-];
-const DATABASES: DatabaseType[] = Object.values(DatabaseType)
-    .filter((t) => (t as string) !== 'generic')
-    .sort((a, b) => {
-        const ia = CARD_ORDER.indexOf(a);
-        const ib = CARD_ORDER.indexOf(b);
-        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
-    });
-
-/** One database as a card: its logo, with its name for a screen reader. */
-const DatabaseCard: React.FC<{
-    type: DatabaseType;
-    chosen: boolean;
-    onPick: (type: DatabaseType) => void;
-}> = ({ type, chosen, onPick }) => {
-    const { resolvedTheme } = useTheme();
-    const logo = databaseLogo(type, resolvedTheme);
-    return (
-        <button
-            type="button"
-            role="radio"
-            aria-checked={chosen}
-            onClick={() => onPick(type)}
-            className={cn(
-                'flex size-32 flex-col items-center justify-center rounded-md p-2 text-center text-sm text-muted-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:size-20',
-                chosen && 'bg-secondary text-foreground ring-2 ring-primary'
-            )}
-        >
-            {logo ? (
-                <img
-                    src={logo}
-                    alt=""
-                    className="w-26 max-sm:w-14"
-                    draggable={false}
-                />
-            ) : null}
-            <span className={cn('text-foreground', logo && 'sr-only')}>
-                {databaseTypeToLabelMap[type]}
-            </span>
-        </button>
-    );
-};
 
 export const NewDiagramDialog: React.FC<NewDiagramDialogProps> = ({
     open,
@@ -183,31 +129,11 @@ export const NewDiagramDialog: React.FC<NewDiagramDialogProps> = ({
                             autoFocus
                         />
                     </div>
-                    <div
-                        role="radiogroup"
-                        aria-label={t(
-                            'qubdi.workspace.newDiagram.databaseType'
-                        )}
-                        className="mx-auto grid w-fit grid-cols-3 content-start gap-4"
-                    >
-                        {DATABASES.map((type) => (
-                            <DatabaseCard
-                                key={type}
-                                type={type}
-                                chosen={databaseType === type}
-                                onPick={setDatabaseType}
-                            />
-                        ))}
-                    </div>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        className="mx-auto h-8 w-[416px] max-w-full text-primary"
-                        onClick={showExamples}
-                    >
-                        <LayoutGrid />
-                        {t('editor.designs.create.checkExamples')}
-                    </Button>
+                    <DatabasePicker
+                        value={databaseType}
+                        onPick={setDatabaseType}
+                        onExamples={showExamples}
+                    />
                     {error ? (
                         <p role="alert" className="text-sm text-destructive">
                             {error}
