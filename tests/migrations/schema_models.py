@@ -1,4 +1,4 @@
-"""SQLAlchemy 2.x models for QBase's PostgreSQL schema: what the drizzle migrations (node-reference:server/src/db/migrations, 0000..0032)
+"""SQLAlchemy 2.x models for QBase's PostgreSQL schema: what the drizzle migrations (node-reference:server/src/db/migrations, 0000..0033)
 leave in the database, which is what tests/migrations/test_schema_equality.py checks.
 
 Where the migrated SQL and node-reference:server/src/db/schema.ts differ, the SQL wins; every table, column, default, key, constraint
@@ -50,7 +50,6 @@ class User(Base):
     __tablename__ = "users"
     __table_args__ = (
         PrimaryKeyConstraint("id", name="users_pkey"),
-        UniqueConstraint("email", name="users_email_unique"),
         UniqueConstraint("qauth_sub", name="users_qauth_sub_unique"),
         CheckConstraint("mfa_enabled_at is null or mfa_secret_enc is not null", name="users_mfa_secret_when_enabled"),
     )

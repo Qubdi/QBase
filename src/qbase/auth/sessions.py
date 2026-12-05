@@ -7,7 +7,7 @@ from __future__ import annotations
 import contextlib
 import secrets
 from base64 import urlsafe_b64encode
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -52,13 +52,15 @@ async def create_session(
     user_id: str,
     days: int,
     user_agent: str | None = None,
-    idp_refresh_enc: str | None = None,
+    idp_refresh_seal: Callable[[str], str] | None = None,
 ) -> dict[str, Any]:
     """Starts a session. A user has one live session at a time: signing in ends every other session of the account, and
     lets go of the diagrams it was editing. It also records the sign-in on the user (last_login_at) and the browser's
-    User-Agent on the session. `idp_refresh_enc` is QAuth's refresh token for this sign-in, already encrypted."""
+    User-Agent on the session. `idp_refresh_seal` seals QAuth's refresh token for this sign-in, bound to the new session's id."""
     token = urlsafe_b64encode(secrets.token_bytes(32)).rstrip(b"=").decode()
     expires_at = datetime.now(UTC) + timedelta(days=days)
+    sid = hash_token(token)
+    idp_refresh_enc = idp_refresh_seal(sid) if idp_refresh_seal else None
     async with db.transaction() as tx:
         # two sign-ins at once take turns, so exactly one session survives
         await tx.fetch("select id from users where id = CAST(:u AS uuid) for update", {"u": user_id})
@@ -71,7 +73,7 @@ async def create_session(
             values (:id, CAST(:u AS uuid), :expires, :ua, :enc, CASE WHEN CAST(:enc AS text) IS NULL THEN NULL ELSE now() END)
             """,
             {
-                "id": hash_token(token),
+                "id": sid,
                 "u": user_id,
                 "expires": expires_at,
                 "ua": _keep_user_agent(user_agent),

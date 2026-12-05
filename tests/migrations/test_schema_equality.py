@@ -1,4 +1,4 @@
-"""The SQLAlchemy models (qbase.db.models) against the database the drizzle migrations really leave: every migration in
+"""The SQLAlchemy models (tests/migrations/schema_models.py, not part of the server) against the database the drizzle migrations really leave: every migration in
 the journal (the last one is read from it, so a new migration is compared at once) runs in a throwaway database, then tables, columns, constraints and indexes are compared with
 `Base.metadata`, in both directions. Only schema `public` is looked at (drizzle's own `drizzle.__drizzle_migrations` is
 ignored)."""
@@ -46,7 +46,7 @@ def mig():
 
 @pytest.fixture(scope="module")
 def metadata():
-    return impl("qbase.db.models").Base.metadata
+    return impl("schema_models").Base.metadata
 
 
 def diff(label: str, in_db: set[Any], in_models: set[Any]) -> str:

@@ -39,13 +39,3 @@ class FailureThrottle:
 
     async def reset(self, key: str) -> None:
         await self.store.clear(self._key(key))
-
-
-def create_failure_throttle(
-    max: int,
-    window_ms: float,
-    store: CounterStore | None = None,
-    max_keys: int = 10_000,
-    name: str = "failures",
-) -> FailureThrottle:
-    return FailureThrottle(max, window_ms, store, max_keys, name)

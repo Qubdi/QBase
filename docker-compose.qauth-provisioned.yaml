@@ -1,0 +1,20 @@
+# Run after the first start of the bundled QAuth, to take away what that start needed once: the PostgreSQL superuser URL
+# (QAUTH_DB_ADMIN_URL, QBase's own database login) and the first administrators' passwords (QAUTH_INIT_*). QAuth has made
+# its database, login, administrator and the QBase app by then and keeps working without them; "Nothing that exists is
+# changed", so the missing settings change nothing that is stored.
+#
+#   docker compose -f docker-compose.yaml -f docker-compose.qauth-provisioned.yaml up -d qauth
+#
+# Use the same pair of files for every later `up`, or the variables return. Add a QAuth account or app afterwards in
+# QAuth's own pages, not through .env. (See docs/CONFIGURATION.md, "The bundled QAuth".)
+services:
+  qauth:
+    # the stock command refuses to start without the administrator's address and password
+    command: ["qauth-server"]
+    environment:
+      QAUTH_DB_PROVISION: "false"
+      QAUTH_DB_ADMIN_URL: ""
+      QAUTH_INIT_ADMIN_EMAIL: ""
+      QAUTH_INIT_ADMIN_PASSWORD: ""
+      QAUTH_INIT_APP_ADMIN_EMAIL: ""
+      QAUTH_INIT_APP_ADMIN_PASSWORD: ""

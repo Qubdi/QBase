@@ -1,9 +1,9 @@
 """Port of node-reference:server/src/reseal.ts: writes every encrypted value the server keeps in the current format, under the key of its own
-purpose (all but the MFA secrets bound to their row's id):
-- authenticator secrets (`users.mfa_secret_enc`, purpose `mfa`)
+purpose (each bound to its row's id):
 - drift webhook URLs (`drift_settings.webhook_url`, purpose `webhook`)
 - share-link tokens (`share_links.token_enc`, purpose `share-link`)
 - saved connection passwords (`saved_connections.password_enc`, no purpose)
+- QAuth refresh tokens (`sessions.idp_refresh_enc`, purpose `qauth-refresh`, bound to the session id)
 
 Values from before purposes existed were sealed with the shared key; they are opened with it here, once, and
 `CryptoBox.decrypt` no longer falls back to it. Run at start; safe to run again."""
@@ -33,7 +33,7 @@ def _open_legacy(box: CryptoBox, stored: str) -> str | None:
 
 
 async def _reseal_column(
-    db: Db, column: str, table: str, id_column: str, enc_column: str, box: CryptoBox, bound: bool
+    db: Db, column: str, table: str, id_column: str, enc_column: str, box: CryptoBox, bound: bool, id_type: str = "uuid"
 ) -> dict[str, Any]:
     """Re-seals every v1 value of one column as v2 under the box's own key (as v3, bound to the row's id, for a `bound`
     column, whose v2 values are rewritten too). Each batch is one transaction, and a row is only changed while it still holds
@@ -58,7 +58,7 @@ async def _reseal_column(
                     count["unreadable"] += 1
                     continue
                 count["resealed"] += await tx.execute(
-                    f"update {table} set {enc_column} = :new where {id_column} = CAST(:i AS uuid) and {enc_column} = :old",
+                    f"update {table} set {enc_column} = :new where {id_column} = CAST(:i AS {id_type}) and {enc_column} = :old",
                     {
                         "new": box.encrypt(plain, row["id"]) if bound else box.encrypt(plain),
                         "i": row["id"],
@@ -75,7 +75,14 @@ async def reseal_stored_secrets(
     if secrets_key:
         done.append(
             await _reseal_column(
-                db, "users.mfa_secret_enc", "users", "id", "mfa_secret_enc", crypto_box_for(secrets_key, "mfa"), False
+                db,
+                "sessions.idp_refresh_enc",
+                "sessions",
+                "id",
+                "idp_refresh_enc",
+                crypto_box_for(secrets_key, "qauth-refresh"),
+                True,
+                "text",
             )
         )
         done.append(

@@ -1,6 +1,6 @@
 """Port of node-reference:server/test/audit-export-filters.test.ts (3 cases). White-box: qbase.audit.activity / .export.
 
-Contract chosen: `ExportQuery.model_validate(dict)` and `ActivityQuery.model_validate(dict)` are Pydantic models
+Contract chosen: `ActivityQuery.model_validate(dict)` is a Pydantic model
 (limit and cursor optional); `export_filters(query) -> dict` has the camelCase keys group, action, userId, diagramId,
 from, to, saves; dates come back as ISO times with milliseconds and a Z.
 """
@@ -24,11 +24,11 @@ def activity():
 
 class TestExportFilters:
     def test_is_empty_when_nothing_was_filtered(self):
-        assert export().export_filters(export().ExportQuery.model_validate({})) == {}
-        assert export().export_filters(export().ExportQuery.model_validate({"saves": "show"})) == {}
+        assert export().export_filters(export().ActivityQuery.model_validate({})) == {}
+        assert export().export_filters(export().ActivityQuery.model_validate({"saves": "show"})) == {}
 
     def test_names_each_filter_that_was_set_with_dates_as_iso_times(self):
-        q = export().ExportQuery.model_validate(
+        q = export().ActivityQuery.model_validate(
             {
                 "group": "users",
                 "action": "user.update",

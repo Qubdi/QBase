@@ -21,10 +21,6 @@ _FORMULA = re.compile(r"[=+\-@\t\r]")
 _NEEDS_QUOTES = re.compile(r'[",\r\n]')
 
 
-class ExportQuery(ActivityQuery):
-    """The same filters as the Activity list; an export has no page or cursor (a given one is ignored)."""
-
-
 def export_filters(q: dict[str, Any] | ActivityQuery) -> dict[str, Any]:
     """The filters an export was cut with, for its audit row: only those that were set."""
     if isinstance(q, ActivityQuery):

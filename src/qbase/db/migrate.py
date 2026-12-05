@@ -1,6 +1,6 @@
 """Runs the migrations (port of runMigrations in node-reference:server/src/db/client.ts), with Alembic.
 
-The history is the Node server's: each Alembic revision (0000 ... 0032) applies the SQL file of the drizzle migration of
+The history is the Node server's: each Alembic revision (0000 ... 0033) applies the SQL file of the drizzle migration of
 the same number, unchanged, from migrations/sql/. A database the Node server migrated (it has drizzle's
 `drizzle.__drizzle_migrations` and no `alembic_version`) is adopted: stamped at the revision that matches how many
 migrations drizzle recorded, then upgraded from there. Replicas that start together take turns (a Postgres advisory

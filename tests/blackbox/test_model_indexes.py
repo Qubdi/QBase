@@ -89,8 +89,8 @@ CASES = [
     ),
     (
         "sign-in: look a user up by email",
-        "select id from users where email = 'a@example.com'",
-        "users_email_unique",
+        "select id from users where lower(email) = lower('a@example.com')",
+        "users_email_lower_idx",
     ),
 ]
 

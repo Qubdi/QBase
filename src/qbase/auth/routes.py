@@ -101,7 +101,9 @@ def auth_router(auth_rate_limit: int) -> APIRouter:
             found["userId"],
             app.config.session_days,
             request.headers.get("user-agent"),
-            seal_refresh(app.config.secrets_key, tokens["refreshToken"]) if tokens.get("refreshToken") else None,
+            (lambda sid: seal_refresh(app.config.secrets_key, tokens["refreshToken"], sid))
+            if tokens.get("refreshToken")
+            else None,
         )
         await audit(app.db, user_id=found["userId"], action="user.sign_in")
         user = await app.db.fetchrow(

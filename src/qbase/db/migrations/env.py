@@ -1,4 +1,6 @@
-"""Alembic environment: runs on the connection the caller hands over (db/migrate.py), in one transaction."""
+"""Alembic environment: runs on the connection the caller hands over (db/migrate.py), in one transaction. There is no
+autogenerate (target_metadata is None on purpose): each revision applies a hand-written SQL file, and
+tests/migrations/schema_models.py is checked against the migrated database by test_schema_equality."""
 
 from alembic import context
 

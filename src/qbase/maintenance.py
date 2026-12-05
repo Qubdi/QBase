@@ -32,10 +32,6 @@ async def purge_expired_sessions(db: Db, now: datetime | None = None) -> int:
     return await db.execute("delete from sessions where expires_at < :now", {"now": _now(now)})
 
 
-async def purge_expired_mfa_challenges(db: Db, now: datetime | None = None) -> int:
-    return await db.execute("delete from mfa_challenges where expires_at < :now", {"now": _now(now)})
-
-
 async def purge_expired_counters(db: Db, now: datetime | None = None) -> int:
     return await db.execute("delete from rate_counters where expires_at < :now", {"now": _now(now)})
 
@@ -153,7 +149,6 @@ def _setting(config: Any, name: str) -> Any:
 async def run_maintenance(db: Db, config: Any, now: datetime | None = None) -> dict[str, Any]:
     steps: dict[str, Callable[[], Awaitable[int]]] = {
         "sessions": lambda: purge_expired_sessions(db, now),
-        "mfaChallenges": lambda: purge_expired_mfa_challenges(db, now),
         "locks": lambda: purge_expired_locks(db, now),
         "pokes": lambda: purge_old_pokes(db, now),
         "counters": lambda: purge_expired_counters(db, now),

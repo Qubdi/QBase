@@ -165,9 +165,5 @@ class Counters:
             self._failed(err)
 
 
-def create_db_counters(db: Db) -> DbCounters:
-    return DbCounters(db)
-
-
 def create_counters(db: Db, warn: Callable[[Any], None] | None = None) -> Counters:
     return Counters(db, warn)

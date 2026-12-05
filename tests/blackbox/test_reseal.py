@@ -6,7 +6,8 @@ is after the re-seal) and reads the rows back; the counts Node returned are read
 "Re-sealed N value(s) in <column>" and "Warning: N value(s) in <column> could not be opened ...".
 Values are written and opened by crypto_box_node.py (the formats of crypto-box.ts).
 
-Differences from Node: the old two-factor secret is read back directly from users.mfa_secret_enc, as the manifest says.
+Differences from Node: the two-factor secrets are no longer re-sealed (local two-factor is gone); the QAuth refresh token of a
+session (sessions.idp_refresh_enc) is, bound to the session id.
 """
 
 from __future__ import annotations
@@ -58,10 +59,10 @@ def unreadable(log: str) -> dict[str, int]:
 class TestResealingStoredSecrets:
     def test_writes_every_legacy_value_as_v2_still_readable_and_does_nothing_the_second_time(self, world, start_target):
         w, conn, owner = world, world["conn"], world["owner"]
-        # an authenticator secret sealed with its purpose key, v1
+        # a session's QAuth refresh token sealed with its purpose key, v1
         conn.execute(
-            "update users set mfa_secret_enc = %s where id = %s",
-            (box.legacy(SECRETS_KEY, "mfa", f"{owner.id}:JBSWY3DPEHPK3PXP"), owner.id),
+            "insert into sessions (id, user_id, expires_at, idp_refresh_enc) values ('sess-legacy', %s, now() + interval '1 day', %s)",
+            (owner.id, box.legacy(SECRETS_KEY, "qauth-refresh", "refresh-1")),
         )
         # a share-link token sealed with the shared key (before purposes), and one with its purpose
         a, b = share_link(w), share_link(w)
@@ -86,17 +87,16 @@ class TestResealingStoredSecrets:
         first: dict = {}
         start_again(start_target, lambda log: first.update(resealed=resealed(log), unreadable=unreadable(log)))
         assert first["resealed"] == {
-            "users.mfa_secret_enc": 1,
+            "sessions.idp_refresh_enc": 1,
             "drift_settings.webhook_url": 1,
             "share_links.token_enc": 2,
             "saved_connections.password_enc": 1,
         }
         assert first["unreadable"] == {}
 
-        mfa = conn.execute("select mfa_secret_enc from users where id = %s", (owner.id,)).fetchone()[0]
-        assert mfa.startswith("v2:")
-        # the old format sealed the secret together with its owner's id
-        assert box.decrypt(SECRETS_KEY, "mfa", mfa) == f"{owner.id}:JBSWY3DPEHPK3PXP"
+        refresh = conn.execute("select idp_refresh_enc from sessions where id = 'sess-legacy'").fetchone()[0]
+        assert refresh.startswith("v3:")
+        assert box.decrypt(SECRETS_KEY, "qauth-refresh", refresh, "sess-legacy") == "refresh-1"
 
         links = dict(conn.execute("select id::text, token_enc from share_links").fetchall())
         assert all(v.startswith("v3:") for v in links.values())
@@ -113,30 +113,30 @@ class TestResealingStoredSecrets:
 
         # the second time there is nothing left to do
         before = conn.execute(
-            "select (select mfa_secret_enc from users where id = %s), "
+            "select (select idp_refresh_enc from sessions where id = 'sess-legacy'), "
             "(select webhook_url from drift_settings where diagram_id = %s), "
             "(select password_enc from saved_connections where id = %s), "
             "(select string_agg(token_enc, ',' order by id) from share_links)",
-            (owner.id, w["diagram"], conn_id),
+            (w["diagram"], conn_id),
         ).fetchone()
         second: dict = {}
         start_again(start_target, lambda log: second.update(resealed=resealed(log), unreadable=unreadable(log)))
         assert second["resealed"] == {} and second["unreadable"] == {}
         after = conn.execute(
-            "select (select mfa_secret_enc from users where id = %s), "
+            "select (select idp_refresh_enc from sessions where id = 'sess-legacy'), "
             "(select webhook_url from drift_settings where diagram_id = %s), "
             "(select password_enc from saved_connections where id = %s), "
             "(select string_agg(token_enc, ',' order by id) from share_links)",
-            (owner.id, w["diagram"], conn_id),
+            (w["diagram"], conn_id),
         ).fetchone()
         assert after == before
 
     def test_leaves_a_value_that_the_current_key_cannot_open_as_it_was_and_counts_it(self, world, start_target):
-        conn, owner = world["conn"], world["owner"]
-        foreign = box.legacy("some-other-key-of-32-characters-ok", "mfa", f"{owner.id}:SEED")
-        conn.execute("update users set mfa_secret_enc = %s where id = %s", (foreign, owner.id))
+        conn = world["conn"]
+        foreign = box.legacy("some-other-key-of-32-characters-ok", "qauth-refresh", "SEED")
+        conn.execute("update sessions set idp_refresh_enc = %s where id = 'sess-legacy'", (foreign,))
         seen: dict = {}
         start_again(start_target, lambda log: seen.update(resealed=resealed(log), unreadable=unreadable(log)))
-        assert seen["resealed"].get("users.mfa_secret_enc", 0) == 0
-        assert seen["unreadable"] == {"users.mfa_secret_enc": 1}
-        assert conn.execute("select mfa_secret_enc from users where id = %s", (owner.id,)).fetchone()[0] == foreign
+        assert seen["resealed"].get("sessions.idp_refresh_enc", 0) == 0
+        assert seen["unreadable"] == {"sessions.idp_refresh_enc": 1}
+        assert conn.execute("select idp_refresh_enc from sessions where id = 'sess-legacy'").fetchone()[0] == foreign
