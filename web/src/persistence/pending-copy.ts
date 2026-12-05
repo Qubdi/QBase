@@ -15,7 +15,8 @@ import type { LoadedDesign, StorageAdapter } from './storage-adapter';
  * It is a best effort: a design too large for the browser's quota is skipped,
  * and the "unsaved changes" prompt remains the guard for that case.
  */
-const KEY_PREFIX = 'qbase:pending-copy:';
+// under the `qbase.` prefix, so signing out (which removes every key with it) takes these copies too
+const KEY_PREFIX = 'qbase.pending-copy.';
 
 const keyOf = (id: string): string => `${KEY_PREFIX}${id}`;
 

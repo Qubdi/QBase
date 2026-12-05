@@ -11,10 +11,19 @@ const TYPE_TEXT = /^[A-Za-z0-9_$ ."(),[\]]+$/;
  * start, or brackets that do not pair up, outside single-quoted strings.
  */
 export function breaksStatement(text: string): boolean {
+    // well formed read both ways: with a backslash as an escape (MySQL, E'' strings) and without
+    return scanStatement(text, false) || scanStatement(text, true);
+}
+
+function scanStatement(text: string, backslash: boolean): boolean {
     let depth = 0;
     let quoted = false;
     for (let i = 0; i < text.length; i++) {
         const ch = text[i];
+        if (quoted && backslash && ch === '\\') {
+            i++;
+            continue;
+        }
         if (ch === "'") {
             quoted = !quoted;
             continue;
@@ -51,12 +60,27 @@ export function unsafeText(design: Design): Diagnostic[] {
     };
     for (const rule of Object.values(design.rules))
         expression('A check', rule.expression);
+    const badType = (text: string) =>
+        !TYPE_TEXT.test(text) || breaksStatement(text);
+    // composite members and alias bases are written into CREATE TYPE as they are
+    for (const type of Object.values(design.userTypes.byId)) {
+        for (const member of type.members ?? [])
+            if (badType(member.type))
+                out.push(
+                    error(
+                        `Type ${type.name}: the member type "${member.type}" cannot be written`
+                    )
+                );
+        if (type.base !== undefined && badType(type.base))
+            out.push(
+                error(
+                    `Type ${type.name}: the base type "${type.base}" cannot be written`
+                )
+            );
+    }
     for (const column of Object.values(design.columns)) {
         const label = `Column ${where(column.id)}${column.name}`;
-        if (
-            !TYPE_TEXT.test(column.type.name) ||
-            breaksStatement(column.type.name)
-        )
+        if (badType(column.type.name))
             out.push(
                 error(
                     `${label}: the type "${column.type.name}" cannot be written`

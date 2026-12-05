@@ -83,6 +83,10 @@ export function convertCheck(
             // a lone quote is not a string: it would open one in the output
             if (!/^N?'(?:[^']|'')*'$/s.test(t))
                 return { reason: 'an unclosed quote' };
+            // a backslash is an escape in MySQL and plain text elsewhere: the same characters would read as another
+            // string (`'\'` would swallow the closing quote), so such text is not carried across
+            if (t.includes('\\') && (target === 'mysql' || sourceIsMysql))
+                return { reason: 'a backslash in text' };
             const bare = t.startsWith('N') ? t.slice(1) : t;
             out += target === 'sqlserver' ? `N${bare}` : bare;
             continue;

@@ -317,6 +317,10 @@ export const Menus: React.FC<MenusProps> = ({ commands }) => {
                             </MenubarRadioGroup>
                         </MenubarSubContent>
                     </MenubarSub>
+                    <MenubarSeparator />
+                    <MenubarItem onSelect={dialogs.openSettingsDialog}>
+                        {t('editor.workspace.menu.view.settings')}
+                    </MenubarItem>
                 </MenubarContent>
             </MenubarMenu>
 

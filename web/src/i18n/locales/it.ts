@@ -131,6 +131,7 @@ export const it = {
                         minimapShow: 'Mostra minimappa',
                         views: 'Viste del database',
                         wheel: 'Zoom con lo scorrimento',
+                        settings: 'Preferenze e scorciatoie…',
                         on: 'Sì',
                         off: 'No',
                         theme: 'Tema colore',

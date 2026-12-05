@@ -127,6 +127,7 @@ export const workspaceStrings = {
                 minimapShow: 'Show Mini Map',
                 views: 'Database Views',
                 wheel: 'Zoom on Scroll',
+                settings: 'Preferences and Shortcuts…',
                 on: 'On',
                 off: 'Off',
                 theme: 'Theme',
