@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 import { Check, ChevronsUpDown, Search } from 'lucide-react';
 import type { Column } from '@/core/model/column';
 import type { DatabaseType } from '@/core/model/database';
@@ -47,6 +47,33 @@ export const TypePicker: React.FC<{
     const empty =
         shown.standard.length === 0 && shown.custom.length === 0 && !typed;
 
+    // the highlighted choice: arrows move it, Enter takes it (the first, by default)
+    const listId = useId();
+    const [cursor, setCursor] = useState(0);
+    const entries: { id: string; pick: () => void }[] = [
+        ...(typed
+            ? [
+                  {
+                      id: 'typed',
+                      pick: () => choose(typed.option, typed.declaration),
+                  },
+              ]
+            : []),
+        ...[...shown.standard, ...shown.custom].map((option) => ({
+            id: `${option.group}:${option.ref.id}`,
+            pick: () => choose(option),
+        })),
+    ];
+    const active = Math.min(cursor, entries.length - 1);
+    const optionId = (id: string) => `${listId}-${id}`;
+    const activeKey = entries[active]?.id;
+    useEffect(() => {
+        if (!open || !activeKey) return;
+        document
+            .getElementById(`${listId}-${activeKey}`)
+            ?.scrollIntoView?.({ block: 'nearest' });
+    }, [open, activeKey, listId]);
+
     const choose = (option: TypeOption, declaration?: TypeDeclaration) => {
         onPick(option, declaration);
         setOpen(false);
@@ -60,11 +87,18 @@ export const TypePicker: React.FC<{
         return (
             <button
                 key={`${option.group}:${option.ref.id}`}
+                id={optionId(`${option.group}:${option.ref.id}`)}
                 type="button"
                 role="option"
+                tabIndex={-1}
                 aria-selected={current}
+                data-active={
+                    entries[active]?.id === `${option.group}:${option.ref.id}`
+                        ? 'true'
+                        : undefined
+                }
                 title={option.description}
-                className="flex h-8 w-full items-center justify-between gap-2 rounded-sm px-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:outline-none"
+                className="flex h-8 w-full items-center justify-between gap-2 rounded-sm px-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:outline-none data-[active=true]:bg-accent"
                 onClick={() => choose(option)}
             >
                 <span className="truncate">
@@ -125,21 +159,53 @@ export const TypePicker: React.FC<{
                         aria-label={text('fields.typeSearch')}
                         placeholder={text('fields.typeSearchPlaceholder')}
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        role="combobox"
+                        aria-expanded
+                        aria-controls={listId}
+                        aria-activedescendant={
+                            entries[active]
+                                ? optionId(entries[active].id)
+                                : undefined
+                        }
+                        onChange={(e) => {
+                            setSearch(e.target.value);
+                            setCursor(0);
+                        }}
                         onKeyDown={(e) => {
-                            if (e.key === 'Enter' && typed)
-                                choose(typed.option, typed.declaration);
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                entries[active]?.pick();
+                            } else if (e.key === 'ArrowDown') {
+                                e.preventDefault();
+                                setCursor(
+                                    Math.min(active + 1, entries.length - 1)
+                                );
+                            } else if (e.key === 'ArrowUp') {
+                                e.preventDefault();
+                                setCursor(Math.max(active - 1, 0));
+                            }
                         }}
                         className="h-10 border-0 px-0 shadow-none"
                     />
                 </div>
-                <div role="listbox" className="max-h-64 overflow-y-auto p-1">
+                <div
+                    id={listId}
+                    role="listbox"
+                    className="max-h-64 overflow-y-auto p-1"
+                >
                     {typed ? (
                         <button
+                            id={optionId('typed')}
                             type="button"
                             role="option"
+                            tabIndex={-1}
                             aria-selected={false}
-                            className="flex h-8 w-full items-center rounded-sm px-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+                            data-active={
+                                entries[active]?.id === 'typed'
+                                    ? 'true'
+                                    : undefined
+                            }
+                            className="flex h-8 w-full items-center rounded-sm px-2 text-left text-sm hover:bg-accent hover:text-accent-foreground data-[active=true]:bg-accent"
                             onClick={() =>
                                 choose(typed.option, typed.declaration)
                             }

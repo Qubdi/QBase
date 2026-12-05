@@ -329,6 +329,26 @@ describe('EDT-119 EDT-121 EDT-123 EDT-124 the type picker', () => {
         });
     });
 
+    it('FE-016: Enter picks the first match; arrow keys move to another', async () => {
+        const { store } = await openFirst();
+        await userEvent.click(screen.getByRole('combobox'));
+        const search = screen.getByLabelText('Search types');
+        await userEvent.type(search, 'varchar{Enter}');
+        expect(first(store).columns[0]).toMatchObject({
+            type: { id: 'varchar' },
+        });
+        await userEvent.click(screen.getByRole('combobox'));
+        const box = screen.getByLabelText('Search types');
+        const options = await screen.findAllByRole('option');
+        await userEvent.type(box, '{ArrowDown}');
+        expect(options[1].getAttribute('data-active')).toBe('true');
+        expect(box.getAttribute('aria-activedescendant')).toBe(options[1].id);
+        await userEvent.type(box, '{Enter}');
+        expect(first(store).columns[0].type.id).toBe(
+            options[1].textContent?.split(/[ (]/)[0].toLowerCase()
+        );
+    });
+
     it('serial makes the field not null with auto increment', async () => {
         const { store } = await openFirst();
         await userEvent.click(screen.getByRole('combobox'));
