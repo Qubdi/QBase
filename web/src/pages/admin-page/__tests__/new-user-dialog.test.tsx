@@ -49,7 +49,9 @@ describe('NewUserDialog', () => {
         );
         fill('ann@corp.io', 'Long-enough-pw-1!');
         expect(screen.queryByLabelText('Your password')).toBeNull();
-        fireEvent.click(screen.getByLabelText('Make this user an admin'));
+        fireEvent.click(
+            screen.getByRole('checkbox', { name: 'Make this user an admin' })
+        );
         const create = screen.getByRole('button', {
             name: 'Create user',
         }) as HTMLButtonElement;
@@ -76,7 +78,9 @@ describe('NewUserDialog', () => {
             <NewUserDialog open onOpenChange={vi.fn()} onCreate={onCreate} />
         );
         fill('ann@corp.io', 'Long-enough-pw-1!');
-        fireEvent.click(screen.getByLabelText('Make this user an admin'));
+        fireEvent.click(
+            screen.getByRole('checkbox', { name: 'Make this user an admin' })
+        );
         fireEvent.change(screen.getByLabelText('Your password'), {
             target: { value: 'my-own-password' },
         });

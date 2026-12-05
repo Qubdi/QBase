@@ -85,7 +85,8 @@ export const importingStrings = {
         schemaAll: 'All schemas',
         schemaNone: 'No schema',
         selectPage: 'Choose everything on this page',
-        limitReached: 'The limit of {{limit}} is reached. Clear a table to choose another.',
+        limitReached:
+            'The limit of {{limit}} is reached. Clear a table to choose another.',
         viewTag: 'view',
         previous: 'Previous',
         next: 'Next',

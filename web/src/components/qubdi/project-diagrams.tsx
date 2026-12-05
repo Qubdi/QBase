@@ -156,7 +156,9 @@ export const ProjectDiagrams: React.FC<ProjectDiagramsProps> = ({
                 <TableBody>
                     {diagrams.map((d) => {
                         // one Tab stop for the list: the selected row, else the first
-                        const tabStop = diagrams.some((x) => x.id === selectedId)
+                        const tabStop = diagrams.some(
+                            (x) => x.id === selectedId
+                        )
                             ? d.id === selectedId
                             : d === diagrams[0];
                         const localId = localIdOf(d);
@@ -174,7 +176,8 @@ export const ProjectDiagrams: React.FC<ProjectDiagramsProps> = ({
                                 onClick={(e) => {
                                     // a tap opens: a touch screen has no double click
                                     const touch =
-                                        typeof window.matchMedia === 'function' &&
+                                        typeof window.matchMedia ===
+                                            'function' &&
                                         window.matchMedia('(pointer: coarse)')
                                             .matches;
                                     if (e.detail >= 2 || touch) onOpen(d);

@@ -491,9 +491,7 @@ export function reconcile(
     for (const [d, i] of tp.pairs) {
         matched.push({ diagramKey: d.key, dbKey: i.key, diagramId: d.id });
         dToDb.set(d.key, i.key);
-        changes.push(
-            ...diffMatchedTable(d, i, opts, renames, colMaps)
-        );
+        changes.push(...diffMatchedTable(d, i, opts, renames, colMaps));
     }
 
     // rename hints between tables that exist on only one side

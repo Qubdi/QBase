@@ -91,7 +91,10 @@ export const EntityForm: React.FC<{ entity: Entity }> = ({ entity }) => {
     return (
         <div ref={form}>
             {hasDuplicateName(design, entity) ? (
-                <p role="alert" className="px-2 py-1 text-xs text-amber-700 dark:text-amber-400">
+                <p
+                    role="alert"
+                    className="px-2 py-1 text-xs text-amber-700 dark:text-amber-400"
+                >
                     {text('tables.duplicateName', { name: entity.name })}
                 </p>
             ) : null}

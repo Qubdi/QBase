@@ -74,7 +74,7 @@ describe('the 404 page (SHL-013)', () => {
             expect(await screen.findByText('404')).toBeTruthy();
             expect(screen.getByText("Something's missing.")).toBeTruthy();
             expect(screen.getByText('Powered by')).toBeTruthy();
-            expect(screen.getByLabelText('Qubdi')).toBeTruthy();
+            expect(screen.getByText('Qubdi')).toBeTruthy();
         }
     );
 });

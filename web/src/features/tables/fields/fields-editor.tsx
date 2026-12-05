@@ -89,6 +89,8 @@ export const FieldsEditor: React.FC<{
     const userTypes = listOf(design.userTypes);
     const [popoverFor, setPopoverFor] = useState<string | undefined>();
     const [added, setAdded] = useState<string | undefined>(undefined);
+    // keep the new field for the highlight after the owner clears `addedId`
+    if (addedId && addedId !== added) setAdded(addedId);
     // the focus is taken once: reopening the section must not take it again
     useEffect(() => {
         if (addedId) onFocusDone?.();

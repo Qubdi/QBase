@@ -174,7 +174,8 @@ export const fr = {
                 toasts: {
                     saved: 'Tout est enregistré',
                     saving: 'Enregistrement de vos dernières modifications',
-                    notSaved: 'Vos dernières modifications ne sont pas encore enregistrées. Utilisez « Réessayer » à côté de l’état d’enregistrement.',
+                    notSaved:
+                        'Vos dernières modifications ne sont pas encore enregistrées. Utilisez « Réessayer » à côté de l’état d’enregistrement.',
                 },
                 shortcuts: {
                     undo: 'Annuler',
@@ -522,7 +523,8 @@ export const fr = {
                     schemaAll: 'Tous les schémas',
                     schemaNone: 'Sans schéma',
                     selectPage: 'Tout sélectionner sur cette page',
-                    limitReached: 'La limite de {{limit}} est atteinte. Décochez une table pour en choisir une autre.',
+                    limitReached:
+                        'La limite de {{limit}} est atteinte. Décochez une table pour en choisir une autre.',
                     viewTag: 'vue',
                     previous: 'Précédent',
                     next: 'Suivant',
@@ -636,8 +638,10 @@ export const fr = {
                     emptyHint: 'Créez une table pour commencer',
                     noMatch: 'Aucune table ne correspond à votre filtre.',
                     allHidden: 'Toutes les tables sont masquées',
-                    viewsHidden: 'Ce diagramme ne contient que des vues, et elles sont masquées',
-                    viewsHiddenHint: 'Activez les vues de base de données dans le menu Affichage pour les voir.',
+                    viewsHidden:
+                        'Ce diagramme ne contient que des vues, et elles sont masquées',
+                    viewsHiddenHint:
+                        'Activez les vues de base de données dans le menu Affichage pour les voir.',
                     showAll: 'Tout afficher',
                     actions: 'Actions de la table',
                     changeSchema: 'Changer de schéma',

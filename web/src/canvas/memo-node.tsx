@@ -57,6 +57,7 @@ export const MemoCard = memo(function MemoCard({
                 width={width}
                 height={height}
             />
+            {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- key presses bubble up from the focused node/field */}
             <div
                 data-testid={`memo-${id}`}
                 data-selected={selected}

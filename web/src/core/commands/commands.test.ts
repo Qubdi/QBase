@@ -722,7 +722,7 @@ describe('EDT-094 an empty name is ignored', () => {
                 type: 'item.update',
                 collection: 'regions',
                 id: 'a1',
-                patch: { name: '' },
+                patch: { label: '' },
             },
             { type: 'design.rename', name: ' ' },
         ] as Command[]) {

@@ -79,6 +79,7 @@ export const QuickLinkCard: React.FC<LinkCardProps> = ({
     };
 
     return (
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- key presses bubble up from the focused node/field
         <div
             ref={card}
             role="dialog"

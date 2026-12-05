@@ -60,6 +60,7 @@ export const RegionCard = memo(function RegionCard({
     };
 
     return (
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- key presses bubble up from the focused node/field
         <div
             data-testid={`region-${id}`}
             data-selected={selected}

@@ -173,7 +173,8 @@ export const it = {
                 toasts: {
                     saved: 'Tutto salvato',
                     saving: 'Salvataggio delle ultime modifiche',
-                    notSaved: 'Le ultime modifiche non sono ancora salvate. Usa «Riprova» accanto allo stato di salvataggio.',
+                    notSaved:
+                        'Le ultime modifiche non sono ancora salvate. Usa «Riprova» accanto allo stato di salvataggio.',
                 },
                 shortcuts: {
                     undo: 'Annulla',
@@ -514,7 +515,8 @@ export const it = {
                     schemaAll: 'Tutti gli schemi',
                     schemaNone: 'Senza schema',
                     selectPage: 'Seleziona tutto in questa pagina',
-                    limitReached: 'Il limite di {{limit}} è stato raggiunto. Deseleziona una tabella per sceglierne un’altra.',
+                    limitReached:
+                        'Il limite di {{limit}} è stato raggiunto. Deseleziona una tabella per sceglierne un’altra.',
                     viewTag: 'vista',
                     previous: 'Precedente',
                     next: 'Successiva',
@@ -630,8 +632,10 @@ export const it = {
                     emptyHint: 'Creare una tabella per iniziare',
                     noMatch: 'Nessuna tabella corrisponde al filtro.',
                     allHidden: 'Tutte le tabelle sono nascoste',
-                    viewsHidden: 'Questo diagramma contiene solo viste, e sono nascoste',
-                    viewsHiddenHint: 'Attiva le viste del database nel menu Visualizza per vederle.',
+                    viewsHidden:
+                        'Questo diagramma contiene solo viste, e sono nascoste',
+                    viewsHiddenHint:
+                        'Attiva le viste del database nel menu Visualizza per vederle.',
                     showAll: 'Mostra tutto',
                     actions: 'Azioni della tabella',
                     changeSchema: 'Cambia schema',

@@ -1,5 +1,8 @@
 import { useContext, useLayoutEffect, useMemo, useRef } from 'react';
-import { getSaveStatus, hasUnsavedChanges } from '@/lib/qubdi/save-status-store';
+import {
+    getSaveStatus,
+    hasUnsavedChanges,
+} from '@/lib/qubdi/save-status-store';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/platform/toast/use-toast';

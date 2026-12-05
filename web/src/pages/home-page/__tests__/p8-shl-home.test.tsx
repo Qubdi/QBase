@@ -62,7 +62,7 @@ describe('the page frame (SHL-106, SHL-107)', () => {
         expect(bar.className).toContain('h-12');
         expect(bar.querySelector('a[href="/"]')).toBeTruthy();
         expect(screen.getByText('Powered by')).toBeTruthy();
-        expect(screen.getByLabelText('Qubdi')).toBeTruthy();
+        expect(screen.getByText('Qubdi')).toBeTruthy();
         expect(screen.getByText('content')).toBeTruthy();
     });
 

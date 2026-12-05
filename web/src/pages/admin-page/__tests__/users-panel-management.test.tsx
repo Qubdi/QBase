@@ -77,8 +77,7 @@ const tick = (email: string) =>
     fireEvent.click(screen.getByRole('checkbox', { name: `Select ${email}` }));
 const toolbar = () =>
     screen.queryByRole('toolbar', { name: 'Actions for the selected users' });
-const box = (name: string) =>
-    screen.getByRole('checkbox', { name });
+const box = (name: string) => screen.getByRole('checkbox', { name });
 const selectAll = () => box('Select all users on this page');
 
 const render_ = async () => {
@@ -164,7 +163,7 @@ describe('UsersPanel: sign-ins, selection and bulk actions', () => {
         it('does not let the caller tick themselves', async () => {
             await render_();
             const mine = box('Select me@corp.io');
-            expect(mine.disabled).toBe(true);
+            expect((mine as HTMLButtonElement).disabled).toBe(true);
             expect(mine.getAttribute('title')).toBe(
                 'You cannot select yourself'
             );
@@ -174,13 +173,19 @@ describe('UsersPanel: sign-ins, selection and bulk actions', () => {
             await render_();
             fireEvent.click(selectAll());
             expect(within(toolbar()!).getByText('4 selected')).toBeTruthy();
-            expect(box('Select ann@corp.io').getAttribute('aria-checked')).toBe('true');
-            expect(box('Select me@corp.io').getAttribute('aria-checked')).toBe('false');
+            expect(box('Select ann@corp.io').getAttribute('aria-checked')).toBe(
+                'true'
+            );
+            expect(box('Select me@corp.io').getAttribute('aria-checked')).toBe(
+                'false'
+            );
             expect(selectAll().getAttribute('aria-checked')).toBe('true');
 
             fireEvent.click(selectAll());
             expect(toolbar()).toBeNull();
-            expect(box('Select ann@corp.io').getAttribute('aria-checked')).toBe('false');
+            expect(box('Select ann@corp.io').getAttribute('aria-checked')).toBe(
+                'false'
+            );
         });
 
         it('shows "some" when only part of the page is ticked', async () => {
@@ -200,7 +205,9 @@ describe('UsersPanel: sign-ins, selection and bulk actions', () => {
                 screen.getByRole('button', { name: 'Clear selection' })
             );
             expect(toolbar()).toBeNull();
-            expect(box('Select ann@corp.io').getAttribute('aria-checked')).toBe('false');
+            expect(box('Select ann@corp.io').getAttribute('aria-checked')).toBe(
+                'false'
+            );
         });
 
         it('starts with nothing ticked when the list is filtered', async () => {
@@ -211,7 +218,9 @@ describe('UsersPanel: sign-ins, selection and bulk actions', () => {
                 expect(screen.queryByText('old@corp.io')).toBeNull()
             );
             expect(toolbar()).toBeNull();
-            expect(box('Select ann@corp.io').getAttribute('aria-checked')).toBe('false');
+            expect(box('Select ann@corp.io').getAttribute('aria-checked')).toBe(
+                'false'
+            );
         });
 
         it('starts with nothing ticked when a search changes the rows', async () => {
@@ -522,6 +531,6 @@ describe('UsersPanel: sign-ins, selection and bulk actions', () => {
         render(<UsersPanel currentUserId="me" />);
         const cell = await screen.findByText('No users yet.');
         expect(cell.getAttribute('colspan')).toBe('7');
-        expect(selectAll().disabled).toBe(true);
+        expect((selectAll() as HTMLButtonElement).disabled).toBe(true);
     });
 });

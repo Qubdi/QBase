@@ -195,6 +195,7 @@ export const EntityCard = memo(function EntityCard({
         : t('canvas.entity.showMore');
 
     return (
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- key presses bubble up from the focused node/field
         <div
             data-testid={`entity-${id}`}
             data-selected={selected}

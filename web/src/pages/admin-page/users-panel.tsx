@@ -470,10 +470,7 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
                                                     checked={selected.has(u.id)}
                                                     disabled={busy || self}
                                                     onCheckedChange={(v) =>
-                                                        toggle(
-                                                            u.id,
-                                                            v === true
-                                                        )
+                                                        toggle(u.id, v === true)
                                                     }
                                                 />
                                             </TableCell>

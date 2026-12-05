@@ -172,7 +172,8 @@ export const de = {
                 toasts: {
                     saved: 'Alles ist gespeichert',
                     saving: 'Ihre letzten Änderungen werden gespeichert',
-                    notSaved: 'Ihre letzten Änderungen sind noch nicht gespeichert. Verwenden Sie „Erneut versuchen“ neben dem Speicherstatus.',
+                    notSaved:
+                        'Ihre letzten Änderungen sind noch nicht gespeichert. Verwenden Sie „Erneut versuchen“ neben dem Speicherstatus.',
                 },
                 shortcuts: {
                     undo: 'Rückgängig',
@@ -506,7 +507,8 @@ export const de = {
                     schemaAll: 'Alle Schemas',
                     schemaNone: 'Ohne Schema',
                     selectPage: 'Alles auf dieser Seite auswählen',
-                    limitReached: 'Das Limit von {{limit}} ist erreicht. Entfernen Sie eine Tabelle, um eine andere zu wählen.',
+                    limitReached:
+                        'Das Limit von {{limit}} ist erreicht. Entfernen Sie eine Tabelle, um eine andere zu wählen.',
                     viewTag: 'Sicht',
                     previous: 'Zurück',
                     next: 'Weiter',
@@ -616,8 +618,10 @@ export const de = {
                     emptyHint: 'Erstellen Sie eine Tabelle, um zu beginnen',
                     noMatch: 'Keine Tabellen für Ihren Filter gefunden.',
                     allHidden: 'Alle Tabellen sind ausgeblendet',
-                    viewsHidden: 'Dieses Diagramm enthält nur Views, und sie sind ausgeblendet',
-                    viewsHiddenHint: 'Aktivieren Sie im Menü „Ansicht“ die Datenbank-Views, um sie zu sehen.',
+                    viewsHidden:
+                        'Dieses Diagramm enthält nur Views, und sie sind ausgeblendet',
+                    viewsHiddenHint:
+                        'Aktivieren Sie im Menü „Ansicht“ die Datenbank-Views, um sie zu sehen.',
                     showAll: 'Alle anzeigen',
                     actions: 'Tabellenaktionen',
                     changeSchema: 'Schema ändern',

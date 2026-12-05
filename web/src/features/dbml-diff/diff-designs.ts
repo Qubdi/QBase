@@ -194,16 +194,16 @@ export function diffDesigns(current: Design, parsed: Design): DesignDiff {
         if (sig) before.set(sig, [...(before.get(sig) ?? []), link.id]);
     }
     // duplicates of one signature pair up one for one; extras are added/removed
-    const seen = new Map<string, number>();
+    const linkSeen = new Map<string, number>();
     for (const link of listOf(parsed.links)) {
         const sig = linkSignature(parsed, link, newKeyToOld);
         if (!sig) continue;
-        const n = seen.get(sig) ?? 0;
-        seen.set(sig, n + 1);
+        const n = linkSeen.get(sig) ?? 0;
+        linkSeen.set(sig, n + 1);
         if (n >= (before.get(sig)?.length ?? 0)) diff.links.added.push(link.id);
     }
     for (const [sig, ids] of before)
-        for (const id of ids.slice(seen.get(sig) ?? 0))
+        for (const id of ids.slice(linkSeen.get(sig) ?? 0))
             diff.links.removed.push(id);
 
     const oldTypes = new Map(

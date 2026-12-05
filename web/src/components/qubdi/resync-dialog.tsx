@@ -254,7 +254,7 @@ export const ResyncDialog: React.FC<ResyncDialogProps> = ({
                                                         onCheckedChange={() =>
                                                             toggle(r.id)
                                                         }
- className="mt-0.5"
+                                                        className="mt-0.5"
                                                     />
                                                     <span>
                                                         {describeRename(r)}
@@ -284,7 +284,7 @@ export const ResyncDialog: React.FC<ResyncDialogProps> = ({
                                                         onCheckedChange={() =>
                                                             toggle(c.id)
                                                         }
- className="mt-0.5"
+                                                        className="mt-0.5"
                                                     />
                                                     <span>
                                                         {describeChange(c)}

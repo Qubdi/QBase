@@ -170,7 +170,10 @@ export const EntityEditor: React.FC<{ entityId: Id; close(): void }> = ({
                 </div>
             </div>
             {hasDuplicateName(design, entity) ? (
-                <p role="alert" className="px-3 pt-1 text-xs text-amber-700 dark:text-amber-400">
+                <p
+                    role="alert"
+                    className="px-3 pt-1 text-xs text-amber-700 dark:text-amber-400"
+                >
                     {text('tables.duplicateName', { name: entity.name })}
                 </p>
             ) : null}

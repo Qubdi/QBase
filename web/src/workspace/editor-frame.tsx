@@ -117,7 +117,6 @@ const Body: React.FC<{ desktop: boolean }> = ({ desktop }) => {
             });
         window.addEventListener('resize', fit);
         return () => window.removeEventListener('resize', fit);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (
