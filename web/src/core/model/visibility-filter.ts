@@ -51,10 +51,11 @@ export function tidyFilter(
     if (filter.schemaIds === undefined && filter.tableIds === undefined)
         return {};
     const schemas = new Set(filter.schemaIds ?? []);
-    let tableIds = new Set(filter.tableIds ?? []);
+    const tableIds = new Set(filter.tableIds ?? []);
 
+    const byId = new Map(entities.map((e) => [e.id, e]));
     for (const id of [...tableIds]) {
-        const entity = entities.find((e) => e.id === id);
+        const entity = byId.get(id);
         const schemaId = entity && entitySchemaId(entity, defaultSchema);
         if (schemaId !== undefined && schemas.has(schemaId))
             tableIds.delete(id);
@@ -64,12 +65,14 @@ export function tidyFilter(
     for (const entity of entities) {
         const schemaId = entitySchemaId(entity, defaultSchema);
         if (schemaId === undefined) continue;
-        bySchema.set(schemaId, [...(bySchema.get(schemaId) ?? []), entity.id]);
+        const list = bySchema.get(schemaId);
+        if (list) list.push(entity.id);
+        else bySchema.set(schemaId, [entity.id]);
     }
     for (const [schemaId, ids] of bySchema) {
         if (!schemas.has(schemaId) && ids.every((id) => tableIds.has(id))) {
             schemas.add(schemaId);
-            tableIds = new Set([...tableIds].filter((id) => !ids.includes(id)));
+            for (const id of ids) tableIds.delete(id);
         }
     }
 

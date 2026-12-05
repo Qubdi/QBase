@@ -82,10 +82,13 @@ export function createRelationshipsFromMetadata(options: {
     foreignKeys: DatabaseMetadata['fk_info'];
     tables: DBTable[];
 }): DBRelationship[] {
+    const byKey = new Map<string, DBTable>();
+    for (const t of options.tables) {
+        const k = JSON.stringify([blank(t.schema), t.name]);
+        if (!byKey.has(k)) byKey.set(k, t);
+    }
     const find = (schema: string, name: string) =>
-        options.tables.find(
-            (t) => t.name === name && blank(t.schema) === blank(schema)
-        );
+        byKey.get(JSON.stringify([blank(schema), name]));
     const out: DBRelationship[] = [];
     for (const fk of options.foreignKeys) {
         const holder = find(fk.schema, fk.table);
