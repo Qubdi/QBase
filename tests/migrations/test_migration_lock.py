@@ -40,12 +40,13 @@ def test_lets_four_replicas_start_at_once_on_an_empty_database(empty_database, s
     for t in threads:
         t.start()
     for t in threads:
-        t.join()
+        t.join(timeout=120)
+    assert not any(t.is_alive() for t in threads), "a replica did not finish"
     assert not errors, errors
 
     with psycopg.connect(empty_database, autocommit=True) as conn:
         if conn.execute("select to_regclass('drizzle.__drizzle_migrations')").fetchone()[0]:
             assert conn.execute("select count(*)::int from drizzle.__drizzle_migrations").fetchone()[0] > 20
         else:
-            assert conn.execute("select count(*)::int from alembic_version").fetchone()[0] >= 1
+            assert conn.execute("select count(*)::int from alembic_version").fetchone()[0] == 1
         assert conn.execute("select to_regclass('public.diagrams')").fetchone()[0] == "diagrams"

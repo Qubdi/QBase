@@ -204,7 +204,8 @@ def start_target(
     def _launch(env_over: dict[str, str]) -> Target:
         port = _free_port()
         env = {
-            **os.environ,
+            # a developer's QBASE_<NAME> variable would override the settings below (config.with_prefixed_names)
+            **{k: v for k, v in os.environ.items() if not k.startswith("QBASE_")},
             **DEFAULT_ENV,
             "DATABASE_URL": database_url,
             "QAUTH_URL": fake_qauth.url,

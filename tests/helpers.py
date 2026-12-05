@@ -29,6 +29,7 @@ class FakeQauth:
     def call(self, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
         method = "GET" if path == "seen" else "POST"
         res = httpx.request(method, f"{self.url}/__test/{path}", json=None if method == "GET" else (body or {}))
+        res.raise_for_status()
         return res.json()
 
     def reset(self) -> None:
