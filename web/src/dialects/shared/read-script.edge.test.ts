@@ -151,6 +151,16 @@ CREATE TABLE t ( -- the key
         expect(col(r, 't', 's').default).toBe("'it''s'");
     });
 
+    it('CLI-176: keeps a typed literal and an ARRAY constructor in a default', () => {
+        const r = readPostgres(
+            "CREATE TABLE t (d date DEFAULT DATE '2020-01-01' NOT NULL, a int[] DEFAULT ARRAY[1,2], m int[] DEFAULT ARRAY[[1,2],[3,4]]);"
+        );
+        expect(col(r, 't', 'd').default).toBe("DATE '2020-01-01'");
+        expect(col(r, 't', 'd').nullable).toBe(false);
+        expect(col(r, 't', 'a').default).toBe('ARRAY[1,2]');
+        expect(col(r, 't', 'm').default).toBe('ARRAY[[1,2],[3,4]]');
+    });
+
     it('CLI-122: accepts a PostgreSQL E-string with an escaped quote', () => {
         const r = readPostgres(
             "CREATE TABLE t (s text DEFAULT E'it\\'s', id int);"
