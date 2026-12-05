@@ -143,7 +143,7 @@ def refused(port: int) -> Exception | None:
     connect = impl("qbase.introspect.sqlserver").connect_sql_server
     try:
         asyncio.run(connect(params(port), TARGET))
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         return e
     return None
 

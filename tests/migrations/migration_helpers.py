@@ -16,7 +16,7 @@ from pathlib import Path
 
 import psycopg
 
-from conftest import REPO, pg_url
+from conftest import pg_url
 
 MIGRATIONS_DIR = Path(os.environ.get("QBASE_MIGRATIONS_DIR") or Path(__file__).resolve().parents[1] / "_spec" / "drizzle")
 

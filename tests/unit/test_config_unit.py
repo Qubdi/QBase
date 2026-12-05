@@ -17,7 +17,7 @@ environment variable names as node-reference:server/src/config.ts:
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -193,7 +193,7 @@ class TestBootTimeValidation:
     def test_accepts_the_longest_session_a_year_count_allows(self):
         assert load_config({"SESSION_DAYS": "3650"}).session_days == 3650
         # and an expiry that long is a real date (Number.isNaN(Date) -> no OverflowError)
-        before = datetime.now(timezone.utc)
+        before = datetime.now(UTC)
         expiry = before + timedelta(days=3650)
         assert expiry - before == timedelta(days=3650)
         assert expiry.year >= before.year + 9

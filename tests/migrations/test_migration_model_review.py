@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import psycopg
 import pytest
-
 from migration_runner import Migrator, throwaway_db
 
 MIGRATION = "0015_model_review"

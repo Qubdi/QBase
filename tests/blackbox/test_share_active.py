@@ -15,7 +15,7 @@ The links are inserted by SQL with a token whose sha256 is the stored hash, as N
 from __future__ import annotations
 
 import hashlib
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 
@@ -43,7 +43,7 @@ def test_is_the_same_answer_in_sql_as_the_rule_the_viewer_is_held_to(session: Se
     admin = s.register_user("admin@example.com")
     made = []  # (diagram_id, link_id, token)
     with psycopg.connect(database_url, autocommit=True) as conn:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         for i, (access, minutes, revoked) in enumerate(LINKS):
             diagram_id = s.create_diagram(admin, f"Diagram {i}")
             token = f"tok{i:02d}" + "A" * 17  # 22 URL-safe characters

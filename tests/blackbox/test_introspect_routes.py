@@ -40,15 +40,14 @@ from __future__ import annotations
 
 import json
 import re
-import threading
 import time
 from urllib.parse import unquote, urlsplit, urlunsplit
 
+import crypto_box_node as box
 import httpx
 import psycopg
 import pytest
 
-import crypto_box_node as box
 from faults import FaultProxy
 from helpers import Session, TestUser
 

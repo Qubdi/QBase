@@ -12,7 +12,7 @@ Replacements:
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import psycopg
@@ -24,7 +24,7 @@ ZERO = "00000000-0000-4000-8000-000000000000"
 
 
 def ago(minutes: float) -> datetime:
-    return datetime.now(timezone.utc) - timedelta(minutes=minutes)
+    return datetime.now(UTC) - timedelta(minutes=minutes)
 
 
 class W:
@@ -232,7 +232,7 @@ class TestGetAdminDiagrams:
             assert w.list("?limit=2&page=3")["items"] == []
 
         def test_keeps_a_stable_order_when_many_were_changed_at_the_same_moment(self, w):
-            same = datetime(2030, 1, 1, tzinfo=timezone.utc)
+            same = datetime(2030, 1, 1, tzinfo=UTC)
             ids = [w.create(w.anna, w.billing, f"Same {i}") for i in range(5)]
             try:
                 w.db.execute("update diagrams set updated_at = %s where id = any(%s::uuid[])", (same, ids))

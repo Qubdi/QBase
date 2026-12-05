@@ -17,8 +17,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "blackbox"))
 
-import crypto_box_node as node_box  # noqa: E402  (writes the v1 test value; see that file)
-from helpers import impl  # noqa: E402
+import crypto_box_node as node_box
+
+from helpers import impl
 
 SECRETS_KEY = "a-secrets-key-of-32-characters-yes"
 

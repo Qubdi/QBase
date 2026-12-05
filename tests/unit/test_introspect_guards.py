@@ -339,14 +339,14 @@ class TestCryptoBox:
     def test_fails_with_the_wrong_key(self):
         box = self.box()
         other = cb().CryptoBox("another-long-secret-key!")
-        with pytest.raises(Exception):  # noqa: B017
+        with pytest.raises(Exception):
             other.decrypt(box.encrypt("secret-password"))
 
     def test_rejects_unsupported_formats_and_weak_keys(self):
         box = self.box()
         with pytest.raises(Exception, match="Unsupported"):
             box.decrypt("v2:a:b:c")
-        with pytest.raises(Exception):  # noqa: B017
+        with pytest.raises(Exception):
             box.decrypt("garbage")
         with pytest.raises(Exception, match="at least 16"):
             cb().CryptoBox("short")

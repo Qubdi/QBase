@@ -17,12 +17,12 @@ from __future__ import annotations
 import re
 import threading
 
+import crypto_box_node as box
 import psycopg
 import pytest
 
-import crypto_box_node as box
-from helpers import Session
 from conftest import TEST_SECRETS_KEY as KEY
+from helpers import Session
 
 
 @pytest.fixture(scope="module")
@@ -87,7 +87,7 @@ class TestSealingWebhookUrlsSavedInPlainText:
             try:
                 with start_target.extra() as t:
                     counts.append(encrypted_count(t.log.read_text() if t.log else ""))
-            except BaseException as e:  # noqa: BLE001
+            except BaseException as e:
                 errors.append(e)
 
         threads = [threading.Thread(target=replica) for _ in range(2)]

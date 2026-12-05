@@ -11,7 +11,6 @@ import threading
 
 import psycopg
 import pytest
-
 from migration_runner import journal_tags, throwaway_db
 
 HEAD = "0032"
@@ -112,7 +111,7 @@ def test_two_servers_starting_together_take_turns():
         def run() -> None:
             try:
                 migrate(mig)
-            except BaseException as err:  # noqa: BLE001
+            except BaseException as err:
                 errors.append(err)
 
         threads = [threading.Thread(target=run) for _ in range(2)]

@@ -21,8 +21,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "blackbox"))
 
-import crypto_box_node as node_box  # noqa: E402
-from helpers import impl  # noqa: E402
+import crypto_box_node as node_box
+
+from helpers import impl
 
 
 def crypto():

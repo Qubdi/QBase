@@ -23,7 +23,6 @@ import json
 import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
-from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
 import httpx

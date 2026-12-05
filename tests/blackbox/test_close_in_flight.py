@@ -16,8 +16,9 @@ import signal
 import socket
 import time
 
-from helpers import Session
 from sse_viewer import SseViewer
+
+from helpers import Session
 
 
 def descendants(pid: int) -> list[int]:

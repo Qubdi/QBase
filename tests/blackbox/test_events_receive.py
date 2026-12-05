@@ -16,9 +16,9 @@ import time
 
 import psycopg
 import pytest
+from sse_viewer import SseViewer
 
 from helpers import Session
-from sse_viewer import SseViewer
 
 CHANNEL = "qubdi_events"
 

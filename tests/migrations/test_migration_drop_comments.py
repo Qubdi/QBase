@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import psycopg
 import pytest
-
 from migration_helpers import apply_before, apply_through, drop_database, fresh_database, url_for
 
 MIGRATION = "0018_drop_comments"

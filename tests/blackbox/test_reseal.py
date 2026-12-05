@@ -13,10 +13,10 @@ from __future__ import annotations
 
 import re
 
+import crypto_box_node as box
 import psycopg
 import pytest
 
-import crypto_box_node as box
 from helpers import Session
 
 CONNECTION_KEY = "a-connection-key-of-32-characters!"

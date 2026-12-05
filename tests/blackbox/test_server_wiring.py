@@ -25,14 +25,13 @@ import os
 import signal
 import subprocess
 import time
+from pathlib import Path
 
-import httpx
 import psycopg
 import pytest
 
-from conftest import DEFAULT_ENV, REPO, TEST_QAUTH_CLIENT_ID, TEST_SECRETS_KEY, _free_port, _node, _start_cmd
+from conftest import DEFAULT_ENV, TEST_QAUTH_CLIENT_ID, TEST_SECRETS_KEY, _node, _start_cmd
 from helpers import Session
-from pathlib import Path
 
 
 def descendants(pid: int) -> list[int]:

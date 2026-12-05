@@ -203,7 +203,7 @@ class TestServingTheEditor:
         assert f"sha256-{digest}" == VAUL_STYLE_HASH
 
     def test_the_empty_style_hash_is_the_hash_of_the_empty_string(self):
-        assert EMPTY_STYLE_HASH == f"sha256-{base64.b64encode(hashlib.sha256(b'').digest()).decode()}"
+        assert f"sha256-{base64.b64encode(hashlib.sha256(b'').digest()).decode()}" == EMPTY_STYLE_HASH
 
     def test_does_not_serve_files_from_outside_the_folder(self, web, web_root: Path):
         secret = web_root.parent / "qbase-web-secret.txt"

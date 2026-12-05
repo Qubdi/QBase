@@ -8,7 +8,7 @@ offset instead of a time zone database. Case names are the Node titles in snake_
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import psycopg
 import pytest
@@ -25,7 +25,7 @@ OFFSETS = {"UTC": 0, TBILISI: 4}
 
 
 def now_ms() -> int:
-    return int(datetime.now(timezone.utc).timestamp() * 1000)
+    return int(datetime.now(UTC).timestamp() * 1000)
 
 
 def day_in(instant: int, zone: str) -> str:
@@ -35,7 +35,7 @@ def day_in(instant: int, zone: str) -> str:
 
 
 def parse_day(day: str) -> int:
-    return int(datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() * 1000)
+    return int(datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=UTC).timestamp() * 1000)
 
 
 def tbilisi_midnight(day: str) -> int:
@@ -43,7 +43,7 @@ def tbilisi_midnight(day: str) -> int:
 
 
 def at_time(ms: int) -> datetime:
-    return datetime.fromtimestamp(ms / 1000, timezone.utc)
+    return datetime.fromtimestamp(ms / 1000, UTC)
 
 
 class Ctx:

@@ -13,7 +13,6 @@ import threading
 
 import psycopg
 import pytest
-
 from migration_helpers import drop_database, fresh_database, url_for
 
 DATABASE = "qbase_migration_lock"
@@ -33,7 +32,7 @@ def test_lets_four_replicas_start_at_once_on_an_empty_database(empty_database, s
         try:
             with start_target.extra(DATABASE_URL=empty_database):
                 pass
-        except BaseException as e:  # noqa: BLE001
+        except BaseException as e:
             errors.append(e)
 
     threads = [threading.Thread(target=replica) for _ in range(4)]

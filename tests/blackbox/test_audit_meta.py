@@ -8,7 +8,7 @@ that order and the shared state in `State`.
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 import pytest
@@ -176,7 +176,7 @@ class TestShareLinks:
         assert latest(w, "share.update")["meta"] == {"linkId": link_id, "access": "signed_in"}
 
         # expiry and live are recorded when the request changed them
-        expires_at = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(timespec="milliseconds").replace(
+        expires_at = (datetime.now(UTC) + timedelta(days=1)).isoformat(timespec="milliseconds").replace(
             "+00:00", "Z"
         )
         call(w, w.admin, "PATCH", f"/diagrams/{diagram_id}/share-links/{link_id}", {"expiresAt": expires_at, "live": True})

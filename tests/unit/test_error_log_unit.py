@@ -43,7 +43,7 @@ def raised(exc):
     """An exception as the server sees it: raised, so it has a traceback."""
     try:
         raise exc
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         return e
 
 

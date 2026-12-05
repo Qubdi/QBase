@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 import pytest
@@ -29,7 +29,7 @@ def lock_key(diagram_id: str) -> str:
 
 
 def iso(dt: datetime) -> str:
-    return dt.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return dt.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 class W:
@@ -111,8 +111,8 @@ class TestManagement:
 
     def test_keeps_working_links_on_the_list_when_many_revoked_ones_are_newer(self, w):
         churned = w.s.create_diagram(w.owner, "Churned")
-        old = datetime.now(timezone.utc) - timedelta(hours=24)
-        now = datetime.now(timezone.utc)
+        old = datetime.now(UTC) - timedelta(hours=24)
+        now = datetime.now(UTC)
         w.insert_links(
             churned,
             [("churned-old-1", old, None), ("churned-old-2", old, None)]
@@ -175,7 +175,7 @@ class TestManagement:
 
     def test_changes_access_expiry_and_live_and_clears_expiry_with_null(self, w):
         link_id = w.create_link(w.owner).json()["id"]
-        soon = iso(datetime.now(timezone.utc) + timedelta(hours=1))
+        soon = iso(datetime.now(UTC) + timedelta(hours=1))
 
         def patch(payload):
             return w.s.client.patch(f"/diagrams/{w.id}/share-links/{link_id}", headers=w.editor.headers, json=payload)
@@ -287,7 +287,7 @@ class TestPublicRoute:
         assert w.open(made["token"]).status_code == 404
 
     def test_404s_once_the_link_has_expired(self, w):
-        made = w.create_link(w.owner, {"expiresAt": iso(datetime.now(timezone.utc) + timedelta(hours=1))}).json()
+        made = w.create_link(w.owner, {"expiresAt": iso(datetime.now(UTC) + timedelta(hours=1))}).json()
         assert w.open(made["token"]).status_code == 200
         w.sql("update share_links set expires_at = now() - interval '1 second' where id = %s", (made["id"],))
         assert w.open(made["token"]).status_code == 404

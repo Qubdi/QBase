@@ -8,7 +8,6 @@ import json
 
 import psycopg
 import pytest
-
 from migration_helpers import apply_before, apply_through, drop_database, fresh_database, url_for
 
 MIGRATION = "0022_diagram_stats"
