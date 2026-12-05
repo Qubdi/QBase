@@ -24,6 +24,7 @@ import {
     type PublishStatus,
     type PublishTone,
 } from '@/lib/qubdi/publish-status';
+import { Checkbox } from '@/platform/ui/checkbox';
 
 // a version pill has the same shape as the Lint and Drift badges
 const PILL_CLASS: Record<PublishTone, string> = {
@@ -218,11 +219,10 @@ export const PublishControl: React.FC = () => {
                             onChange={(e) => setNote(e.target.value)}
                         />
                         <label className="flex items-center gap-2 text-sm">
-                            <input
-                                type="checkbox"
+                            <Checkbox
                                 checked={autoPublish}
-                                onChange={(e) =>
-                                    void toggleAuto(e.target.checked)
+                                onCheckedChange={(v) =>
+                                    void toggleAuto(v === true)
                                 }
                             />
                             {t('qubdi.workspace.publish.autoPublish')}

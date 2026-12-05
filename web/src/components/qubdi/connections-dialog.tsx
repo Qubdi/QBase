@@ -36,6 +36,7 @@ import {
     type ConnectionForm,
 } from '@/lib/qubdi/connection-form';
 import { PasswordInput } from './password-input';
+import { Checkbox } from '@/platform/ui/checkbox';
 
 export interface ConnectionsDialogProps {
     open: boolean;
@@ -474,23 +475,21 @@ export const ConnectionsDialog: React.FC<ConnectionsDialogProps> = ({
                             />
                             <div className="flex flex-wrap gap-4 text-sm">
                                 <label className="flex items-center gap-2">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
                                         checked={form.ssl}
-                                        onChange={(e) =>
-                                            set('ssl', e.target.checked)
+                                        onCheckedChange={(v) =>
+                                            set('ssl', v === true)
                                         }
                                     />
                                     {t('qubdi.database.connections.ssl')}
                                 </label>
                                 <label className="flex items-center gap-2">
-                                    <input
-                                        type="checkbox"
+                                    <Checkbox
                                         checked={form.trustServerCertificate}
-                                        onChange={(e) =>
+                                        onCheckedChange={(v) =>
                                             set(
                                                 'trustServerCertificate',
-                                                e.target.checked
+                                                v === true
                                             )
                                         }
                                     />

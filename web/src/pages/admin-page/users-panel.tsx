@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyRound, Monitor, Plus, Smartphone, Trash2 } from 'lucide-react';
 import { Button } from '@/platform/ui/button';
@@ -48,6 +48,7 @@ import { checkPassword } from '../../../shared/password';
 import { NewUserDialog } from './new-user-dialog';
 import { UserSessionsDialog } from './user-sessions-dialog';
 import { ProofFields } from './proof-fields';
+import { Checkbox } from '@/platform/ui/checkbox';
 
 /** How often the user list is fetched again in the background. */
 const USERS_REFRESH_MS = 30_000;
@@ -179,11 +180,6 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
     const allChosen =
         selectable.length > 0 && chosen.length === selectable.length;
     const someChosen = chosen.length > 0 && !allChosen;
-    const selectAll = useRef<HTMLInputElement>(null);
-    useEffect(() => {
-        // "some but not all" has no HTML attribute: it is set on the element
-        if (selectAll.current) selectAll.current.indeterminate = someChosen;
-    }, [someChosen]);
 
     const toggle = (id: string, on: boolean) =>
         setSelected((current) => {
@@ -365,19 +361,23 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
                         <TableHeader className="sticky top-0 z-10 bg-card">
                             <TableRow>
                                 <TableHead className="w-10">
-                                    <input
-                                        ref={selectAll}
-                                        type="checkbox"
+                                    <Checkbox
                                         aria-label={t(
                                             'qubdi.adminUsers.users.selectAll'
                                         )}
-                                        checked={allChosen}
+                                        checked={
+                                            allChosen
+                                                ? true
+                                                : someChosen
+                                                  ? 'indeterminate'
+                                                  : false
+                                        }
                                         disabled={
                                             busy || selectable.length === 0
                                         }
-                                        onChange={(e) =>
+                                        onCheckedChange={(v) =>
                                             setSelected(
-                                                e.target.checked
+                                                v === true
                                                     ? new Set(
                                                           selectable.map(
                                                               (u) => u.id
@@ -455,8 +455,7 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
                                             }
                                         >
                                             <TableCell>
-                                                <input
-                                                    type="checkbox"
+                                                <Checkbox
                                                     aria-label={t(
                                                         'qubdi.adminUsers.users.selectUser',
                                                         { email: u.email }
@@ -470,10 +469,10 @@ export const UsersPanel: React.FC<UsersPanelProps> = ({ currentUserId }) => {
                                                     }
                                                     checked={selected.has(u.id)}
                                                     disabled={busy || self}
-                                                    onChange={(e) =>
+                                                    onCheckedChange={(v) =>
                                                         toggle(
                                                             u.id,
-                                                            e.target.checked
+                                                            v === true
                                                         )
                                                     }
                                                 />

@@ -19,6 +19,7 @@ import {
 } from '@/lib/qubdi/api';
 import { fromLocalInput, toLocalInput } from '@/lib/qubdi/local-datetime';
 import { buildShareUrl } from '@/lib/qubdi/viewer-model';
+import { Checkbox } from '@/platform/ui/checkbox';
 
 export interface ShareDialogProps {
     open: boolean;
@@ -259,17 +260,15 @@ export const ShareDialog: React.FC<ShareDialogProps> = ({
                                         />
                                     </label>
                                     <label className="flex items-center gap-2">
-                                        <input
-                                            type="checkbox"
+                                        <Checkbox
                                             checked={l.live}
-                                            onChange={(e) =>
+                                            onCheckedChange={(v) =>
                                                 void run((id) =>
                                                     api.updateShareLink(
                                                         id,
                                                         l.id,
                                                         {
-                                                            live: e.target
-                                                                .checked,
+                                                            live: v === true,
                                                         }
                                                     )
                                                 )

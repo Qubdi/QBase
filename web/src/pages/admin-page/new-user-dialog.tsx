@@ -15,6 +15,7 @@ import { usePasswordMinLength } from '@/hooks/use-password-min-length';
 import { useQubdi } from '@/hooks/use-qubdi';
 import { checkPassword } from '../../../shared/password';
 import { ProofFields } from './proof-fields';
+import { Checkbox } from '@/platform/ui/checkbox';
 
 export interface NewUserDialogProps {
     open: boolean;
@@ -140,10 +141,9 @@ export const NewUserDialog: React.FC<NewUserDialogProps> = ({
                         email={email.trim()}
                     />
                     <label className="flex items-center gap-2 text-sm">
-                        <input
-                            type="checkbox"
+                        <Checkbox
                             checked={isAdmin}
-                            onChange={(e) => setIsAdmin(e.target.checked)}
+                            onCheckedChange={(v) => setIsAdmin(v === true)}
                         />
                         {t('qubdi.adminUsers.newUser.makeAdmin')}
                     </label>
