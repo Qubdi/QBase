@@ -363,7 +363,7 @@ export const ConnectionsDialog: React.FC<ConnectionsDialogProps> = ({
                                 maxLength={100}
                                 required
                             />
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 <OptionSelect
                                     aria-label={t(
                                         'qubdi.database.connections.dialectLabel'

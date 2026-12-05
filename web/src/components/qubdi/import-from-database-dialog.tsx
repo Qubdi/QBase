@@ -293,7 +293,7 @@ export const ImportFromDatabaseDialog: React.FC<
                                 ]}
                             />
                         ) : null}
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                             <OptionSelect
                                 aria-label={t(
                                     'qubdi.database.importFromDb.dialectLabel'
