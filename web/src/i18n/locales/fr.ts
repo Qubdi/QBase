@@ -35,6 +35,9 @@ export const fr = {
                     title: 'Un problème est survenu.',
                     body: 'La page n’a pas pu s’afficher. Rechargez pour réessayer ; vos diagrammes enregistrés ne sont pas affectés.',
                     reload: 'Recharger',
+                    partBody:
+                        "Cette partie n'a pas pu être affichée. Le reste de l'éditeur et vos diagrammes enregistrés ne sont pas touchés.",
+                    retry: 'Réessayer',
                 },
                 colorPicker: {
                     change: 'Changer la couleur',
@@ -236,6 +239,8 @@ export const fr = {
                     search: 'Rechercher par nom',
                     empty: "Aucun diagramme n'est encore stocké ici.",
                     noMatch: 'Aucun diagramme ne porte ce nom.',
+                    loadFailed: "Les diagrammes stockés n'ont pas pu être lus.",
+                    retry: 'Réessayer',
                     columns: {
                         name: 'Nom',
                         created: 'Créé',
@@ -564,6 +569,7 @@ export const fr = {
                     copied: 'Script copié',
                     download: 'Télécharger le .sql',
                     nothing: "Il n'y a pas encore de table à exporter.",
+                    warnings: "Tout n'a pas pu être écrit :",
                 },
                 json: {
                     title: 'Enregistrer comme fichier de diagramme',
